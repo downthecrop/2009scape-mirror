@@ -4,6 +4,7 @@ import core.game.node.item.Item
 import org.rs09.consts.Items
 
 enum class Plantable(val itemID: Int, val displayName: String, val value: Int, val stages: Int, val plantingXP: Double, val harvestXP: Double, val checkHealthXP: Double, val requiredLevel: Int, val applicablePatch: PatchType, val harvestItem: Int, val protectionItem: Item? = null, val protectionFlower: Plantable? = null, val protectionItemSecondary: Item? = null, val protectionItemTertiary: Item? = null) {
+    // ORDINAL-BOUND (for farming skillcape roll)
 
     // Flowers
     MARIGOLD_SEED(Items.MARIGOLD_SEED_5096,"marigold seed",8,4,8.5,47.0,0.0,2,PatchType.FLOWER_PATCH,Items.MARIGOLDS_6010),
@@ -95,11 +96,10 @@ enum class Plantable(val itemID: Int, val displayName: String, val value: Int, v
     WHITE_ROSE_SEED(Items.WHITE_ROSE_SEED_6453, "white rose seed", 4, 3, 0.0, 0.0, 0.0, 1, PatchType.WHITE_ROSE_PATCH, 0),
     WHITE_TREE_SAPLING(Items.WHITE_TREE_SAPLING_6464, "white tree sapling", 4, 4, 0.0, 12.0, 0.0, 1, PatchType.WHITE_TREE_PATCH, Items.WHITE_TREE_FRUIT_6469);
 
-    constructor(itemID: Int, displayName: String, value: Int, stages: Int, plantingXP: Double, harvestXP: Double, checkHealthXP: Double, requiredLevel: Int, applicablePatch: PatchType, harvestItem: Int, protectionFlower: Plantable)
-            : this(itemID,displayName,value,stages,plantingXP,harvestXP,checkHealthXP,requiredLevel,applicablePatch,harvestItem,null,protectionFlower)
+    constructor(itemID: Int, displayName: String, value: Int, stages: Int, plantingXP: Double, harvestXP: Double, checkHealthXP: Double, requiredLevel: Int, applicablePatch: PatchType, harvestItem: Int, protectionFlower: Plantable): this(itemID, displayName, value, stages, plantingXP, harvestXP, checkHealthXP, requiredLevel, applicablePatch, harvestItem, null, protectionFlower)
     companion object {
         @JvmField
-        val plantables = values().map { it.itemID to it }.toMap()
+        val plantables = values().associateBy { it.itemID }
 
         @JvmStatic
         fun forItemID(id: Int): Plantable?{

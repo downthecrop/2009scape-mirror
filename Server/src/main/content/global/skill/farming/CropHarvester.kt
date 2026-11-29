@@ -21,7 +21,6 @@ val livesBased = arrayOf(PatchType.HERB_PATCH, PatchType.CACTUS_PATCH, PatchType
 
 @Initializable
 class CropHarvester : OptionHandler() {
-
     override fun newInstance(arg: Any?): Plugin<Any> {
         SceneryDefinition.setOptionHandler("harvest", this)
         SceneryDefinition.setOptionHandler("pick", this)
@@ -99,10 +98,9 @@ class CropHarvester : OptionHandler() {
                     addItemOrDrop(player, reward.id,reward.amount)
                     rewardXP(player, Skills.FARMING, plantable.harvestXP)
                     if (patch.patch.type in livesBased) {
-                        patch.rollLivesDecrement(
-                            getDynLevel(player, Skills.FARMING),
-                            inInventory(player, Items.MAGIC_SECATEURS_7409) //add ||inEquipment() check when Fairy Tale pt 1 has been implemented
-                        )
+                        val level = getDynLevel(player, Skills.FARMING)
+                        val hasMagicSecateurs = inEquipmentOrInventory(player, Items.MAGIC_SECATEURS_7409)
+                        patch.rollLivesDecrement(level, hasMagicSecateurs)
                     } else {
                         patch.harvestAmt--
                         if (patch.harvestAmt <= 0 && crop == plantable.harvestItem) {

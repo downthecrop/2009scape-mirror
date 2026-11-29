@@ -2,17 +2,20 @@ package content.global.skill.skillcapeperks
 
 import content.data.Quests
 import content.global.handlers.item.withitem.AAAAvasOnCape
-import content.global.skill.farming.PatchType
 import content.global.skill.farming.Plantable
+import content.global.skill.farming.Seedling.Companion.saplingToSeed
 import content.global.skill.runecrafting.Altar
 import content.global.skill.runecrafting.MysteriousRuinListener
 import core.ServerStore
 import core.ServerStore.Companion.getBoolean
 import core.ServerStore.Companion.getInt
+import core.api.addItemOrDrop
 import core.api.closeDialogue
 import core.api.getAttribute
 import core.api.hasRequirement
+import core.api.isQuestComplete
 import core.api.sendDialogue
+import core.api.sendMessage
 import core.api.teleport
 import core.game.component.Component
 import core.game.event.SpellbookChangeEvent
@@ -38,14 +41,13 @@ enum class SkillcapePerks(val attribute: String, val effect: ((Player) -> Unit)?
     ACCURATE_MARKSMAN("cape_perks:accurate-marksman"),
     DAMAGE_SPONG("cape_perks:damage-sponge"),
     MARATHON_RUNNER("cape_perks:marathon-runner"),
-    LIBRARIAN_MAGUS("cape_perks:librarian-magus",{player ->
+    LIBRARIAN_MAGUS("cape_perks:librarian-magus",{ player ->
         val store = ServerStore.getArchive("daily-librarian-magus")
         val used = store.getInt(player.name,0)
         if (used >= 3) {
             player.dialogueInterpreter.sendDialogue("Your cape is still on cooldown.")
         } else {
             player.dialogueInterpreter.open(509871234)
-            store[player.name] = used + 1
         }
     }),
     ABYSS_WARPING("cape_perks:abyss_warp",{player ->
@@ -63,17 +65,13 @@ enum class SkillcapePerks(val attribute: String, val effect: ((Player) -> Unit)?
             player.dialogueInterpreter.sendDialogue("Your cape is still on cooldown.")
         } else {
             val possibleSeeds = Plantable.values()
-            for(i in 0 until 10){
-                var seed = possibleSeeds.random()
-                while(seed == Plantable.SCARECROW || seed.applicablePatch == PatchType.FRUIT_TREE_PATCH || seed.applicablePatch == PatchType.TREE_PATCH || seed.applicablePatch == PatchType.SPIRIT_TREE_PATCH){
-                    seed = possibleSeeds.random()
-                }
-                val reward = core.game.node.item.Item(seed.itemID)
-                if(!player.inventory.add(reward)){
-                    core.game.node.item.GroundItemManager.create(reward,player)
-                }
+                .filter { it != Plantable.SCARECROW }
+                .filter { it.ordinal < Plantable.CALQUAT_SAPLING.ordinal }
+                .map { if (it.displayName.contains("sapling")) saplingToSeed(it.itemID) else it.itemID }
+            repeat(10) {
+                addItemOrDrop(player, possibleSeeds.random())
             }
-            player.dialogueInterpreter.sendDialogue("You pluck off the seeds that were stuck to your cape.")
+            sendMessage(player, "You pluck off the seeds that were stuck to your cape.")
             store[player.name] = true
         }
     }),
@@ -172,73 +170,74 @@ enum class SkillcapePerks(val attribute: String, val effect: ((Player) -> Unit)?
 
     @Initializable
     class MagicCapeDialogue(player : Player? = null) : core.game.dialogue.DialoguePlugin(player) {
-	override fun newInstance(player : Player?) : core.game.dialogue.DialoguePlugin {
-	    return MagicCapeDialogue(player)
-	}
+        override fun newInstance(player: Player?): core.game.dialogue.DialoguePlugin {
+            return MagicCapeDialogue(player)
+        }
 
-	override fun open(vararg args : Any?) : Boolean {
-	    when (player.spellBookManager.spellBook) {
-		SpellBookManager.SpellBook.ANCIENT.interfaceId -> options("Modern", "Lunar")
-		SpellBookManager.SpellBook.MODERN.interfaceId -> options("Ancient", "Lunar")
-		SpellBookManager.SpellBook.LUNAR.interfaceId -> options("Modern", "Ancient")
-	    }
-	    return true
-	}
+        override fun open(vararg args: Any?): Boolean {
+            when (player.spellBookManager.spellBook) {
+                SpellBookManager.SpellBook.ANCIENT.interfaceId -> options("Modern", "Lunar")
+                SpellBookManager.SpellBook.MODERN.interfaceId -> options("Ancient", "Lunar")
+                SpellBookManager.SpellBook.LUNAR.interfaceId -> options("Modern", "Ancient")
+            }
+            return true
+        }
 
-	override fun handle(interfaceId : Int, buttonId : Int) : Boolean {
-	    val spellbook = when (player.spellBookManager.spellBook) {
-		SpellBookManager.SpellBook.ANCIENT.interfaceId -> {
-		    when (buttonId) {
-			1 -> SpellBookManager.SpellBook.MODERN
-			2 -> SpellBookManager.SpellBook.LUNAR
-			else -> null
-		    }
-		}
+        override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+            val spellbook = when (player.spellBookManager.spellBook) {
+                SpellBookManager.SpellBook.ANCIENT.interfaceId -> {
+                    when (buttonId) {
+                        1 -> SpellBookManager.SpellBook.MODERN
+                        2 -> SpellBookManager.SpellBook.LUNAR
+                        else -> null
+                    }
+                }
+                SpellBookManager.SpellBook.MODERN.interfaceId -> {
+                    when (buttonId) {
+                        1 -> SpellBookManager.SpellBook.ANCIENT
+                        2 -> SpellBookManager.SpellBook.LUNAR
+                        else -> null
+                    }
+                }
+                SpellBookManager.SpellBook.LUNAR.interfaceId -> {
+                    when (buttonId) {
+                        1 -> SpellBookManager.SpellBook.MODERN
+                        2 -> SpellBookManager.SpellBook.ANCIENT
+                        else -> null
+                    }
+                }
+                else -> null
+            }
+            end()
+            if (spellbook != null) {
+                if (spellbook == SpellBookManager.SpellBook.ANCIENT) {
+                    if (!isQuestComplete(player, Quests.DESERT_TREASURE)) {
+                        sendMessage(player, "You need to complete Desert Treasure to be able to use Ancient Magicks.")
+                        return true
+                    }
+                } else if (spellbook == SpellBookManager.SpellBook.LUNAR) {
+                    if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY)) {
+                        // hasRequirement already sends a message
+                        return true
+                    }
+                }
+                val weaponInterface = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
+                if (weaponInterface != null && player.properties.autocastSpell != null) {
+                    weaponInterface.selectAutoSpell(-1, true, true)
+                }
+                player.dispatch(SpellbookChangeEvent(SpellBookManager.SpellBook.forInterface(player.spellBookManager.spellBook), spellbook, SpellBookManager.SpellbookChangeSource.MAGIC_CAPE_PERK))
+                player.spellBookManager.setSpellBook(spellbook)
+                player.interfaceManager.openTab(Component(spellbook.interfaceId))
+                val store = ServerStore.getArchive("daily-librarian-magus")
+                val used = store.getInt(player.name,0)
+                store[player.name] = used + 1
+            }
+            return true
+        }
 
-		SpellBookManager.SpellBook.MODERN.interfaceId -> {
-		    when (buttonId) {
-			1 -> SpellBookManager.SpellBook.ANCIENT
-			2 -> SpellBookManager.SpellBook.LUNAR
-			else -> null
-		    }
-		}
-
-		SpellBookManager.SpellBook.LUNAR.interfaceId -> {
-		    when (buttonId) {
-			1 -> SpellBookManager.SpellBook.MODERN
-			2 -> SpellBookManager.SpellBook.ANCIENT
-			else -> null
-		    }
-		}
-
-		else -> null
-	    }
-
-	    end()
-	    if (spellbook != null) {
-		if (spellbook == SpellBookManager.SpellBook.ANCIENT) {
-		    if (!hasRequirement(player, Quests.DESERT_TREASURE)) return true
-		} else if (spellbook == SpellBookManager.SpellBook.LUNAR) {
-		    if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY)) return true
-		}
-		val weaponInterface = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
-		if (weaponInterface != null && player.properties.autocastSpell != null) {
-		    weaponInterface.selectAutoSpell(-1, true, true)
-		}
-		player.dispatch(SpellbookChangeEvent(
-			SpellBookManager.SpellBook.forInterface(player.spellBookManager.spellBook),
-			spellbook,
-			SpellBookManager.SpellbookChangeSource.MAGIC_CAPE_PERK))
-		player.spellBookManager.setSpellBook(spellbook)
-		player.interfaceManager.openTab(Component(spellbook.interfaceId))
-		player.incrementAttribute("/save:cape_perks:librarian-magus-charges", -1)
-	    }
-	    return true
-	}
-
-	override fun getIds() : IntArray {
-	    return intArrayOf(509871234)
-	}
+        override fun getIds(): IntArray {
+            return intArrayOf(509871234)
+        }
     }
 
     @Initializable
@@ -254,7 +253,7 @@ enum class SkillcapePerks(val attribute: String, val effect: ((Player) -> Unit)?
         }
 
         override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-            when(stage) {
+            when (stage) {
                 0 -> when(buttonId) {
                     1 -> sendAltar(player, Altar.AIR)
                     2 -> sendAltar(player, Altar.MIND)
@@ -309,13 +308,11 @@ enum class SkillcapePerks(val attribute: String, val effect: ((Player) -> Unit)?
                 val used = store.getInt(player.name,0)
                 store[player.name] = used + 1
                 player.teleporter.send(endLoc, TeleportManager.TeleportType.TELE_OTHER)
-                player.incrementAttribute("/save:cape_perks:abyssal_warp",-1)
             }
         }
 
         override fun getIds(): IntArray {
             return intArrayOf(509871233)
         }
-
     }
 }

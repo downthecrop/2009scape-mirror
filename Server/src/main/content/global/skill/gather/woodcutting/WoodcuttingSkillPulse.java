@@ -3,6 +3,8 @@ package content.global.skill.gather.woodcutting;
 import content.data.tables.BirdNest;
 import content.global.skill.farming.FarmingPatch;
 import content.global.skill.farming.Patch;
+import content.global.skill.farming.TreeState;
+import content.global.skill.farming.timers.StumpGrowth;
 import content.global.skill.skillcapeperks.SkillcapePerks;
 import core.game.event.ResourceProducedEvent;
 import core.cache.def.impl.ItemDefinition;
@@ -24,6 +26,7 @@ import core.game.world.update.flag.context.Animation;
 import core.tools.RandomFunction;
 import org.rs09.consts.Sounds;
 
+import static core.api.ContentAPIKt.getOrStartTimer;
 import static core.api.ContentAPIKt.playAudio;
 import static core.game.system.command.sets.StatAttributeKeysKt.STATS_BASE;
 import static core.game.system.command.sets.StatAttributeKeysKt.STATS_LOGS;
@@ -93,6 +96,13 @@ public class WoodcuttingSkillPulse extends Pulse {
     }
 
     public boolean checkRequirements() {
+        FarmingPatch fPatch = FarmingPatch.forObject(node.asScenery());
+        if (fPatch != null) {
+            Patch patch = fPatch.getPatchFor(player, true);
+            if (TreeState.Companion.getTreeState(patch, patch.getPlantable()) != TreeState.CHOPPABLE) {
+                return false;
+            }
+        }
         if (player.getSkills().getLevel(Skills.WOODCUTTING) < resource.getLevel()) {
             player.getPacketDispatch().sendMessage("You need a woodcutting level of " + resource.getLevel() + " to chop this tree.");
             return false;
@@ -188,9 +198,12 @@ public class WoodcuttingSkillPulse extends Pulse {
             if (RandomFunction.roll(8) || resource.identifier == 1 || resource.identifier == 2 || resource.identifier == 3 || resource.identifier == 6) {
                 if (resource.isFarming()) {
                     FarmingPatch fPatch = FarmingPatch.forObject(node.asScenery());
-                    if(fPatch != null) {
+                    if (fPatch != null) {
                         Patch patch = fPatch.getPatchFor(player, true);
-                        patch.setCurrentState(patch.getCurrentState() + 1);
+                        TreeState.Companion.changeTreeState(patch, patch.getPlantable(), TreeState.CHOPPABLE, TreeState.STUMP);
+                        playAudio(player, Sounds.TREE_FALLING_2734);
+                        StumpGrowth stumps = (StumpGrowth) getOrStartTimer(player, "farming:stump");
+                        stumps.addStump(fPatch.getVarbit(), resource.getRespawnDuration());
                     }
                     return true;
                 }
@@ -200,7 +213,6 @@ public class WoodcuttingSkillPulse extends Pulse {
                     SceneryBuilder.replace(node, node.transform(0), resource.getRespawnDuration());
                 }
                 node.setActive(false);
-
                 playAudio(player, Sounds.TREE_FALLING_2734);
                 return true;
             }

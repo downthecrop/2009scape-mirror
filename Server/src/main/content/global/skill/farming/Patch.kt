@@ -13,7 +13,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantable?, var currentGrowthStage: Int, var isDiseased: Boolean, var isDead: Boolean, var isWatered: Boolean, var nextGrowth: Long, var harvestAmt: Int, var isCheckHealth: Boolean) {
-    constructor(player: Player, patch: FarmingPatch) : this(player,patch,null,0,false,false,false,0L,0,false)
+    constructor(player: Player, patch: FarmingPatch): this(player, patch, null, 0, false, false, false, 0L, 0, false)
 
     var diseaseMod = 0
     var compost = CompostType.NONE
@@ -98,17 +98,16 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
         return getCurrentState() in 0..2 && !isPlantPot
     }
 
-    fun isChoppedFruitTree(): Boolean {
-        return (patch.type == PatchType.FRUIT_TREE_PATCH)
-                && getCurrentState() == (plantable?.value ?: 0) + 25
-    }
-
     fun isEmptyAndWeeded(): Boolean {
         return if (isPlantPot) {
             getCurrentState() == 1
         } else {
             getCurrentState() == 3
         }
+    }
+
+    fun needsWeedGrowth(): Boolean {
+        return (isWeedy() || isEmptyAndWeeded() || (plantable == Plantable.SCARECROW && !isGrown())) && getCurrentState() > 0 && !isPlantPot
     }
 
     fun getCurrentState(): Int {
@@ -188,7 +187,7 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
 
                 PatchType.BUSH_PATCH -> {
                     if (isDead) setVisualState(getBushDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getBushDiseaseValue())
+                    else if (isDiseased) setVisualState(getBushDiseaseValue())
                 }
 
                 PatchType.TREE_PATCH -> {
@@ -203,28 +202,28 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
 
                 PatchType.SPIRIT_TREE_PATCH -> {
                     if (isDead) setVisualState(getSpiritTreeDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getSpiritTreeDiseaseValue())
+                    else if (isDiseased) setVisualState(getSpiritTreeDiseaseValue())
                 }
 
                 PatchType.FRUIT_TREE_PATCH -> {
                     if (isDead) setVisualState(getFruitTreeDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getFruitTreeDiseaseValue())
+                    else if (isDiseased) setVisualState(getFruitTreeDiseaseValue())
                 }
 
                 PatchType.BELLADONNA_PATCH -> {
                     if (isDead) setVisualState(getBelladonnaDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getBelladonnaDiseaseValue())
+                    else if (isDiseased) setVisualState(getBelladonnaDiseaseValue())
                     else setVisualState((plantable?.value ?: 0) + currentGrowthStage)
                 }
 
                 PatchType.CACTUS_PATCH -> {
                     if (isDead) setVisualState(getCactusDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getCactusDiseaseValue())
+                    else if (isDiseased) setVisualState(getCactusDiseaseValue())
                 }
 
                 PatchType.HERB_PATCH -> {
                     if (isDead) setVisualState(getHerbDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getHerbDiseaseValue())
+                    else if (isDiseased) setVisualState(getHerbDiseaseValue())
                     else {
                         var state = (plantable?.value ?: 0) + currentGrowthStage
                         // Spirit Weed contains states with bits 0x40 and 0x80 set, which the disease-free patch scenery interprets as watered/dead
@@ -238,12 +237,16 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
 
                 PatchType.MUSHROOM_PATCH -> {
                     if (isDead) setVisualState(getMushroomDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getMushroomDiseaseValue())
+                    else if (isDiseased) setVisualState(getMushroomDiseaseValue())
                 }
 
                 PatchType.CALQUAT_TREE_PATCH -> {
                     if (isDead) setVisualState(getCalquatDeathValue())
-                    else if (isDiseased && !isDead) setVisualState(getCalquatDiseaseValue())
+                    else if (isDiseased) setVisualState(getCalquatDiseaseValue())
+                }
+
+                PatchType.EVIL_TURNIP_PATCH -> {
+                    // can't get diseased or die
                 }
 
                 in GardenOfTranquility.questPatchTypes -> {
@@ -362,10 +365,11 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
     }
 
     private fun grow() {
-        if((isWeedy() || isEmptyAndWeeded() || (plantable == Plantable.SCARECROW && !isGrown())) && getCurrentState() > 0 && !isPlantPot) {
-            nextGrowth = System.currentTimeMillis() + 60000
-            setCurrentState(getCurrentState() - 1)
-            currentGrowthStage--
+        if (needsWeedGrowth()) {
+            growWeed()
+            return
+        }
+        if (plantable == null) {
             return
         }
 
@@ -413,7 +417,6 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
         val fourFruit = patch.type == PatchType.BUSH_PATCH || patch.type == PatchType.WHITE_TREE_PATCH
         val sixFruit = patch.type == PatchType.FRUIT_TREE_PATCH || patch.type == PatchType.CALQUAT_TREE_PATCH
 
-        // checks if the patch is a harvestable one and fully grown
         if (isHarvestablePatch && isAtMaxGrowth) {
             // adds another fruit if not at max count
             if ((fourFruit && getFruitOrBerryCount() < 4)
@@ -438,14 +441,10 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
         }
     }
 
-    fun regrowIfTreeStump() {
-        if (patch.type == PatchType.TREE_PATCH && plantable != null) {
-            // plantable.value + plantable.stages is the check-health stage, so +1 is the choppable tree, and +2 is the stump
-            if (getCurrentState() == plantable!!.value + plantable!!.stages + 2) {
-                setCurrentState(getCurrentState() - 1)
-                isWatered = false
-            }
-        }
+    fun growWeed() {
+        nextGrowth = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(5)
+        setCurrentState(maxOf(getCurrentState() - 1, 0))
+        currentGrowthStage = maxOf(currentGrowthStage - 1, 0)
     }
 
     fun update() {
@@ -467,8 +466,7 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
         isDiseased = false
         isDead = false
         plantable = null
-        setVarbit(player, patch.varbit, 0)
-        nextGrowth = 0L
+        nextGrowth = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(5)
         currentGrowthStage = if (isPlantPot) 0 else 3
         setCurrentState(currentGrowthStage)
         compost = CompostType.NONE
@@ -481,16 +479,14 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
     }
 
     fun getStageGrowthMinutes(): Int {
-        var minutes = patch.type.stageGrowthTime
-        if (arrayOf(PatchType.FRUIT_TREE_PATCH, PatchType.CALQUAT_TREE_PATCH).any { it == patch.type } && isGrown()) {
-            // Fruit trees take 160 minutes per stage to grow, but
-            // restocking their fruit should take 40 minutes per fruit
-            minutes = 40
-        } else if (plantable == Plantable.WILLOW_SAPLING && isGrown()) {
-            // Willow Branches grow back in only 5 minutes
-            minutes = 5
+        return when {
+            needsWeedGrowth() -> 5
+            // Fruit trees take 160 minutes per stage to grow, but restocking their fruit should take 45 minutes per fruit
+            patch.type in setOf(PatchType.FRUIT_TREE_PATCH, PatchType.CALQUAT_TREE_PATCH) && isGrown() -> 45
+            // Willow branches grow back in only 5 minutes
+            plantable == Plantable.WILLOW_SAPLING && isGrown() -> 5
+            else -> patch.type.stageGrowthTime
         }
-        return minutes
     }
 
     fun isFlowerProtected(): Boolean {

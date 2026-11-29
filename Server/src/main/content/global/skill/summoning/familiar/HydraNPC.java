@@ -2,6 +2,7 @@ package content.global.skill.summoning.familiar;
 
 import content.global.skill.farming.FarmingPatch;
 import content.global.skill.farming.Patch;
+import content.global.skill.farming.TreeState;
 import core.game.node.Node;
 import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.player.Player;
@@ -42,9 +43,9 @@ public class HydraNPC extends Familiar {
         if(node instanceof Scenery) {
             Scenery scenery = (Scenery)node;
             FarmingPatch farmingPatch = FarmingPatch.forObject(scenery);
-            if(farmingPatch != null) {
+            if (farmingPatch != null) {
                 Patch patch = farmingPatch.getPatchFor(owner, true);
-                patch.regrowIfTreeStump();
+                TreeState.Companion.changeTreeState(patch, patch.getPlantable(), TreeState.STUMP, TreeState.CHOPPABLE);
                 return true;
             }
         }

@@ -1,6 +1,12 @@
 package core.game.node.entity.player.info.login
 
 import content.data.Quests
+import content.global.skill.farming.OfflineCatchup
+import content.global.skill.farming.PatchType
+import content.global.skill.farming.TreeState
+import content.global.skill.farming.TreeState.Companion.changeTreeState
+import content.global.skill.farming.TreeState.Companion.getTreeState
+import content.global.skill.farming.timers.CropGrowth
 import content.global.skill.summoning.pet.Pets
 import content.region.fremennik.diary.FremennikAchievementDiary.Companion.EasyTasks
 import content.region.kandarin.quest.barbariantraining.BarbarianTraining
@@ -13,6 +19,7 @@ import core.game.node.item.Item
 import core.tools.Log
 import org.rs09.consts.Items
 import org.rs09.consts.Vars
+import java.util.concurrent.TimeUnit
 
 /**
  * Runs one-time save-version-related hooks.
@@ -136,6 +143,30 @@ class SaveVersionHooks : LoginListener {
                 if (player.achievementDiaryManager.isComplete(DiaryType.LUMBRIDGE)) {
                     player.emoteManager.unlock(Emotes.EXPLORE)
                 }
+            }
+
+            if (player.version < 7) { // GL !2313
+                val state = getOrStartTimer<CropGrowth>(player)
+                for (patch in state.getPatches()) {
+                    if (patch.nextGrowth == 0L) {
+                        // make weeds grow, if any
+                        patch.nextGrowth = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(20)
+                    }
+                    val p = patch.plantable ?: continue
+                    var changed = false
+                    if (TreeState.isTreePatch(patch) && patch.isGrown() && getTreeState(patch, p) == null) {
+                        changeTreeState(patch, p, null, TreeState.CHOPPABLE)
+                        changed = true
+                    }
+                    if (patch.patch.type == PatchType.FRUIT_TREE_PATCH) {
+                        changeTreeState(patch, patch.plantable, TreeState.STUMP, TreeState.CHOPPABLE)
+                        changed = true
+                    }
+                    if (changed) {
+                        patch.updateBit()
+                    }
+                }
+                OfflineCatchup.doOfflineCatchup(player) // propagate the weed changes
             }
 
             // Finish up

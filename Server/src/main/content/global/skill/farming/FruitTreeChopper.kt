@@ -1,6 +1,8 @@
 package content.global.skill.farming
 
 import content.data.skill.SkillingTool
+import content.global.skill.farming.TreeState.Companion.changeTreeState
+import content.global.skill.farming.timers.StumpGrowth
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
@@ -10,6 +12,7 @@ import core.game.system.task.Pulse
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
+import core.tools.minutesToTicks
 import org.rs09.consts.Sounds
 
 @Initializable
@@ -44,8 +47,10 @@ class FruitTreeChopper : OptionHandler() {
                 animate(player, animation)
                 val soundIndex = RandomFunction.random(0, woodcuttingSounds.size)
                 playAudio(player, woodcuttingSounds[soundIndex])
-                patch.setCurrentState(patch.getCurrentState() + 19)
+                changeTreeState(patch, patch.plantable, TreeState.CHOPPABLE, TreeState.STUMP)
                 sendMessage(player, "You chop down the ${plantable.displayName.lowercase().removeSuffix(" sapling")}.")
+                val stumps = getOrStartTimer<StumpGrowth>(player)
+                stumps.addStump(fPatch.varbit, minutesToTicks(patch.getStageGrowthMinutes()))
                 return true
             }
         })

@@ -3,8 +3,10 @@ package content.global.skill.gather.woodcutting
 import content.data.Quests
 import content.data.skill.SkillingTool
 import content.data.tables.BirdNest
-import content.data.tables.BirdNest.Companion.drop
 import content.global.skill.farming.FarmingPatch.Companion.forObject
+import content.global.skill.farming.TreeState
+import content.global.skill.farming.TreeState.Companion.changeTreeState
+import content.global.skill.farming.TreeState.Companion.getTreeState
 import content.global.skill.farming.timers.StumpGrowth
 import content.global.skill.firemaking.Log
 import content.global.skill.skillcapeperks.SkillcapePerks
@@ -173,14 +175,9 @@ class WoodcuttingListener : InteractionListener {
                     val fPatch = forObject(node.asScenery())
                     if (fPatch != null) {
                         val patch = fPatch.getPatchFor(player)
-                        patch.setCurrentState(patch.getCurrentState() + 1)
-                        node.isActive = false
+                        changeTreeState(patch, patch.plantable, TreeState.CHOPPABLE, TreeState.STUMP)
                         playAudio(player, TREE_FALLING_2734)
-                        queueScript(player, 2, QueueStrength.SOFT) {
-                            node.isActive = true
-                            return@queueScript stopExecuting(player)
-                        }
-                        val stumps = getOrStartTimer <StumpGrowth> (player)
+                        val stumps = getOrStartTimer<StumpGrowth>(player)
                         stumps.addStump(fPatch.varbit, resource.respawnDuration)
                     }
                     return true
@@ -225,6 +222,13 @@ class WoodcuttingListener : InteractionListener {
     }
 
     fun checkWoodcuttingRequirements(player: Player, resource: WoodcuttingNode, node: Node): Boolean {
+        val fPatch = forObject(node.asScenery())
+        if (fPatch != null) {
+            val patch = fPatch.getPatchFor(player)
+            if (getTreeState(patch, patch.plantable) != TreeState.CHOPPABLE) {
+                return false
+            }
+        }
         var regionId = player.location.regionId
         if (regionId == 10300 || regionId == 10044) { //miscellania then etceteria, respectively.
             var npc = if (regionId == 10300) NPCs.CARPENTER_KJALLAK_3916 else NPCs.LUMBERJACK_LEIF_1395
@@ -240,7 +244,7 @@ class WoodcuttingListener : InteractionListener {
             return false
         }
         if (node.id == org.rs09.consts.Scenery.DRAMEN_TREE_1292 && getQuestStage(player, Quests.LOST_CITY) <= 20) {
-            //TODO: find out if there is any authentic message to be shown
+            sendMessage(player, "The tree seems to have an ominous aura to it. You do not feel like chopping it down.")
             return false
         }
         if (player.inventory.freeSlots() < 1 && node.isActive) {

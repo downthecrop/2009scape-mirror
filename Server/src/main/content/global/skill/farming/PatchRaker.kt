@@ -6,6 +6,7 @@ import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
 import org.rs09.consts.Items
 import org.rs09.consts.Sounds
+import java.util.concurrent.TimeUnit
 
 object PatchRaker {
     val RAKE_ANIM = getAnimation(2273)
@@ -39,6 +40,7 @@ object PatchRaker {
                     rewardXP(player, Skills.FARMING, 4.0)
                 }
                 if (patchStage >= 3) {
+                    patch.getPatchFor(player).nextGrowth = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(5)
                     resetAnimator(player)
                 }
                 return patchStage >= 3

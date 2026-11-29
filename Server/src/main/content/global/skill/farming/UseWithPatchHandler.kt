@@ -23,8 +23,7 @@ class UseWithPatchHandler : InteractionListener {
 
         val seedDibberAnim = getAnimation(2291)
         val wateringCanAnim = getAnimation(2293)
-
-        var treePatches = arrayListOf(PatchType.TREE_PATCH, PatchType.FRUIT_TREE_PATCH, PatchType.SPIRIT_TREE_PATCH, PatchType.WHITE_TREE_PATCH, PatchType.CALQUAT_TREE_PATCH)
+        var treePatches = arrayListOf(PatchType.TREE_PATCH, PatchType.FRUIT_TREE_PATCH, PatchType.SPIRIT_TREE_PATCH, PatchType.CALQUAT_TREE_PATCH, PatchType.WHITE_TREE_PATCH)
 
         @JvmField
         val allowedNodes = ArrayList<Int>()

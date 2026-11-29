@@ -1,5 +1,7 @@
 package content.global.skill.farming
 
+import content.global.skill.farming.Seedling.Companion.seedToSeedling
+import content.global.skill.farming.Seedling.Companion.advanceGrowth
 import core.api.*
 import core.game.node.Node
 import org.rs09.consts.Items
@@ -24,7 +26,7 @@ class SeedlingListener : InteractionListener {
             return false
         }
 
-        val seedling = getSeedling(seed.id)
+        val seedling = seedToSeedling(seed.id)
         if (seedling == -1) return false
         if (!removeItem(player, seed.id) || !removeItem(player, pot)) return true
         addItem(player, seedling)
@@ -38,17 +40,13 @@ class SeedlingListener : InteractionListener {
         val can = with.asItem() ?: return false
 
         val nextCan = can.id.getNext()
-        val wateredSeedling = when {
-            seedling.id == Items.WHITE_TREE_SHOOT_6462 -> seedling.id + 1
-            seedling.id > 5400 -> seedling.id + 8
-            else -> seedling.id + 6
-        }
+        val wateredSeedling = advanceGrowth(seedling.id)
 
         if (!removeItem(player, can) || !removeItem(player, seedling)) return false
         addItem(player, wateredSeedling)
         addItem(player, nextCan)
 
-        var seedlings = getOrStartTimer <SeedlingGrowth> (player)
+        val seedlings = getOrStartTimer<SeedlingGrowth>(player)
         seedlings.addSeedling(wateredSeedling)
         sendMessage(player, "You water the plantpot.")
         return true
@@ -58,27 +56,6 @@ class SeedlingListener : InteractionListener {
         val index = WATERING_CANS.indexOf(this)
         if (index == -1) return Items.WATERING_CAN_5331
         return if (index != WATERING_CANS.size -1) WATERING_CANS[index + 1] else Items.WATERING_CAN_5331
-    }
-
-    fun getSeedling(id: Int) : Int {
-        return when (id) {
-            Items.ACORN_5312 ->             Items.OAK_SEEDLING_5358
-            Items.WILLOW_SEED_5313 ->       Items.WILLOW_SEEDLING_5359
-            Items.MAPLE_SEED_5314 ->        Items.MAPLE_SEEDLING_5360
-            Items.YEW_SEED_5315 ->          Items.YEW_SEEDLING_5361
-            Items.MAGIC_SEED_5316 ->        Items.MAGIC_SEEDLING_5362
-            Items.APPLE_TREE_SEED_5283 ->   Items.APPLE_SEEDLING_5480
-            Items.BANANA_TREE_SEED_5284 ->  Items.BANANA_SEEDLING_5481
-            Items.ORANGE_TREE_SEED_5285 ->  Items.ORANGE_SEEDLING_5482
-            Items.CURRY_TREE_SEED_5286 ->   Items.CURRY_SEEDLING_5483
-            Items.PINEAPPLE_SEED_5287 ->    Items.PINEAPPLE_SEEDLING_5484
-            Items.PAPAYA_TREE_SEED_5288 ->  Items.PAPAYA_SEEDLING_5485
-            Items.PALM_TREE_SEED_5289 ->    Items.PALM_SEEDLING_5486
-            Items.SPIRIT_SEED_5317 ->       Items.SPIRIT_SEEDLING_5363
-            Items.WHITE_TREE_SHOOT_6461 ->  Items.WHITE_TREE_SHOOT_6462
-            Items.CALQUAT_TREE_SEED_5290 -> Items.CALQUAT_SEEDLING_5487
-            else -> -1
-        }
     }
 
     val TREE_SEEDS = intArrayOf(

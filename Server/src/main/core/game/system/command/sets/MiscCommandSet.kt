@@ -635,14 +635,16 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             target.packetDispatch.sendVarcUpdate(index!!, value!!)
         }
 
-        define("grow", Privilege.ADMIN, "", "Grows all planted crops by 1 stage.") { player, _ ->
-            val state = getOrStartTimer <CropGrowth> (player)!!
-
-            for(patch in state.getPatches()){
+        define("grow", Privilege.ADMIN, "::grow", "Grows all planted crops by 1 stage. Also grows back stumps.") { player, _ ->
+            val crops = getOrStartTimer<CropGrowth>(player)
+            for (patch in crops.getPatches()) {
                 patch.nextGrowth = System.currentTimeMillis() - 1
             }
-
-            state.run (player)
+            crops.run (player)
+            val stumps = getOrStartTimer<StumpGrowth>(player)
+            for (stump in stumps.stumps) {
+                stump.ttl = System.currentTimeMillis() + 1
+            }
         }
 
         define("finishbins", Privilege.ADMIN, "", "Finishes any in-progress compost bins.") { player, _ ->

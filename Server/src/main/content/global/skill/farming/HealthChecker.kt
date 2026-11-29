@@ -67,8 +67,8 @@ class HealthChecker : OptionHandler() {
             else -> log(this::class.java, Log.ERR, "Unreachable patch type from when(type) switch in HealthChecker.kt")
         }
 
-        if (type == PatchType.FRUIT_TREE_PATCH) {
-            patch.nextGrowth = TimeUnit.MINUTES.toMillis(45)
+        if (type in setOf(PatchType.FRUIT_TREE_PATCH, PatchType.CALQUAT_TREE_PATCH)) {
+            patch.nextGrowth = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(45)
         }
 
         patch.update()
