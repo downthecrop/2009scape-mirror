@@ -7,6 +7,7 @@ import content.global.skill.farming.TreeState
 import content.global.skill.farming.TreeState.Companion.changeTreeState
 import content.global.skill.farming.TreeState.Companion.getTreeState
 import content.global.skill.farming.timers.CropGrowth
+import content.global.skill.herblore.Herbs
 import content.global.skill.summoning.pet.Pets
 import content.region.fremennik.diary.FremennikAchievementDiary.Companion.EasyTasks
 import content.region.kandarin.quest.barbariantraining.BarbarianTraining
@@ -145,7 +146,8 @@ class SaveVersionHooks : LoginListener {
                 }
             }
 
-            if (player.version < 7) { // GL !2313
+            if (player.version < 7) {
+                // GL !2313
                 val state = getOrStartTimer<CropGrowth>(player)
                 for (patch in state.getPatches()) {
                     if (patch.nextGrowth == 0L) {
@@ -167,10 +169,33 @@ class SaveVersionHooks : LoginListener {
                     }
                 }
                 OfflineCatchup.doOfflineCatchup(player) // propagate the weed changes
+
+                // GL !2645
+                migrateJunglePotion(player)
             }
 
             // Finish up
             player.version = ServerConstants.CURRENT_SAVEFILE_VERSION
+        }
+    }
+
+    companion object {
+        fun migrateJunglePotion(player: Player) {
+            val JUNGLE_POTION_HERBS = arrayOf(Herbs.SNAKE_WEED, Herbs.ARDRIGAL, Herbs.SITO_FOIL, Herbs.VOLENCIA_MOSS, Herbs.ROGUES_PURSE)
+            val oldStage = getQuestStage(player, Quests.JUNGLE_POTION)
+            val newStage = when (oldStage) {
+                10, 20, 30, 40, 50 -> {
+                    val herb = JUNGLE_POTION_HERBS[oldStage / 10 - 1]
+                    val findStage = oldStage / 10 * 2 - 1
+                    val hasHerb = intArrayOf(herb.herb.id, herb.product.id).any { inInventory(player, it) || inBank(player, it) }
+                    if (hasHerb) findStage + 1 else findStage
+                }
+                60 -> 11
+                else -> return
+            }
+            // The new stages are lower than the old ones, which setQuestStage would refuse
+            val quest = player.questRepository.getQuest(Quests.JUNGLE_POTION)
+            player.questRepository.setStageNonmonotonic(quest, newStage)
         }
     }
 }
