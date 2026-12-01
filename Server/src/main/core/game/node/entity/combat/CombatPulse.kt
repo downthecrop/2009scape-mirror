@@ -451,8 +451,13 @@ class CombatPulse(
                             if (audio != null) {
                                 playGlobalAudio(victim.location, audio.id)
                             }
-                        } else if (state.estimatedHit != 0 && victim is Player) {
-                            playHurtAudio(victim.asPlayer())
+                        } else if (victim is Player) {
+                            val player = victim
+                            if (state.estimatedHit > 0) {
+                                playHurtAudio(player)
+                            } else if (handler.type == CombatStyle.MELEE || handler.type == CombatStyle.RANGE) {
+                                ArmourBlockAudio.play(player)
+                            }
                         }
                         handler.impact(entity, victim, state)
                         handler.onImpact(entity, victim, state)
