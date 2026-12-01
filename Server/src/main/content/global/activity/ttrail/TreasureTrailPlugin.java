@@ -2,9 +2,6 @@ package content.global.activity.ttrail;
 
 import core.cache.def.impl.ItemDefinition;
 import core.cache.def.impl.SceneryDefinition;
-import core.game.component.Component;
-import core.game.component.ComponentDefinition;
-import core.game.component.ComponentPlugin;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
@@ -45,12 +42,10 @@ public final class TreasureTrailPlugin extends OptionHandler {
 		for (ClueLevel level : ClueLevel.values()) {
 			ItemDefinition.forId(level.getCasket().getId()).getHandlers().put("option:open", this);
 		}
-		ItemDefinition.forId(CoordinateClueScroll.SEXTANT.getId()).getHandlers().put("option:look through", this);
 		ClassScanner.definePlugin(new MapCluePlugin());
 		ClassScanner.definePlugin(new ClueItemPlugin());
 		ClassScanner.definePlugin(new EmoteCluePlugin());
 		ClassScanner.definePlugin(new TTrailOptionHandler());
-		ClassScanner.definePlugin(new SextantComponentPlugin());
 		ClassScanner.definePlugin(new CoordinateCluePlugin());
 		ClassScanner.definePlugin(new SaradominWizardNPC());
 		ClassScanner.definePlugin(new ZamorakWizardNPC());
@@ -76,9 +71,6 @@ public final class TreasureTrailPlugin extends OptionHandler {
 			}
 			ClueLevel.open(player, (Item) node);
 			break;
-		case "look through":
-			player.getInterfaceManager().open(new Component(365));
-			return true;
 		}
 		return true;
 	}
@@ -156,35 +148,9 @@ public final class TreasureTrailPlugin extends OptionHandler {
 
 	}
 
-	/**
-	 * Handles the sextant interface.
-	 * @author Vexia
-	 */
-	public class SextantComponentPlugin extends ComponentPlugin {
-
-		@Override
-		public Plugin<Object> newInstance(Object arg) throws Throwable {
-			ComponentDefinition.forId(365).setPlugin(this);
-			return this;
-		}
-
-		@Override
-		public boolean handle(Player player, Component component, int opcode, int button, int slot, int itemId) {
-			switch (button) {
-			case 5:// horizon up
-				break;
-			case 4:// horizon down
-				break;
-			case 6:// sun down
-				break;
-			case 7:// sun up
-				break;
-			case 11:
-				player.sendMessage("You need to get the horizon in the middle of the eye piece.");
-				break;
-			}
-			return true;
-		}
-
-	}
+	// Attributes to track Treasure Trails details.
+	public static final String ATTR_TT_WIZARD = "t-wizard";
+	public static final String ATTR_TT_CLUE = "clue";
+	public static final String ATTR_TT_PLAYER = "player";
+	public static final String ATTR_TT_KILLED_WIZARD = "killed-wizard";
 }

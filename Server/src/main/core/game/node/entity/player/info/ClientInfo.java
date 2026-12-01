@@ -46,7 +46,9 @@ public final class ClientInfo {
 	 * @return {@code True} if so.
 	 */
 	public boolean isHighDetail() {
-		return displayMode > 0; // ?
+		// windowMode returns 0, 1, 2 for SD, HD small, HD
+		// displayMode (what this used to check) returns 0, 0, 0. I'm not sure if displayMode should be read as its own byte in the login packet, or if windowMode should be used instead.
+		return windowMode > 0;
 	}
 
 	/**

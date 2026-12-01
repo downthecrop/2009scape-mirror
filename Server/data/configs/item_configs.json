@@ -24462,6 +24462,7 @@
     "examine": "Used by navigators to find their position in 2009Scape.",
     "archery_ticket_price": "0",
     "durability": null,
+    "tradeable": "false",
     "weight": "0.2"
   },
   {
@@ -24470,6 +24471,7 @@
     "examine": "A fine looking time piece.",
     "archery_ticket_price": "0",
     "durability": null,
+    "tradeable": "false",
     "weight": "0.1"
   },
   {
@@ -24477,7 +24479,8 @@
     "name": "Chart",
     "examine": "A navigator's chart of 2009Scape.",
     "archery_ticket_price": "0",
-    "durability": null
+    "durability": null,
+    "tradeable": "false"
   },
   {
     "id": "2577",

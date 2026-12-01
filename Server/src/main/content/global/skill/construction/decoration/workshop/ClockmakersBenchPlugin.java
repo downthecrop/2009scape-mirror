@@ -13,6 +13,11 @@ import core.game.node.Node;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
+
+import static content.global.activity.ttrail.CoordinateClueScroll.ATTR_KOJO;
+import static content.global.activity.ttrail.CoordinateClueScroll.ATTR_MURPH;
+import static core.api.ContentAPIKt.*;
+
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.plugin.ClassScanner;
@@ -207,13 +212,21 @@ public class ClockmakersBenchPlugin extends OptionHandler {
 		 */
 		private void craftItem(Craftable c) {
 			if (c != null) {
-				if (player.getSkills().getLevel(Skills.CRAFTING) < c.craftingLevel) {
-					interpreter.sendDialogue("You need level " + c.craftingLevel + " crafting to make that.");
+				if (c == Craftable.WATCH && !getAttribute(player, ATTR_KOJO, false)) {
+					sendDialogue("You must obtain your first watch from Brother Kojo","before you understand how to craft one yourself.");
+					return;
+				}
+				if (c == Craftable.SEXTANT && !getAttribute(player, ATTR_MURPH, false)) {
+					sendDialogue("You must obtain your first sextant from Murphy","before you understand how to craft one yourself.");
+					return;
+				}
+				if (getStatLevel(player, Skills.CRAFTING) < c.craftingLevel) {
+					sendDialogue("You need level " + c.craftingLevel + " crafting to make that.");
 					return;
 				}
 				for (Item n : c.materials) {
-					if (!player.getInventory().containsItem(n)) {
-						interpreter.sendDialogue("You need a " + ItemDefinition.forId(n.getId()).getName() + " to make that!");
+					if (!inInventory(player, n.getId(), n.getAmount())) {
+						sendDialogue("You need a " + ItemDefinition.forId(n.getId()).getName() + " to make that!");
 						return;
 					}
 				}

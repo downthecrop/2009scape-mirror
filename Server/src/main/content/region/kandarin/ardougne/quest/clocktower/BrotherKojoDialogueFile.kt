@@ -1,16 +1,55 @@
 package content.region.kandarin.ardougne.quest.clocktower
 
 import content.data.Quests
+import content.global.activity.ttrail.CoordinateCluePlugin.Companion.hasCoordClue
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_KOJO
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_PROF
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
 import core.game.dialogue.Topic
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
+import org.rs09.consts.Items
 
 class BrotherKojoDialogueFile : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
+
+        // getting a watch for Treasure Trails. Player must have a coord clue, talked to the observatory professor, and not have a watch already.
+        if (hasCoordClue(player!!) && getAttribute(player!!, ATTR_PROF, false) && !hasAnItem(player!!, Items.WATCH_2575).exists()) {
+            if (!getAttribute(player!!, ATTR_KOJO, false)) {
+                // obtaining a watch for the first time
+                when (stage) {
+                    START_DIALOGUE -> player("I'm trying to learn how to be a navigator.").also { stage++ }
+                    1 -> npcl(FacialExpression.SAD, "I don't know if I can help you there.").also { stage++ }
+                    2 -> player("The Professor from the Observatory says that I need a","watch.").also { stage++ }
+                    3 -> npc("Ah, that I can help you with. I've been tinkering with","this new idea of a watch and made a few. The problem","is the villagers don't see the point as they have the Clock","Tower!").also { stage++ }
+                    4 -> player("Can I have one?").also { stage++ }
+                    5 -> npcl(FacialExpression.FRIENDLY, "You can have this one! It's the display model.").also { stage++ }
+                    6 -> {
+                        addItemOrDrop(player!!, Items.WATCH_2575)
+                        sendItemDialogue(player!!, Items.WATCH_2575, "Brother Kojo has given you a watch.")
+                        setAttribute(player!!, ATTR_KOJO, true)
+                        stage = END_DIALOGUE
+                        }
+                }
+            } else {
+                // re-obtaining a watch
+                when (stage) {
+                    START_DIALOGUE -> player("I've lost that watch you gave me.").also { stage++ }
+                    1 -> npcl(FacialExpression.FRIENDLY, "No problem, I have loads of them!").also { stage++ }
+                    2 -> {
+                        addItemOrDrop(player!!, Items.WATCH_2575)
+                        sendItemDialogue(player!!, Items.WATCH_2575, "Brother Kojo has given you a watch.")
+                        stage = END_DIALOGUE
+                    }
+                }
+            }
+            return
+        }
+
+        // Clock Tower quest
         if (getAttribute(player!!, ClockTower.attributeAskKojoAboutRats, false) && !getAttribute(player!!, ClockTower.attributeRatsPoisoned, false)) {
             when (stage) {
                 START_DIALOGUE -> playerl(FacialExpression.FRIENDLY, "I've found the white cog! But it's locked behind a gate. There's rats everywhere!").also { stage++ }

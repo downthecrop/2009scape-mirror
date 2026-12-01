@@ -1,6 +1,10 @@
 package content.region.kandarin.quest.observatoryquest
 
 import content.data.Quests
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_CHART
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_KOJO
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_MURPH
+import content.global.activity.ttrail.CoordinateClueScroll.Companion.ATTR_PROF
 import core.api.*
 import core.game.dialogue.*
 import content.region.kandarin.quest.observatoryquest.ObservatoryQuest.Companion.attributeReceivedWine
@@ -658,6 +662,22 @@ class ObservatoryProfessorDialogueFile : DialogueLabeller() {
             npc("Okay, no problem. See you again.")
 
         label("treasuretrails")
+            exec { player, _ ->
+                // if the player has already obtained a chart
+                if (getAttribute(player, ATTR_CHART, false)) {
+                    loadLabel(player, "tt-checkchart")
+
+                // if the player has previously talked to the professor, murphy, and kojo and gotten the sextant and clock
+                } else if (getAttribute(player, ATTR_PROF, false) && getAttribute(player, ATTR_MURPH, false) && getAttribute(player, ATTR_KOJO, false)) {
+                    loadLabel(player, "tt-needchart")
+
+                // if the player needs to be told about the tt items
+                } else {
+                    loadLabel(player, "tt-init")
+                }
+            }
+
+        label("tt-init")
             npc("Welcome back! How can I help you today?")
             player("Can you teach me to solve treasure trail clues?")
             npc("Ah, I get asked about treasure trails all the time! Listen carefully and I shall tell you what I know...")
@@ -666,8 +686,47 @@ class ObservatoryProfessorDialogueFile : DialogueLabeller() {
             npc("To do this, you must use a <col=8A0808>sextant</col>, a <col=8A0808>watch</col> and a <col=8A0808>chart</col> to find your own coordinates.")
             npc("Once you know the coordinates of the place where you are, you know which way you have to walk to get to the place where the treasure is!")
             player("Riiight. So where do I get those items from?")
-            npc("I think Murphy, the owner of the fishing trawler moored south of Ardougne, might be able to spare you a sextant. Then the nearest Clock Tower is south of Ardougne - you could probably get a watch there. I've")
-            npc("got plenty of charts myself, here have one.")
+            npc("I think Murphy, the owner of the fishing trawler moored south of Ardougne, might be able to spare you a sextant. Then the nearest Clock Tower is south of Ardougne - you could probably get a watch there.")
+            npc("I've got plenty of charts myself; just come back here when you've got the sextant and watch, and I'll give you one and teach you how to use them.")
+            exec { player, _ ->
+                setAttribute(player, ATTR_PROF, true)
+            }
+
+        label("tt-needchart")
+            player("I've got the sextant and watch!")
+            npc("Well done! You use the sextant to measure the angle that the sun is currently at. You need the watch so that you know what the time is back here at the Observatory.")
+            npc("You then need this chart to work out your position. Your position is recorded in terms of latitude and longitude. Latitude is your position above the equator and longitude is your position relative to here.")
+            item(item = Item(Items.CHART_2576), message = "The professor has given you a navigation chart.")
+            exec { player, _ ->
+                setAttribute(player, ATTR_CHART, true)
+                addItemOrDrop(player, Items.CHART_2576)
+            }
+
+        label("tt-checkchart")
+            exec { player, _ ->
+                if (!hasAnItem(player, Items.CHART_2576).exists()) {
+                    loadLabel(player, "tt-newchart")
+                } else {
+                    loadLabel(player, "tt-navigate")
+                }
+            }
+
+        label("tt-newchart")
+            player("I've lost that chart you gave me.")
+            npc("No problem, I've got plenty of charts myself.")
+            item(item = Item(Items.CHART_2576), message = "The professor has given you a navigation chart.")
+            exec { player, _ ->
+                addItemOrDrop(player, Items.CHART_2576)
+            }
+
+        label("tt-navigate")
+            npc("How can I help you today?")
+            player("Can you remind me how to navigate?")
+            npc("Certainly, it's not difficult.")
+            npc("Lots of clues have degrees and minutes written on them. These are the coordinates of where the treasure is buried.")
+            npc("You have to walk to the correct spot so that your coordinates are exactly the same as the values written on the clue scroll.")
+            npc("To do this, you must use a sextant, a watch and a chart to find the coordinates of where you are.")
+            npc("Once you know the coordinates of your position, you know which way you have to walk to get to the treasure's coordinates.")
 
         label("mambodunaroona")
             npc(FacialExpression.AMAZED, "How do you know tha-")
