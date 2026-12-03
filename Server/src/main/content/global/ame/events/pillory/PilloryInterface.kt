@@ -67,6 +67,12 @@ class PilloryInterface : InterfaceListener, InteractionListener, MapArea {
             setAttribute(player, PILLORY_ATTRIBUTE_NEEDED_TO_GET_CORRECT, 3)
             setAttribute(player, PILLORY_ATTRIBUTE_CORRECT_COUNTER, 0)
             player.dialogueInterpreter.sendPlainMessage(true, "", "Solve the pillory puzzle to be returned to where you came from.")
+            queueWorldScript {
+                findLocalNPCs(player, TrampTomatoTimer.tramps).firstOrNull()?.let {
+                    getOrStartTimer<TrampTomatoTimer>(it)
+                }
+                return@queueWorldScript stopExecutingWorldScript()
+            }
         }
 
         fun randomPillory(player: Player) {

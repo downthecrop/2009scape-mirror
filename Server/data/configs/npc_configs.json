@@ -32853,7 +32853,8 @@
   },
   {
     "id": "2791",
-    "name": "Pillory Guard"
+    "name": "Pillory Guard",
+    "examine": "A law enforcer."
   },
   {
     "id": "2792",
@@ -32873,11 +32874,13 @@
   },
   {
     "id": "2793",
-    "name": "Tramp"
+    "name": "Tramp",
+    "examine": "A man down on his luck."
   },
   {
     "id": "2794",
-    "name": "Tramp"
+    "name": "Tramp",
+    "examine": "A man down on his luck."
   },
   {
     "id": "2795",
