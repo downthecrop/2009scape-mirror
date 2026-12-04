@@ -20,7 +20,7 @@ public enum Ships {
 	PORT_KHAZARD_TO_SHIP_YARD(Location.create(2998, 3043, 0), 11, 23, "the Ship Yard"),
 	SHIP_YARD_TO_PORT_KHAZARD(Location.create(2676, 3170, 0), 12, 23, "Port Khazard"),
 	CAIRN_ISLAND_TO_PORT_SARIM(Location.create(3048, 3234, 0), 13, 17, "Port Sarim"),
-	PORT_SARIM_TO_PEST_CONTROL(Location.create(2663, 2676, 1), 14, 12, "Pest Control"),
+	PORT_SARIM_TO_PEST_CONTROL(Location.create(2663, 2676, 1), 14, 12, "the Void Knight outpost"),
 	PEST_TO_PORT_SARIM(Location.create(3041, 3198, 1), 15, 12, "Port Sarim"),
 	FELDIP_TO_KARAMJA(Location.create(2763, 2956, 0), 16, 10, "Karamja"),
 	KARAMJA_TO_FELDIP(Location.create(2763, 2956, 0), 17, 10, "Feldip");
