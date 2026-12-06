@@ -2,6 +2,7 @@ package core.game.world.update
 
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.RenderInfo
+import core.game.world.map.MapDistance
 import core.game.world.map.RegionManager
 import core.net.packet.IoBuffer
 import core.net.packet.PacketHeader
@@ -30,7 +31,7 @@ object PlayerRenderer {
         val it = info.localPlayers.iterator()
         while (it.hasNext()) {
             val other = it.next()
-            if (!other.isActive || !other.location.withinDistance(player.location) || other.properties.isTeleporting || other.isInvisible) {
+            if (!other.isActive || !other.location.withinMaxnormDistance(player.location, MapDistance.RENDERING.distance) || other.properties.isTeleporting || other.isInvisible) {
                 buffer.putBits(1, 1)
                 buffer.putBits(2, 3)
                 it.remove()
