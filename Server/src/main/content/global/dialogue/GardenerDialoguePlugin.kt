@@ -13,7 +13,7 @@ import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 
 @Initializable
-class GardenerDialoguePlugin(player: Player? = null, private val startStage: Int = START_DIALOGUE) : core.game.dialogue.DialoguePlugin(player) {
+class GardenerDialoguePlugin @JvmOverloads constructor(player: Player? = null, private val startStage: Int = START_DIALOGUE): core.game.dialogue.DialoguePlugin(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
 
         // go to the specific stage if coming from a quest NPC's dialogue file
