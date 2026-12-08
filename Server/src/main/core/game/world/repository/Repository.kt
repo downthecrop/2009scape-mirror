@@ -156,8 +156,9 @@ object Repository {
     @JvmStatic
     fun removePlayer(player: Player){
         players.remove(player)
-        uid_map.remove(player.details.uid)
-        playerNames.remove(player.name)
+        lobbyPlayers.remove(player)
+        uid_map.remove(player.details.uid, player)
+        playerNames.remove(player.name, player)
         UpdateSequence.renderablePlayers.remove(player)
         player.session.disconnect()
     }
