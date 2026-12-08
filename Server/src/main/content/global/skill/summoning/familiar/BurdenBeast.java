@@ -11,6 +11,9 @@ import core.game.node.entity.player.Player;
 import core.game.node.item.GroundItem;
 import core.game.node.item.GroundItemManager;
 import core.game.node.item.Item;
+
+import static core.api.ContentAPIKt.getItemFromContainerSlot;
+
 /**
  * Represents a beast of burden familiar.
  * @author Emperor
@@ -120,6 +123,9 @@ public abstract class BurdenBeast extends Familiar {
 			return;
 		}
 		if (item == null || owner == null) {
+			return;
+		}
+		if ((withdraw && getItemFromContainerSlot(owner, core.api.Container.BoB, item.getSlot()) != item) || (!withdraw && getItemFromContainerSlot(owner, core.api.Container.INVENTORY, item.getSlot()) != item)) {
 			return;
 		}
 		if (!withdraw && !isAllowed(owner, new Item(item.getId(), item.getDefinition().isStackable() ? amount : 1))) {

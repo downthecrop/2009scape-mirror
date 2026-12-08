@@ -300,6 +300,28 @@ fun getItemFromEquipment(player: Player, slot: EquipmentSlot): Item? {
     return player.equipment.get(slot.ordinal)
 }
 
+/**
+ * Gets the item from the given container and given slot.
+ * @param player the player who is being checked.
+ * @param container the container of that player to be checked.
+ * @param slot the slot in that container to check.
+ * @return the item in that slot, or null of no item exists there.
+ */
+fun getItemFromContainerSlot(player: Player, container: Container, slot: Int): Item? {
+    return when (container) {
+        Container.INVENTORY -> player.inventory.get(slot)
+        Container.EQUIPMENT -> player.equipment.get(slot)
+        Container.BANK      -> player.bank.get(slot)
+        Container.BoB -> {
+            if (player.familiarManager.hasFamiliar() && player.familiarManager.familiar.isBurdenBeast) {
+                (player.familiarManager.familiar as BurdenBeast).container.get(slot)
+            } else {
+                null
+            }
+        }
+    }
+}
+
 class ContainerisedItem(val container: core.game.container.Container?, val itemId: Int) {
     fun remove() : Boolean {
         return this.container?.remove(this.itemId.asItem()) ?: false
