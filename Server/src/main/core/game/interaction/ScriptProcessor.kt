@@ -239,23 +239,45 @@ class EntityScriptProcessor(val entity: Entity) : ScriptProcessor() {
         }
     }
 
+    private fun sceneryBorderTiles(scenery: Scenery): List<Location> {
+        val l = scenery.location
+        val xbeg = l.x - 1
+        val ybeg = l.y - 1
+        val xend = l.x + scenery.getSizeX()
+        val yend = l.y + scenery.getSizeY()
+        val tiles = mutableListOf<Location>()
+        for (x in xbeg..xend) {
+            for (y in ybeg..yend) {
+                if (x in setOf(xbeg, xend) && y in setOf(ybeg, yend)) {
+                    continue // disallow fully diagonal interactions
+                }
+                if (x in setOf(xbeg, xend) || y in setOf(ybeg, yend)) { // we only want the outer ring, not inside the object
+                    tiles.add(Location(x, y, l.z))
+                }
+            }
+        }
+        return tiles
+    }
+
     private fun inApproachDistance(script: Script<*>) : Boolean {
         val distance = when (script) {
             is Interaction -> script.distance
             is UseWithInteraction -> script.distance
             else -> 10
         }
-        targetDestination?.let {
-            return it.location.getDistance(entity.location) <= distance && hasLineOfSight(entity, it)
+        val target = interactTarget ?: return false
+        if (target is Scenery) {
+            return sceneryBorderTiles(target).any { it == entity.location }
         }
-        return false
+        return target.location.getDistance(entity.location) <= distance && hasLineOfSight(entity, target)
     }
 
-    private fun inOperableDistance() : Boolean {
-        targetDestination?.let {
-            return it.cardinalTiles.any {loc -> loc == entity.location} && hasLineOfSight(entity, it)
+    private fun inOperableDistance(): Boolean {
+        val target = interactTarget ?: return false
+        if (target is Scenery) {
+            return sceneryBorderTiles(target).any { it == entity.location }
         }
-        return false
+        return targetDestination?.cardinalTiles?.any { loc -> loc == entity.location } == true && hasLineOfSight(entity, target)
     }
 
     override fun reset() {
@@ -291,10 +313,6 @@ class EntityScriptProcessor(val entity: Entity) : ScriptProcessor() {
                 is Scenery -> {
                     val basicPath = Pathfinder.find(entity, interactTarget)
                     val path = basicPath.points.lastOrNull()
-                    if (basicPath.isMoveNear) {
-                        target.location
-                        return
-                    }
                     if (path == null) {
                         clearScripts(entity)
                         return
