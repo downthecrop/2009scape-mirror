@@ -3,8 +3,10 @@ package content.data
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.slayer.SlayerManager.Companion.getInstance
 import content.global.skill.slayer.SlayerUtils
+import content.region.misthalin.varrock.diary.VarrockAchivementDiary.Companion.MediumTasks
 import core.ServerConstants
 import core.api.*
+import core.game.diary.DiaryLevel
 import core.game.event.TeleportEvent
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -237,10 +239,10 @@ enum class EnchantedJewellery(
         }
         val location = getLocation(buttonID)
         player.scripts.delay = GameWorld.ticks + 4
+        lock(player, 5)
         queueScript(player, 0, QueueStrength.SOFT) { stage ->
             when (stage) {
                 0 -> {
-                    lock(player, 4)
                     // This is an intentional teleport animation & graphics difference as these two jewellery
                     // animations are authentic to 2009 while others are currently unknown.
                     if (this == RING_OF_DUELING || this == GAMES_NECKLACE) {
@@ -263,7 +265,7 @@ enum class EnchantedJewellery(
                     player.dispatch(TeleportEvent(TeleportManager.TeleportType.NORMAL, TeleportMethod.JEWELRY, item, location))
 
                     if (DIGSITE_PENDANT.ids.contains(item.id)) {
-                        player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 1, 10)
+                        finishTask(player, DiaryType.VARROCK, DiaryLevel.MEDIUM, MediumTasks.DIGSITE_PENDANT_TELEPORT)
                     }
 
                     if (!replace) {
