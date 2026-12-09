@@ -42,8 +42,8 @@ public final class PCTorcherNPC extends AbstractNPC {
 			if (!isProjectileClipped(entity, victim, false)) {
 				return InteractionType.NO_INTERACT;
 			}
-			if (victim.getCenterLocation().withinDistance(entity.getCenterLocation(), 8) && isAttackable(entity, victim) != InteractionType.NO_INTERACT) {
-				if (victim.getLocation().withinDistance(entity.getLocation(), MapDistance.RENDERING.getDistance() / 2)) {
+			if (victim.getCenterLocation().withinDistance(entity.getCenterLocation(), 12) && isAttackable(entity, victim) != InteractionType.NO_INTERACT) {
+				if (victim.getLocation().withinDistance(entity.getLocation(), 13)) {
 					entity.getWalkingQueue().reset();
 				}
 				return InteractionType.STILL_INTERACT;
@@ -77,7 +77,7 @@ public final class PCTorcherNPC extends AbstractNPC {
 	public void init() {
 		super.setAggressive(true);
 		super.init();
-		super.getDefinition().setCombatDistance(10);
+		super.getDefinition().setCombatDistance(16);
 		super.walkRadius = 64;
 		getProperties().getCombatPulse().setStyle(CombatStyle.MAGIC);
 		super.getProperties().setAutocastSpell(SPELL);
