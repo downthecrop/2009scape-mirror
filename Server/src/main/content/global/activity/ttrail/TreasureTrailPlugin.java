@@ -119,7 +119,7 @@ public final class TreasureTrailPlugin extends OptionHandler {
 		}
 
 		@Override
-		public boolean canPickUp(Player player, GroundItem item, int type) {
+		public boolean canPickUp(Player player, GroundItem item) {
 			if (hasClue(player)) {
 				player.sendMessage("A magical force prevents you from picking the clue scroll up.");
 				return false;

@@ -50,7 +50,7 @@ object PickupHandler {
             player.packetDispatch.sendMessage("You don't have enough inventory space to hold that item.")
             return true
         }
-        if (!canTake(player, item, 0)) {
+        if (!canTake(player, item)) {
             return true
         }
         if (item.isActive && player.inventory.add(add)) {
@@ -76,11 +76,10 @@ object PickupHandler {
      * Checks if the player can take an item.
      * @param player the player.
      * @param item the item.
-     * @param type the type (1= ground, 2=telegrab)
      * @return `True` if so.
      */
     @JvmStatic
-    fun canTake(player: Player, item: GroundItem, type: Int): Boolean {
+    fun canTake(player: Player, item: GroundItem): Boolean {
         if (item.dropper != null && !item.droppedBy(player) && player.ironmanManager.checkRestriction()) {
             return false
         }
@@ -101,7 +100,7 @@ object PickupHandler {
             }
         }
         return if (item.hasItemPlugin()) {
-            item.plugin.canPickUp(player, item, type)
+            item.plugin.canPickUp(player, item)
         } else true
     }
 }

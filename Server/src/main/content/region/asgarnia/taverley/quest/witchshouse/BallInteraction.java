@@ -8,8 +8,6 @@ import core.game.node.item.Item;
 import core.game.world.map.Location;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
-import core.game.node.entity.combat.spell.SpellBlocks;
-import content.minigame.mta.TelekineticGrabSpell;
 import core.game.interaction.PluginInteraction;
 import core.game.interaction.PluginInteractionManager;
 import core.game.node.entity.skill.Skills;
@@ -19,7 +17,6 @@ public class BallInteraction extends PluginInteraction {
     private boolean handled;
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
-        SpellBlocks.register(TelekineticGrabSpell.SPELL_ID, new Item(2407));
         setIds(new int[]{2407});
         PluginInteractionManager.register(this, PluginInteractionManager.InteractionType.ITEM);
         return this;

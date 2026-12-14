@@ -19,6 +19,7 @@ import core.game.world.map.Location;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import org.rs09.consts.Items;
 
 import static core.api.ContentAPIKt.*;
 
@@ -43,7 +44,7 @@ public final class RestlessGhostPlugin extends OptionHandler {
 	/**
 	 * Represents the skull item.
 	 */
-	private static final Item SKULL = new Item(964);
+	private static final Item SKULL = new Item(Items.GHOSTS_SKULL_553);
 
 	/**
 	 * Represents the ghost npc spawned.

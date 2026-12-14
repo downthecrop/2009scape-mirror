@@ -66,7 +66,7 @@ public class GodBookPlugin extends OptionHandler {
 		}
 
 		@Override
-		public boolean canPickUp(Player player, GroundItem item, int type) {
+		public boolean canPickUp(Player player, GroundItem item) {
 			if (player.hasItem(item.asItem())) {
 				player.sendMessage("You do not need more than one incomplete book.");
 				return false;

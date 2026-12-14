@@ -10,7 +10,6 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
@@ -23,8 +22,11 @@ import core.net.packet.PacketRepository
 import core.net.packet.context.CameraContext
 import core.net.packet.context.CameraContext.CameraType
 import core.net.packet.out.CameraViewPacket
+import org.rs09.consts.Animations
+import org.rs09.consts.Graphics as GFX
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import org.rs09.consts.Sounds
 
 class DBRCutscene(player: Player) : Cutscene(player) {
     companion object {
@@ -33,7 +35,6 @@ class DBRCutscene(player: Player) : Cutscene(player) {
         // Animations
         private val STEAL_ANIMATION = Animation(832)
         private val CAST_ANIMATION = Animation(1167)
-        private val TELEKINETIC_ANIMATION = Animation(723)
         private val DEATH_ANIMATION = Animation(2553)
         private val TELEPORT_ANIMATION = Animation(1816)
         private val PICK_UP_ANIMATION = Animation(827)
@@ -45,7 +46,6 @@ class DBRCutscene(player: Player) : Cutscene(player) {
         private val STOMP_ANIM = Animation(1820)
 
         // Graphics
-        private val TELEKINETIC_GRAPHIC = Graphics(142, 96)
         private val SHOCK_GRAPHIC = Graphics(432, 0, 0)
         private val SHOCK_CAST = Graphics(433)
         private val TELE_OTHER_CAST = Graphics(343)
@@ -115,11 +115,16 @@ class DBRCutscene(player: Player) : Cutscene(player) {
 
     private fun castTelekinetic() {
         val wiseOldMan = getNPC(NPCs.WISE_OLD_MAN_2566)!!
-        wiseOldMan.animate(TELEKINETIC_ANIMATION)
-        wiseOldMan.graphics(TELEKINETIC_GRAPHIC)
-        wiseOldMan.skills.setStaticLevel(Skills.MAGIC, 99)
-        wiseOldMan.skills.setLevel(Skills.MAGIC, 99)
-        SpellBookManager.SpellBook.MODERN.getSpell(19).cast(wiseOldMan, GroundItemManager.get(Item(Items.BLUE_PARTYHAT_2422).id, base.transform(20, 44, 0), player))
+        val partyHat = GroundItemManager.get(Items.BLUE_PARTYHAT_2422, base.transform(20, 44, 0), player)
+        playAudio(player, Sounds.TELEGRAB_CAST_AND_FIRE_3006)
+        visualize(wiseOldMan, Animations.HUMAN_TELEKINETIC_GRAB_2310, Graphics(GFX.MODERN_SPELLBOOK_TELEGRAB_START_142, 92))
+        spawnProjectile(wiseOldMan.location, partyHat.location, GFX.MODERN_SPELLBOOK_TELEGRAB_PROJECTILE_143, 35, 0, 48, 60, 16)
+        queueWorldScript(2) {
+            playAudio(player, Sounds.TELEGRAB_HIT_3007)
+            sendGraphics(GFX.MODERN_SPELLBOOK_TELEGRAB_END_144, partyHat.location)
+            GroundItemManager.destroy(partyHat)
+            return@queueWorldScript stopExecutingWorldScript()
+        }
     }
 
     private fun die(npc: NPC) {

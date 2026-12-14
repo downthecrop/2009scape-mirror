@@ -208,6 +208,11 @@ class ItemConfigParser {
         const val RARE_ITEM = "rare_item"
 
         /**
+         * The rejection message of items that cannot be telegrabbed.
+         */
+        const val TELEGRAB_REJECTION = "telegrab_rejection"
+
+        /**
          * The tokkul price of an item.
          */
         const val TOKKUL_PRICE = "tokkul_price"
@@ -303,6 +308,7 @@ class ItemConfigParser {
                         //Strings
                         "examine",
                         "destroy_message",
+                        "telegrab_rejection",
                         "name" -> configs.put(it.key.toString(),it.value.toString())
                     }
                 }

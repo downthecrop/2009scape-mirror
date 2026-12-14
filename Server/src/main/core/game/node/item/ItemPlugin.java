@@ -55,10 +55,9 @@ public abstract class ItemPlugin implements Plugin<Object> {
 	 * Checks if the item can be picked up.
 	 * @param player the player.
 	 * @param item the item.
-	 * @param type the pickup type (1=ground, 2=telegab)
 	 * @return {@code True} if so.
 	 */
-	public boolean canPickUp(Player player, GroundItem item, int type) {
+	public boolean canPickUp(Player player, GroundItem item) {
 		return true;
 	}
 

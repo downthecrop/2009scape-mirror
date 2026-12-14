@@ -177,11 +177,19 @@
     "durability": null
   },
   {
+    "id": "19",
+    "name": "Holy grail",
+    "destroy": "",
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
+    "tradeable": "false"
+  },
+  {
     "id": "20",
     "name": "White cog",
     "examine": "A cog from some machinery.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "1"
   },
   {
@@ -190,6 +198,7 @@
     "examine": "A cog from some machinery.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "1"
   },
   {
@@ -198,6 +207,7 @@
     "examine": "A cog from some machinery.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "1"
   },
   {
@@ -206,6 +216,7 @@
     "examine": "A cog from some machinery.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "1"
   },
   {
@@ -715,6 +726,7 @@
     "durability": null,
     "equipment_slot": "13",
     "shop_price": "2",
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "tradeable": "false"
   },
   {
@@ -4739,6 +4751,7 @@
     "destroy": "true",
     "destroy_message": "If you get rid of the skull you'll have to search for it again.",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "tradeable": "false"
   },
   {
@@ -6386,6 +6399,7 @@
     "equipment_slot": "0",
     "hat": "true",
     "shop_price": "160",
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "tradeable": "true",
     "weight": "0.4"
   },
@@ -8532,6 +8546,14 @@
     "tradeable": "true"
   },
   {
+    "id": "964",
+    "name": "Skull",
+    "examine": "Ooooh spooky!",
+    "shop_price": "1",
+    "telegrab_rejection": "",
+    "tradeable": "false"
+  },
+  {
     "id": "966",
     "name": "Tile",
     "examine": "A fraction of a roof.",
@@ -9093,6 +9115,7 @@
     "durability": null,
     "equipment_slot": "0",
     "shop_price": "1",
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "tradeable": "false",
     "weight": "0.2"
   },
@@ -14515,6 +14538,7 @@
     "run_anim": "824",
     "stand_anim": "847",
     "stand_turn_anim": "823",
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "turn180_anim": "820",
     "turn90ccw_anim": "822",
     "turn90cw_anim": "821",
@@ -15137,6 +15161,7 @@
     "examine": "A magical sphere that glimmers within.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "5"
   },
   {
@@ -15145,6 +15170,7 @@
     "examine": "A magical sphere that glimmers within.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "5"
   },
   {
@@ -15153,6 +15179,7 @@
     "examine": "A magical sphere that glimmers within.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "5"
   },
   {
@@ -15161,6 +15188,7 @@
     "examine": "A magical sphere that glimmers within.",
     "archery_ticket_price": "0",
     "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object.",
     "weight": "5"
   },
   {
@@ -15862,7 +15890,8 @@
     "name": "Fire feather",
     "examine": "Firebird feather.",
     "archery_ticket_price": "0",
-    "durability": null
+    "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object."
   },
   {
     "id": "1584",
@@ -15902,7 +15931,8 @@
     "name": "Grips' key ring",
     "examine": "The key I got from Grip. (Heroes' Quest)",
     "archery_ticket_price": "0",
-    "durability": null
+    "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object."
   },
   {
     "id": "1590",
@@ -22939,7 +22969,8 @@
     "name": "Ball",
     "examine": "A child's ball.",
     "archery_ticket_price": "0",
-    "durability": null
+    "durability": null,
+    "telegrab_rejection": "I can't use Telekinetic Grab on this object."
   },
   {
     "id": "2409",
@@ -56327,6 +56358,16 @@
     "examine": "Inventory: Wild. (wily)Lethargic. (lazy)",
     "archery_ticket_price": "0",
     "durability": null
+  },
+  {
+    "id": "6561",
+    "name": "Ahab's beer",
+    "examine": "Looks nice.",
+    "alchemizable": "false",
+    "bankable": "false",
+    "shop_price": "2",
+    "tradeable": "false",
+    "weight": "0.55"
   },
   {
     "id": "6562",
@@ -125854,6 +125895,7 @@
     "destroy_message": "This item can not be reclaimed.",
     "equipment_slot": "0",
     "shop_price": "1",
+    "tokkul_price": "",
     "tradeable": "false",
     "weight": "0.2"
   }

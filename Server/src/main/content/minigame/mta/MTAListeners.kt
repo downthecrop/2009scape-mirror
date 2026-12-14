@@ -1,7 +1,9 @@
 package content.minigame.mta
 
 import content.global.skill.magic.SpellListener
+import content.global.skill.magic.modern.TelekineticGrabSpell
 import content.global.skill.magic.spellconsts.Modern
+import content.minigame.mta.impl.TelekineticZone
 import core.api.playAudio
 import core.game.node.item.Item
 import core.game.world.map.Direction
@@ -21,6 +23,16 @@ class MTAListeners : InteractionListener {
         }
         setDest(IntType.NPC, intArrayOf(NPCs.MAZE_GUARDIAN_3102), "talk-to") { player, node ->
 			return@setDest node.location.transform(Direction.getDirection(player.location, node.location), -1)
+        }
+    }
+}
+
+class MTATelegrabListener : TelekineticGrabSpell() {
+    override fun defineListeners() {
+        onCast(Modern.TELEKINETIC_GRAB, GROUND_ITEM, ids = intArrayOf(Items.GUARDIAN_STATUE_6888)) { player, node ->
+            castTelegrab(player, node, false, false) { player, _ ->
+                TelekineticZone.getZone(player).moveStatue()
+            }
         }
     }
 }

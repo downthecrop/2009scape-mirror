@@ -172,6 +172,9 @@ class SaveVersionHooks : LoginListener {
 
                 // GL !2645
                 migrateJunglePotion(player)
+                // GL !2647
+                replaceAllItems(player, Items.BLUE_HAT_740, Items.HAT_660)
+                replaceAllItems(player, Items.SKULL_964, Items.GHOSTS_SKULL_553)
             }
 
             // Finish up
