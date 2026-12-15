@@ -4,7 +4,9 @@ import content.data.skill.SkillingTool
 import content.global.skill.skillcapeperks.SkillcapePerks
 import content.global.activity.shootingstar.StarBonus
 import core.api.*
+import content.region.fremennik.diary.FremennikAchievementDiary
 import core.cache.def.impl.ItemDefinition
+import core.game.diary.DiaryLevel
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -43,7 +45,7 @@ class MiningListener : InteractionListener {
     private fun handleMining(player: Player, node: Node, state: Int) : Boolean {
         val resource = MiningNode.forId(node.id)
         val tool = SkillingTool.getPickaxe(player)
-        val isEssence = resource == MiningNode.RUNE_ESSENCE
+        val isEssence = resource == MiningNode.RUNE_ESSENCE || resource == MiningNode.RUNE_ESSENCE_LUNAR
         val isGems = resource.identifier == MiningNode.GEM_ROCK_0.identifier
 
         if (!finishedMoving(player))
@@ -204,7 +206,13 @@ class MiningListener : InteractionListener {
             reward += value shl 1
             rewardXP(player, Skills.MINING, value * 10.toDouble())
         } else if (isMiningEssence && getDynLevel(player, Skills.MINING) >= 30) {
-            reward = 7936
+            reward = Items.PURE_ESSENCE_7936
+
+            // Mining rune essence from the Lunar Isle mine.
+            if (inBorders(player, ZoneBorders(2335, 10337, 2339, 10341))) {
+                finishTask(player, DiaryType.FREMENNIK, DiaryLevel.HARD, FremennikAchievementDiary.Companion.HardTasks.LUNAR_ISLE_MINE_PURE_ESSENCE)
+            }
+
         } else if (isMiningGems) {
             reward = RandomFunction.rollWeightedChanceTable(MiningNode.gemRockGems).id
         }

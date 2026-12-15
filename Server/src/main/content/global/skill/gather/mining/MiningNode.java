@@ -3,6 +3,7 @@ package content.global.skill.gather.mining;
 import core.ServerConstants;
 import core.game.node.item.WeightedChanceItem;
 import core.game.world.repository.Repository;
+import org.rs09.consts.Scenery;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -422,10 +423,13 @@ public enum MiningNode{
         GEM_ROCK_3(23560,25371, (byte) 13),// good??
         GEM_ROCK_4(23561,25372, (byte) 13),//good ??
         GEM_ROCK_5(23562,21298, (byte) 13),//good
-
+        GEM_ROCK_6_LUNAR(Scenery.ROCKS_17004, Scenery.ROCKS_17007, (byte) 13),
+        GEM_ROCK_7_LUNAR(Scenery.ROCKS_17005, Scenery.ROCKS_17008, (byte) 13),
+        GEM_ROCK_8_LUNAR(Scenery.ROCKS_17006, Scenery.ROCKS_17009, (byte) 13),
 
         //Rune essence
         RUNE_ESSENCE(2491, -1, (byte) 14),
+        RUNE_ESSENCE_LUNAR(Scenery.ROCK_16684, -1, (byte) 14),
 
         //Sandstone
         SANDSTONE(10946,10944, (byte) 15),

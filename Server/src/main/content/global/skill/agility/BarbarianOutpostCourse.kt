@@ -1,16 +1,19 @@
 package content.global.skill.agility
 
+import content.region.fremennik.diary.FremennikAchievementDiary
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.SceneryDefinition
 import content.region.kandarin.barcrawl.BarcrawlManager
+import core.game.diary.DiaryLevel
 import core.game.global.action.DoorHelper
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.scenery.Scenery
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -31,7 +34,7 @@ class BarbarianOutpostCourse
  * Constructs a new `BarbarianOutpostCourse` `Object`.
  * @param player the player.
  */
-@JvmOverloads constructor(player: Player? = null) : AgilityCourse(player, 6, 46.2) {
+@JvmOverloads constructor(player: Player? = null) : AgilityCourse(player, 7, 46.2) {
     override fun createInstance(player: Player): AgilityCourse {
         return BarbarianOutpostCourse(player)
     }
@@ -189,6 +192,13 @@ class BarbarianOutpostCourse
             }
         }
         return null
+    }
+
+    override fun finish() {
+        if (isCompleted()) {
+            finishTask(player, DiaryType.FREMENNIK, DiaryLevel.HARD, FremennikAchievementDiary.Companion.HardTasks.COMPLETE_BARBARIAN_OUTPOST_AGILITY_COURSE)
+        }
+        super.finish()
     }
 
     /**
