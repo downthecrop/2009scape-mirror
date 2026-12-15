@@ -28,7 +28,8 @@ class FarmerPayOptionDialogue(val patch: Patch, val quickPay: Boolean = false): 
                     showTopics(
                         Topic("Yes, get rid of the tree.", 300, true),
                         Topic("No thanks.", END_DIALOGUE, true),
-                        title = "Pay 200 gp to have the tree chopped down?"
+                        title = "Pay 200 gp to have the tree chopped down?",
+                        wideTitle = true
                     )
                 } else if (patch.protectionPaid) {
                     npc("I don't know what you're talking about - I'm already", "looking after that patch for you.").also { stage = 100 }

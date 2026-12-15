@@ -58,7 +58,7 @@ class EnchantedJewelleryListener : InteractionListener {
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
                 START_DIALOGUE -> {
-                    interpreter!!.sendOptions("Where would you like to teleport to?", *jewellery.options)
+                    interpreter!!.sendOptions("Where would you like to teleport to?", true, *jewellery.options)
                     stage++
                 }
                 1 -> end().also { jewellery.use(player!!, item, buttonID - 1, isEquipped, replace) }

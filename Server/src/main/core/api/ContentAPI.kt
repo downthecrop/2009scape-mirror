@@ -1092,6 +1092,17 @@ fun sendDialogueOptions(player: Player, title: String, vararg options: String) {
 }
 
 /**
+ * Sends options dialogue to the given player.
+ * @param player the player to send the options to.
+ * @param title the title of the dialogue options.
+ * @param wideTitle if the swords surrounding the title should be positioned farther apart.
+ * @param options the options to present to the player.
+ */
+fun sendDialogueOptions(player: Player, title: String, wideTitle: Boolean = false, vararg options: String) {
+    player.dialogueInterpreter.sendOptions(title, wideTitle, *options)
+}
+
+/**
  * Plays an animation on the entity
  * @param entity the entity to animate
  * @param anim the animation to play, can be an ID or an Animation object.

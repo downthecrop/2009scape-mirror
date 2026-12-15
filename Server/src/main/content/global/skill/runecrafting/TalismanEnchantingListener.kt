@@ -92,7 +92,7 @@ class TalismanEnchantingListener : InteractionListener {
 
     // if a talisman is used, player must choose between staff or tiara
     private fun handleTalismanUse(player: Player, altar: Altar) {
-        sendDialogueOptions(player, "Do you want to enchant a tiara or staff?", "Tiara.", "Staff.")
+        sendDialogueOptions(player, "Do you want to enchant a tiara or staff?", true, "Tiara.", "Staff.")
         addDialogueAction(player) { _, buttonId ->
             when (buttonId) {
                 2 -> enchantTalisman(player, altar, isTiara = true)

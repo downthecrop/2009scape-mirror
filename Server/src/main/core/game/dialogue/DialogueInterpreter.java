@@ -19,6 +19,7 @@ import core.net.packet.out.RepositionChild;
 import core.plugin.PluginManifest;
 import core.plugin.PluginType;
 import core.game.system.config.ItemConfigParser;
+import org.rs09.consts.Components;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -564,6 +565,54 @@ public final class DialogueInterpreter {
         // Open the chatbox only after everything is set to avoid lag and flashing default strings (Line 1, Title)
         player.getInterfaceManager().openChatbox(interfaceId);
         return player.getInterfaceManager().getChatbox();
+    }
+
+    /**
+     * Overloads sendOptions with a boolean for if the widely-spaced title swords should be used.
+     * @param title The title.
+     * @param wideTitle If the swords bracketing the title should be widely-spaced.
+     * @param options The options.
+     */
+    public Component sendOptions(Object title, boolean wideTitle, String... options) {
+        int interfaceId = 224 + (2 * options.length);
+        if (options.length < 2 || options.length > 5) {
+            return null;
+        }
+
+        int smallTitleChild = 0;
+        int wideTitleChild = 0;
+
+        switch (interfaceId) {
+            case Components.MULTI2_228:
+                smallTitleChild = 6;
+                wideTitleChild = 9;
+                break;
+
+            case Components.MULTI3_230:
+                smallTitleChild = 7;
+                wideTitleChild = 10;
+                break;
+
+            case Components.MULTI4_232:
+                smallTitleChild = 8;
+                wideTitleChild = 9;
+                break;
+
+            case Components.MULTI5_234:
+                smallTitleChild = 9;
+                wideTitleChild = 10;
+                break;
+        }
+
+        if (wideTitle) {
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, smallTitleChild, true);
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, wideTitleChild, false);
+        } else {
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, smallTitleChild, false);
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, wideTitleChild, true);
+        }
+
+        return sendOptions(title, options);
     }
 
     /**

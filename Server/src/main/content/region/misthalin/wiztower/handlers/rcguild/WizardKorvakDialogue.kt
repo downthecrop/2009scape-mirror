@@ -171,7 +171,8 @@ class WizardKorvakDialogueFile : DialogueLabeller() {
         options(
             DialogueOption("large pouch", "Buy a large pouch for 25,000 gp.", "I'd like to buy a large pouch."),
             DialogueOption("giant pouch", "Buy a giant pouch for 50,000 gp.", "I'd like to buy a giant pouch."),
-            title = "Which pouch would you like to buy?"
+            title = "Which pouch would you like to buy?",
+            wideTitle = true
         )
 
         // buy a large pouch

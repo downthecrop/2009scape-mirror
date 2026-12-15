@@ -63,9 +63,9 @@ class StorageOptionPlugin : OptionHandler() {
          * Oak:      Low
          * Teak:     Low, Medium
          * Mahogany: Low, Medium, High */
-        TREASURE_LOW(intArrayOf(Obj.TREASURE_CHEST_18805), StorableFamily.TREASURE_CHEST_LOW),
-        TREASURE_MED(intArrayOf(Obj.TREASURE_CHEST_18807), StorableFamily.TREASURE_CHEST_MED),
-        TREASURE_HIGH(intArrayOf(Obj.TREASURE_CHEST_18809), StorableFamily.TREASURE_CHEST_HIGH),
+        TREASURE_LOW(intArrayOf(Obj.TREASURE_CHEST_18805), StorableFamily.TREASURE_CHEST_LOW, closable = true),
+        TREASURE_MED(intArrayOf(Obj.TREASURE_CHEST_18807), StorableFamily.TREASURE_CHEST_MED, closable = true),
+        TREASURE_HIGH(intArrayOf(Obj.TREASURE_CHEST_18809), StorableFamily.TREASURE_CHEST_HIGH, closable = true),
         TREASURE_OPEN(intArrayOf(Obj.TREASURE_CHEST_18804, Obj.TREASURE_CHEST_18806, Obj.TREASURE_CHEST_18808), openable = true),
 
         /* Magic Wardobe
@@ -119,7 +119,7 @@ class StorageOptionPlugin : OptionHandler() {
                 when (obj.id) {
                     // special handling for med and high level treasure chests since they have a dialogue option first
                     Obj.TREASURE_CHEST_18807 -> {
-                        sendDialogueOptions(player, "What sort of Treasure Trail items do you want to see?", "Low-level rewards", "Medium-level rewards")
+                        sendDialogueOptions(player, "Take which level of Treasure Trail reward?", true, "Level 1", "Level 2")
                         addDialogueAction(player) { p, button ->
                             val family = when (button) {
                                 2 -> StorableFamily.TREASURE_CHEST_LOW
@@ -131,7 +131,7 @@ class StorageOptionPlugin : OptionHandler() {
                         }
                     }
                     Obj.TREASURE_CHEST_18809 -> {
-                        sendDialogueOptions(player, "What sort of Treasure Trail items do you want to see?", "Low-level rewards", "Medium-level rewards", "High-level rewards")
+                        sendDialogueOptions(player, "Take which level of Treasure Trail reward?", true, "Level 1", "Level 2", "Level 3")
                         addDialogueAction(player) { p, button ->
                             val family = when (button) {
                                 2 -> StorableFamily.TREASURE_CHEST_LOW

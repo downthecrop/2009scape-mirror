@@ -196,7 +196,7 @@ abstract class DialogueLabeller : DialogueFile() {
     fun linel(vararg messages: String) { throw Exception("Deprecated DialogueLabel: Use line() instead.") }
 
     /** Dialogue option. Shows the option dialogue with choices for the user to select. **/
-    fun options(vararg options: DialogueOption, title: String = "Select an Option", unclosable: Boolean = false) {
+    fun options(vararg options: DialogueOption, title: String = "Select an Option", unclosable: Boolean = false, wideTitle: Boolean = false) {
         // Filter out options that aren't shown.
         // Stage Part 1: Options List Dialogue
         assignIndividualStage(unclosable) {
@@ -205,7 +205,7 @@ abstract class DialogueLabeller : DialogueFile() {
                 jumpTo = labelStageMap[filteredOptions[0].goto]
                 return@assignIndividualStage null
             }
-            return@assignIndividualStage interpreter!!.sendOptions(title, *filteredOptions.map{ it.option }.toTypedArray())
+            return@assignIndividualStage interpreter!!.sendOptions(title, wideTitle, *filteredOptions.map{ it.option }.toTypedArray())
         }
         // Stage Part 2: Show spoken text.
         val opt = if (buttonID != null && buttonID in 1..filteredOptions.size) { filteredOptions[buttonID!! - 1] } else { null }
@@ -226,7 +226,7 @@ abstract class DialogueLabeller : DialogueFile() {
         dialogueCounter++
     }
     @Deprecated("Use options(DialogueOption()) and not options(string).", ReplaceWith("options(DialogueOption(options))"))
-    override fun options(vararg options: String?, title: String) { throw Exception("Deprecated DialogueLabel: Use options(DialogueOption()) and not options(string).") }
+    override fun options(vararg options: String?, title: String, wideTitle: Boolean) { throw Exception("Deprecated DialogueLabel: Use options(DialogueOption()) and not options(string).") }
 
     /** Dialogue input. Shows the input dialogue with an input box for the user to type in. Read [optInput] for the value. **/
     fun input(type: InputType, prompt: String = "Enter the amount") {

@@ -38,7 +38,7 @@ class DigUpPatchDialogue(player: Player? = null) : DialoguePlugin(player) {
                 return true
             }
         }
-        sendDialogueOptions(player, "Are you sure you want to dig up this patch?", "Yes, I want to clear it for new crops.", "No, I want to leave it as it is.")
+        sendDialogueOptions(player, "Are you sure you want to dig up this patch?", true, "Yes, I want to clear it for new crops.", "No, I want to leave it as it is.")
         stage = 0
         return true
     }

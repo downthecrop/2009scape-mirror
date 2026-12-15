@@ -350,7 +350,7 @@ class HauntedMineListeners : InteractionListener {
                 in 4536..4538 -> {
                     // take fungus out if it's in there and you did the cart thing correctly.
                     if (getAttribute(player, HauntedMine.ATTR_CART_SENT_SUCCESS, false)) {
-                        sendDialogueOptions(player, "There's a glowing fungus I placed in here earlier.", "Take it.", "Leave it.")
+                        sendDialogueOptions(player, "There's a glowing fungus I placed in here earlier.", true, "Take it.", "Leave it.")
                         addDialogueAction(player) { _, buttonId ->
                             when (buttonId) {
                                 2 -> {

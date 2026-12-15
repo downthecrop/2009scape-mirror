@@ -105,7 +105,8 @@ class JunglePotionListeners : InteractionListener {
                     options(
                         DialogueOption("yes", "Yes, I'll enter the cave.", skipPlayer = true),
                         DialogueOption("no", "No thanks, I'll give it a miss.", skipPlayer = true),
-                        title = "Would you like to enter the caves?"
+                        title = "Would you like to enter the caves?",
+                        wideTitle = true
                     )
 
                     label("yes")
