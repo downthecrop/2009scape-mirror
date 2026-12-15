@@ -20,13 +20,13 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.ChanceItem
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
-import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import org.rs09.consts.Animations
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
-import org.rs09.consts.Scenery as Objects
+import org.rs09.consts.Scenery as SceneryObj
 
 /**
  * Listener for barbarian pyre ship building.
@@ -70,7 +70,7 @@ class PyreSiteListener : InteractionListener {
     }
 
     override fun defineListeners() {
-        on(Objects.PYRE_SITE_25286, IntType.SCENERY, "construct") { player, node ->
+        on(SceneryObj.PYRE_SITE_25286, IntType.SCENERY, "construct") { player, node ->
             for (l in usedLocations) {
                 if (l.withinDistance(node.location, 3)) {
                     sendDialogue(player, "This pyre site is in use currently.")
@@ -106,21 +106,20 @@ class PyreSiteListener : InteractionListener {
             return@on true
         }
 
-        setDest(IntType.SCENERY, intArrayOf(Objects.PYRE_SITE_25286)) { _, node ->
+        setDest(IntType.SCENERY, intArrayOf(SceneryObj.PYRE_SITE_25286)) { _, node ->
             node.location.transform(node.asScenery().direction, 1)
         }
     }
 
     private fun ritual(player: Player, obj: Scenery, logType: LogType, tool: SkillingTool) {
         val bones = if (inInventory(player, Items.CHEWED_BONES_11338)) {
-            Item(Items.CHEWED_BONES_11338)
-        }
-        else {
-            Item(Items.MANGLED_BONES_11337)
+            Items.CHEWED_BONES_11338.asItem()
+        } else {
+            Items.MANGLED_BONES_11337.asItem()
         }
         usedLocations.add(obj.location)
-        val spiritHolder = arrayOfNulls<PeacefulBarbarianNPC>(1)
-        val shipHolder = arrayOfNulls<Scenery>(1)
+        val spiritHolder     = arrayOfNulls<PeacefulBarbarianNPC>(1)
+        val shipHolder       = arrayOfNulls<Scenery>(1)
         val southernPyreSite = player.location.withinDistance(Location(2503, 3498, 0), 4)
         queueScript(player, 0, QueueStrength.SOFT) { stage ->
             when (stage) {
@@ -128,34 +127,42 @@ class PyreSiteListener : InteractionListener {
                     lock(player, 30)
                     face(player, obj)
                     getAnimation(tool)?.let { animate(player, it) }
-                    shipHolder[0] = replace(Objects.CARVED_LOG_25288, obj, shipHolder[0])
+                    shipHolder[0] = replace(SceneryObj.CARVED_LOG_25288, obj, shipHolder[0])
                     return@queueScript delayScript(player, 4)
                 }
                 1 -> {
                     getAnimation(tool)?.let { animate(player, it) }
-                    shipHolder[0] = replace(Objects.CARVED_LOG_25289, obj, shipHolder[0])
+                    shipHolder[0] = replace(SceneryObj.CARVED_LOG_25289, obj, shipHolder[0])
                     return@queueScript delayScript(player, 4)
                 }
                 2 -> {
                     getAnimation(tool)?.let { animate(player, it) }
-                    shipHolder[0] = replace(Objects.PYRE_BOAT_25290, obj, shipHolder[0])
+                    shipHolder[0] = replace(SceneryObj.PYRE_BOAT_25290, obj, shipHolder[0])
                     return@queueScript delayScript(player, 4)
                 }
                 3 -> {
-                    shipHolder[0] = replace(Objects.PYRE_BOAT_25291, obj, shipHolder[0])
+                    shipHolder[0] = replace(SceneryObj.PYRE_BOAT_25291, obj, shipHolder[0])
                     return@queueScript delayScript(player, 4)
                 }
                 4 -> {
-                    if (removeItemsIfPlayerHasEnough(player, Item(logType.log.logId), bones)) {
+                    shipHolder[0] = replace(SceneryObj.PYRE_BOAT_25292, obj, shipHolder[0])
+                    return@queueScript delayScript(player, 4)
+                }
+                5 -> {
+                    shipHolder[0] = replace(SceneryObj.PYRE_BOAT_25293, obj, shipHolder[0])
+                    return@queueScript delayScript(player, 4)
+                }
+                6 -> {
+                    if (removeItemsIfPlayerHasEnough(player, logType.log.logId.asItem(), bones)) {
                         resetAnimator(player)
                         rewardXP(player, Skills.CRAFTING, logType.craftingXp)
                         rewardXP(player, Skills.FIREMAKING, logType.firemakingXp)
                         if (bones.id == Items.CHEWED_BONES_11338) {
                             val spiritLocation = if (southernPyreSite) getLocation(obj).transform(2, 0, 0) else getLocation(obj)
-                            val peaceSpirit = PeacefulBarbarianNPC(NPCs.PEACEFUL_BARBARIAN_SPIRIT_754, spiritLocation)
+                            val peaceSpirit    = PeacefulBarbarianNPC(NPCs.PEACEFUL_BARBARIAN_SPIRIT_754, spiritLocation)
                             peaceSpirit.init()
                             peaceSpirit.face(player)
-                            animate(peaceSpirit, Animation.create(6724))
+                            animate(peaceSpirit, Animations.HUMAN_ASCEND_TO_BEYOND_6724)
                             spiritHolder[0] = peaceSpirit
 
                             sendMessage(player, "The ancient barbarian is laid to rest. Your future prayer training is blessed,")
@@ -183,24 +190,20 @@ class PyreSiteListener : InteractionListener {
                     if (logType == LogType.ARCTIC_PINE) {
                         finishTask(player, DiaryType.FREMENNIK, DiaryLevel.HARD, HardTasks.MAKE_BARBARIAN_PYRE_SHIP_ARCTIC_PINE)
                     }
-                    shipHolder[0] = replace(Objects.PYRE_BOAT_25292, obj, shipHolder[0])
-                    return@queueScript delayScript(player, Animation(6724).duration)
-                }
-                5 -> {
-                    spiritHolder[0]?.clear()
-                    shipHolder[0] = replace(Objects.PYRE_BOAT_25293, obj, shipHolder[0])
-                    return@queueScript delayScript(player, 4)
-                }
-                6 -> {
-                    shipHolder[0] = replace(Objects.PYRE_BOAT_25294, obj, shipHolder[0])
-                    return@queueScript delayScript(player, 4)
+                    shipHolder[0] = replace(SceneryObj.PYRE_BOAT_25294, obj, shipHolder[0])
+                    return@queueScript delayScript(player, animationDuration(Animations.HUMAN_ASCEND_TO_BEYOND_6724))
                 }
                 else -> {
                     unlock(player)
-                    shipHolder[0]?.let { SceneryBuilder.remove(it) }
+                    shipHolder[0]?.let { removeScenery(it) }
+                    spiritHolder[0]?.clear()
                     // Preserves the pyre site scenery
-                    if (getLocation(obj) == obj.location && getScenery(obj.location)?.id != Objects.PYRE_SITE_25286) {
-                        SceneryBuilder.add(Scenery(Objects.PYRE_SITE_25286, obj.location, obj.type, obj.rotation))
+                    if (getLocation(obj) == obj.location && getScenery(obj.location)?.id != SceneryObj.PYRE_SITE_25286) {
+                        if (getScenery(obj.location) == null) {
+                            addScenery(Scenery(SceneryObj.PYRE_SITE_25286, obj.location, obj.type, obj.rotation))
+                        } else {
+                            replaceScenery(getScenery(obj.location)!!, SceneryObj.PYRE_SITE_25286, -1)
+                        }
                     }
                     usedLocations.remove(obj.location)
                     return@queueScript stopExecuting(player)
@@ -212,9 +215,9 @@ class PyreSiteListener : InteractionListener {
     private fun replace(newId: Int, ship: Scenery, previousShip: Scenery?): Scenery {
         val newShip = Scenery(newId, getLocation(ship), 10, if (ship.location.x == 2503) 4 else 1)
         if (previousShip == null) {
-            SceneryBuilder.add(newShip)
+            addScenery(newShip)
         } else {
-            SceneryBuilder.replace(previousShip, newShip)
+            replaceScenery(previousShip, newShip.id, -1, newShip.location)
         }
         return newShip
     }
@@ -224,45 +227,45 @@ class PyreSiteListener : InteractionListener {
         return when {
             ship.location.x == 2507 || ship.location.x == 2519 -> location.transform(-1, 0, 0)
             ship.location.x == 2503 && ship.location.y == 3498 -> location.transform(-2, 0, 0)
-            ship.location.x == 2503 -> location.transform(-2, -1, 0)
+            ship.location.x == 2503                            -> location.transform(-2, -1, 0)
             else -> location
         }
     }
 
     private fun getRandomItem(player: Player): Item {
         if (RandomFunction.roll(256)) {
-            sendNews(player.username + " has just received a Dragon Full Helm from a pyre ship.")
-            return Item(Items.DRAGON_FULL_HELM_11335)
+            sendNews("${player.username} has just received a Dragon full helm from a pyre ship.")
+            return Items.DRAGON_FULL_HELM_11335.asItem()
         }
         return RandomFunction.getChanceItem(rewards).rollWithQuantity()
     }
 
     private fun getAnimation(tool: SkillingTool): Animation? {
         return when (tool) {
-            SkillingTool.BRONZE_AXE -> Animation.create(3291)
-            SkillingTool.IRON_AXE -> Animation.create(3290)
-            SkillingTool.STEEL_AXE -> Animation.create(3289)
-            SkillingTool.BLACK_AXE -> Animation.create(3288)
-            SkillingTool.MITHRIL_AXE -> Animation.create(3287)
-            SkillingTool.ADAMANT_AXE -> Animation.create(3286)
-            SkillingTool.RUNE_AXE -> Animation.create(3285)
-            SkillingTool.DRAGON_AXE -> Animation.create(3292)
+            SkillingTool.BRONZE_AXE  -> Animations.HUMAN_CARVE_PYRE_SHIP_BRONZE_3291.asAnimation()
+            SkillingTool.IRON_AXE    -> Animations.HUMAN_CARVE_PYRE_SHIP_IRON_3290.asAnimation()
+            SkillingTool.STEEL_AXE   -> Animations.HUMAN_CARVE_PYRE_SHIP_STEEL_3289.asAnimation()
+            SkillingTool.BLACK_AXE   -> Animations.HUMAN_CARVE_PYRE_SHIP_BLACK_3288.asAnimation()
+            SkillingTool.MITHRIL_AXE -> Animations.HUMAN_CARVE_PYRE_SHIP_MITHRIL_3287.asAnimation()
+            SkillingTool.ADAMANT_AXE -> Animations.HUMAN_CARVE_PYRE_SHIP_ADAMANT_3286.asAnimation()
+            SkillingTool.RUNE_AXE    -> Animations.HUMAN_CARVE_PYRE_SHIP_RUNE_3285.asAnimation()
+            SkillingTool.DRAGON_AXE  -> Animations.HUMAN_CARVE_PYRE_SHIP_DRAGON_3292.asAnimation()
             else -> null
         }
     }
 
     enum class LogType(val log: Log, val level: Int, val craftingXp: Double, val firemakingXp: Double, val bonusCharges: Int) {
-        NORMAL(Log.NORMAL, 11, 10.0, 40.0, 1),
-        ACHEY(Log.ACHEY, 11, 10.0, 40.0, 1),
-        OAK(Log.OAK, 25, 15.0, 60.0, 2),
-        WILLOW(Log.WILLOW, 40, 22.5, 90.0, 2),
-        TEAK(Log.TEAK, 45, 26.2, 105.0, 3),
+        NORMAL     (Log.NORMAL,      11, 10.0, 40.0,  1),
+        ACHEY      (Log.ACHEY,       11, 10.0, 40.0,  1),
+        OAK        (Log.OAK,         25, 15.0, 60.0,  2),
+        WILLOW     (Log.WILLOW,      40, 22.5, 90.0,  2),
+        TEAK       (Log.TEAK,        45, 26.2, 105.0, 3),
         ARCTIC_PINE(Log.ARCTIC_PINE, 52, 31.2, 125.0, 3),
-        MAPLE(Log.MAPLE, 55, 33.7, 135.0, 3),
-        MAHOGANY(Log.MAHOGANY, 60, 39.3, 157.5, 4),
-        EUCALYPTUS(Log.EUCALYPTUS, 68, 48.4, 193.5, 4),
-        YEW(Log.YEW, 70, 50.6, 202.5, 4),
-        MAGIC(Log.MAGIC, 85, 75.9, 303.8, 5);
+        MAPLE      (Log.MAPLE,       55, 33.7, 135.0, 3),
+        MAHOGANY   (Log.MAHOGANY,    60, 39.3, 157.5, 4),
+        EUCALYPTUS (Log.EUCALYPTUS,  68, 48.4, 193.5, 4),
+        YEW        (Log.YEW,         70, 50.6, 202.5, 4),
+        MAGIC      (Log.MAGIC,       85, 75.9, 303.8, 5);
 
         companion object {
             fun getType(player: Player): LogType? {
@@ -294,9 +297,9 @@ internal class FerociousBarbarianNPC : AbstractNPC {
     }
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
-        if (entity is Player && entity != target) {
+        if (entity.isPlayer && entity != target) {
             if (message) {
-                entity.packetDispatch.sendMessage("It's not after you.")
+                sendMessage(entity.asPlayer(), "It's not after you.")
             }
             return false
         }
@@ -305,8 +308,8 @@ internal class FerociousBarbarianNPC : AbstractNPC {
 
     override fun finalizeDeath(killer: Entity) {
         super.finalizeDeath(killer)
-        if (killer is Player && killer == target) {
-            removeAttribute(killer, BarbarianTraining.attributeFerociousSpirit)
+        if (killer.isPlayer && killer.asPlayer() == target) {
+            removeAttribute(killer.asPlayer(), BarbarianTraining.attributeFerociousSpirit)
         }
     }
 

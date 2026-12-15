@@ -678,13 +678,22 @@ fun resetRenderAnimation(player: Player) {
 
 /**
  *  Get the number of ticks an animation lasts
- *  @param animation the Animation object to check the duration of
+ *  @param animation the Animation object or Animation ID to check the duration of
  *  @return the number of ticks the given animation lasts for
  */
-fun animationDuration(animation: Animation): Int {
-    return animation.definition.durationTicks
+fun <T> animationDuration(animation: T): Int {
+    return when (animation) {
+        is Animation -> animation.definition.durationTicks
+        is Int -> Animation(animation).definition.durationTicks
+        else -> throw IllegalArgumentException("Invalid value passed for animation")
+    }
 }
 
+/**
+ *  Get the number of client cycles an animation lasts
+ *  @param animation the Animation ID to check the duration of
+ *  @return the number of client cycles the given animation lasts for
+ */
 fun animationCycles (animation: Int) : Int {
     val def = AnimationDefinition.forId(animation)
     return def.cycles

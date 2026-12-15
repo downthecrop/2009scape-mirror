@@ -1,6 +1,8 @@
 package core.api
 
 import core.game.node.item.Item
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
 import java.util.*
 import kotlin.collections.ArrayList
 
@@ -12,6 +14,14 @@ fun IntProgression.toIntArray(): IntArray {
 
 fun Int.asItem() : Item {
     return Item(this)
+}
+
+fun Int.asAnimation() : Animation {
+    return Animation(this)
+}
+
+fun Int.asGraphics() : Graphics {
+    return Graphics(this)
 }
 
 fun Collection<IntArray>.toIntArray() : IntArray {
