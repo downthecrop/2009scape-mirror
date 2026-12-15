@@ -464,39 +464,43 @@ class HauntedMineListeners : InteractionListener {
             if (getVarbit(player, HauntedMine.LIFT_MACHINERY_VARBIT) == 1
                 || getQuestStage(player, Quests.HAUNTED_MINE) >= 4
             ) {
-
-                lock(player, 9)
                 queueScript(player, 1, QueueStrength.SOFT) { counter ->
                     when (counter) {
                         0 -> {
                             // activate lift
                             sendMessage(player, "You get in the lift. Now powered, the lift descends further into the mines...")
+                            face(player, player.location.transform(0, -1, 0))
                             if (getQuestStage(player, Quests.HAUNTED_MINE) <= 3) setQuestStage(player, Quests.HAUNTED_MINE, 4)
                             return@queueScript delayScript(player, 1)
                         }
 
                         1 -> {
                             // get dumped down a level in the water
-                            teleport(player, Location.create(2725, 4456, 0))
-                            animate(player, HUMAN_WADE_IDLE)
-                            sendMessage(
-                                player,
-                                "...plunging you straight into the middle of a chamber flooded with water."
-                            )
-                            return@queueScript delayScript(player, animationDuration(Animation(HUMAN_WADE_IDLE)))
+                            teleport(player, Location(2725, 4456, 0))
+                            renderAnimation(player, Animations.HUMAN_WADE_WITH_ROPE_R_273)
+                            sendMessage(player, "...plunging you straight into the middle of a chamber flooded with water.")
+                            return@queueScript delayScript(player, 2)
                         }
 
                         2 -> {
-                            // move out
-                            forceMove(
-                                player,
-                                Location.create(2725, 4456, 0),
-                                Location.create(2725, 4452, 0),
-                                0,
-                                animationCycles(Animations.HUMAN_WADE_WITH_ROPE_776) * 2,
-                                anim = Animations.HUMAN_WADE_WITH_ROPE_776
-                            )
-                            return@queueScript delayScript(player, animationDuration(Animation(Animations.HUMAN_WADE_WITH_ROPE_776)) * 2)
+                            forceWalk(player, Location(2725, 4455, 0), ForceWalkType.NOCLIP)
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        3 -> {
+                            forceWalk(player, Location(2725, 4454, 0), ForceWalkType.NOCLIP)
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        4 -> {
+                            forceWalk(player, Location(2725, 4453, 0), ForceWalkType.NOCLIP)
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        5 -> {
+                            forceWalk(player, Location(2725, 4452, 0), ForceWalkType.NOCLIP)
+                            resetRenderAnimation(player)
+                            return@queueScript delayScript(player, 1)
                         }
 
                         else -> return@queueScript stopExecuting(player)
@@ -509,25 +513,32 @@ class HauntedMineListeners : InteractionListener {
 
         // lift from level 5 to 4
         on(Scenery.LIFT_4942, IntType.SCENERY, "Go-up") { player, _ ->
-
-            lock(player, 7)
             queueScript(player, 0, QueueStrength.SOFT) { counter ->
                 when (counter) {
                     0 -> {
-                        // move
-                        forceMove(
-                            player,
-                            Location.create(2725, 4452, 0),
-                            Location.create(2725, 4456, 0),
-                            0,
-                            animationCycles(Animations.HUMAN_WADE_WITH_ROPE_776) * 2,
-                            anim = Animations.HUMAN_WADE_WITH_ROPE_776
-                        )
-                        return@queueScript delayScript(player, 5)
+                        forceWalk(player, Location(2725, 4453, 0), ForceWalkType.NOCLIP)
+                        renderAnimation(player, Animations.HUMAN_WADE_WITH_ROPE_R_273)
+                        return@queueScript delayScript(player, 1)
                     }
 
                     1 -> {
+                        forceWalk(player, Location(2725, 4454, 0), ForceWalkType.NOCLIP)
+                        return@queueScript delayScript(player, 1)
+                    }
+
+                    2 -> {
+                        forceWalk(player, Location(2725, 4455, 0), ForceWalkType.NOCLIP)
+                        return@queueScript delayScript(player, 1)
+                    }
+
+                    3 -> {
+                        forceWalk(player, Location(2725, 4456, 0), ForceWalkType.NOCLIP)
+                        return@queueScript delayScript(player, 1)
+                    }
+
+                    4 -> {
                         teleport(player, Location.create(2807, 4493, 0))
+                        resetRenderAnimation(player)
                         return@queueScript stopExecuting(player)
                     }
 

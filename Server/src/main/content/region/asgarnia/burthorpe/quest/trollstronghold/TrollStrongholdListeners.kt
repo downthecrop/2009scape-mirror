@@ -129,7 +129,7 @@ class TrollStrongholdListeners: InteractionListener {
                     var trigger = true
                     var targetLocation = npc.location
                     fun walkTo(dest: Location) {
-                        forceWalk(npc, dest, "dumb")
+                        forceWalk(npc, dest, ForceWalkType.DUMB)
                         targetLocation = dest
                     }
                     queueScript(npc, 0, QueueStrength.STRONG) { stage ->

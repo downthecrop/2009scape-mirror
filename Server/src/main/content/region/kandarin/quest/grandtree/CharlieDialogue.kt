@@ -63,7 +63,7 @@ class CharlieDialogue : DialogueFile() {
                                         // Spawn in narnode
                                         npc.init()
                                         lock(player!!,10)
-                                        forceWalk(npc, player!!.location.transform(Direction.EAST, 2), "SMART")
+                                        forceWalk(npc, player!!.location.transform(Direction.EAST, 2), ForceWalkType.DUMB)
                                     }
 
                                     2 -> {

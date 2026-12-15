@@ -1,6 +1,7 @@
 package content.global.skill.slayer
 
 import core.api.*
+import core.api.forceWalk
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.Node
@@ -30,7 +31,7 @@ class RockSlug : NPCBehavior(*Tasks.ROCK_SLUGS.ids), InteractionListener {
     override fun tick(self: NPC): Boolean {
         if (getAttribute(self, "shouldRun", false)){
             self.properties.combatPulse.stop()
-            forceWalk(self, self.properties.spawnLocation, "smart")
+            forceWalk(self, self.properties.spawnLocation, ForceWalkType.SMART)
             removeAttribute(self, "shouldRun")
         }
         return true

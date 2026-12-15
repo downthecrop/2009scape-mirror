@@ -2,6 +2,7 @@ package content.region.misthalin.varrock.dialogue
 
 import content.data.Quests
 import content.region.misthalin.varrock.handlers.MuseumInteractionListener.Companion.handleMuseumDoor
+import core.api.ForceWalkType
 import core.api.forceWalk
 import core.api.getScenery
 import core.api.isQuestComplete
@@ -56,7 +57,7 @@ class DoorGuardDialogue(player: Player? = null) : DialoguePlugin(player) {
 class GateGuardDialogue(player: Player? = null) : DialoguePlugin(player) {
     override fun open(vararg args: Any?): Boolean {
         // Shows the player walking to this spot first https://www.youtube.com/watch?v=t-oeY3a-ZSA&t=53s
-        if (player.location != Location(3261, 3447)) forceWalk(player, Location(3261, 3447), "smart")
+        if (player.location != Location(3261, 3447)) forceWalk(player, Location(3261, 3447), ForceWalkType.SMART)
 
         if (isQuestComplete(player, Quests.THE_DIG_SITE)) {
             npcl(FacialExpression.NEUTRAL, "Welcome! Would you like to go into the Dig Site archaeology cleaning area?").also { stage = START_DIALOGUE }

@@ -51,16 +51,16 @@ class GloughDialogue : DialogueFile() {
                                         // Spawn in the gnome guard
                                         lock(player!!, 10)
                                         npc.init()
-                                        forceWalk(npc, player!!.location.transform(Direction.WEST,2), "SMART")
+                                        forceWalk(npc, player!!.location.transform(Direction.WEST,2), ForceWalkType.DUMB)
                                         player!!.dialogueInterpreter.sendDialogues(npc, FacialExpression.ANNOYED, "Come with me!")
                                     }
                                     2 -> {
                                         // Walk to the ladder
-                                        forceWalk(npc, Location.create(2476, 3462, 1), "SMART")
+                                        forceWalk(npc, Location.create(2476, 3462, 1), ForceWalkType.DUMB)
                                     }
                                     4 -> {
                                         unlock(player!!)
-                                        forceWalk(player!!, Location.create(2477, 3463, 1), "SMART")
+                                        forceWalk(player!!, Location.create(2477, 3463, 1), ForceWalkType.DUMB)
                                     }
                                     6 -> {
                                         player!!.faceLocation(Location.create(2476, 3463, 1))

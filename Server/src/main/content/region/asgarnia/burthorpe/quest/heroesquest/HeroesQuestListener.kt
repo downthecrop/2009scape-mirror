@@ -79,7 +79,7 @@ class HeroesQuestListener: InteractionListener {
                         2 -> end().also {
                             val gripNpc = findNPC(NPCs.GRIP_792)
                             sendChat(gripNpc!!, "Stay out of my drinks cabinet!")
-                            forceWalk(gripNpc, Location(2777, 3198, 0), "smart")
+                            forceWalk(gripNpc, Location(2777, 3198, 0), ForceWalkType.SMART)
                         }
                     }
                 }

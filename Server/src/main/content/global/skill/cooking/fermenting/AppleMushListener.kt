@@ -112,7 +112,7 @@ class AppleMushListener : InteractionListener {
             when (counter) {
                 0 -> {
                     stopWalk(player)
-                    forceWalk(player, startLoc!!, "smart")
+                    forceWalk(player, startLoc!!, ForceWalkType.SMART)
                     lock(player, MUSH_ANIM.duration + 7)
                     return@queueScript delayScript(player, if (fastStart) 1 else 4)
                 }
@@ -145,7 +145,7 @@ class AppleMushListener : InteractionListener {
                 5 -> {
                     unlock(player)
                     stopWalk(player)
-                    forceWalk(player, standLoc!!, "smart")
+                    forceWalk(player, standLoc!!, ForceWalkType.SMART)
                     lock(player, 5)
                     return@queueScript delayScript(player, 4)
                 }

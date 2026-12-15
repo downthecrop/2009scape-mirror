@@ -1555,7 +1555,7 @@ fun inBorders(entity: Entity, swX: Int, swY: Int, neX: Int, neY: Int): Boolean {
 }
 
 /**
- * AHeals the given entity for the given number of hitpoints
+ * Heals the given entity for the given number of hitpoints
  */
 fun heal(entity: Entity, amount: Int) {
     entity.skills.heal(amount)
@@ -1623,12 +1623,7 @@ fun reinitVarps (player: Player) {
     }
 }
 
-/**
- * Force an entity to walk to a given destination.
- * @param entity the entity to forcewalk
- * @param dest the Location object to walk to
- * @param type the type of pathfinder to use. "smart" for the SMART pathfinder, "clip" for the noclip pathfinder, anything else for DUMB.
- */
+@Deprecated("Use ForceWalkType instead of strings.")
 fun forceWalk(entity: Entity, dest: Location, type: String) {
     if (type == "clip") {
         ForceMovement(entity, dest, 10, 10).run()
@@ -1643,8 +1638,37 @@ fun forceWalk(entity: Entity, dest: Location, type: String) {
 }
 
 /**
+ * Force an entity to walk to a given destination.
+ * @param entity the entity to forceWalk.
+ * @param dest the Location object to walk to.
+ * @param type the ForceWalkType to use. SMART or DUMB for their respective pathfinders, or NOCLIP for a SMART pathfinder with no clipping flags.
+ */
+fun forceWalk(entity: Entity, dest: Location, type: ForceWalkType) {
+    val path = when (type) {
+        ForceWalkType.NOCLIP -> Pathfinder.find(entity, dest, true, Pathfinder.SMART) { _, _, _ -> 0 }
+        ForceWalkType.SMART ->  Pathfinder.find(entity, dest, true, Pathfinder.SMART)
+        ForceWalkType.DUMB ->   Pathfinder.find(entity, dest, true, Pathfinder.DUMB)
+    }
+    path.walk(entity)
+}
+
+/**
+ * Different options to use when calling forceWalk on an entity.
+ */
+enum class ForceWalkType {
+    /** Use the SMART pathfinder when walking. */
+    SMART,
+
+    /** Use the SMART pathfinder when walking, but ignore all clipping flags (walk through walls, over water, etc.). */
+    NOCLIP,
+
+    /** Use the DUMB pathfinder when walking. */
+    DUMB;
+}
+
+/**
  * Returns a location truncated to the appropriate pathfinding limit
-**/
+ */
 fun truncateLoc (mover: Entity, destination: Location) : Pair<Boolean,Location> {
     val vector = Vector.betweenLocs(mover.location, destination)
     val normVec = vector.normalized()
@@ -1669,7 +1693,7 @@ fun truncateLoc (mover: Entity, destination: Location) : Pair<Boolean,Location> 
  * @param anim (optional) the animation to use throughout the movement
  * @param callback (optional) a callback called when the forced  movement completes
  * @see NOTE: There are 30 client cycles per second.
-*/
+ */
 fun forceMove (player: Player, start: Location, dest: Location, startArrive: Int, destArrive: Int, dir: Direction? = null, anim: Int = 819, callback: (()->Unit)? = null) {
     var direction: Direction
 
@@ -2225,7 +2249,7 @@ fun flee(entity: Entity, from: Entity) {
     val diffX = entity.location.x - from.location.x
     val diffY = entity.location.y - from.location.y
 
-    forceWalk(entity, entity.location.transform(diffX, diffY, 0), "DUMB")
+    forceWalk(entity, entity.location.transform(diffX, diffY, 0), ForceWalkType.DUMB)
 }
 
 @Deprecated("Use queueScript or queueWorldScript instead")

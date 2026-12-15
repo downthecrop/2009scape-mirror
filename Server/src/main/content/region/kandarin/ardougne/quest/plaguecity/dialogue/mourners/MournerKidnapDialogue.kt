@@ -91,7 +91,7 @@ class MournerKidnapDialogueFile : DialogueFile(){
                         when(animStage){
                             0 -> {
                                 end()
-                                forceWalk(player!!, if (east) eDoor else wDoor, "smart")
+                                forceWalk(player!!, if (east) eDoor else wDoor, ForceWalkType.SMART)
                                 face(closeMourner!!, farMourner!!)
                                 // Legit typo
                                 sendChat(closeMourner!!, "Hay... I got someone here with a warrant from Bravek, what should we do?")

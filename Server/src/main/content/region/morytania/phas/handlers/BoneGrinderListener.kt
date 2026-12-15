@@ -119,7 +119,7 @@ class BoneGrinderListener : InteractionListener {
                         0 -> Pulser.submit(fillPulse).also { delay = FILL_ANIM.duration + 1}
                         1 -> {
                             stopWalk(player)
-                            forceWalk(player,Location(3659,3524),"smart")
+                            forceWalk(player, Location(3659, 3524), ForceWalkType.SMART)
                             delay = 2
                         }
                         2 -> {
@@ -128,7 +128,7 @@ class BoneGrinderListener : InteractionListener {
                         }
                         3 -> {
                             stopWalk(player)
-                            forceWalk(player,Location(3658,3524),"smart")
+                            forceWalk(player, Location(3658, 3524), ForceWalkType.SMART)
                             delay = 2
                         }
                         4 -> {
@@ -141,7 +141,7 @@ class BoneGrinderListener : InteractionListener {
                         }
                         5 -> {
                             stopWalk(player)
-                            forceWalk(player,Location(3660,3524),"smart")
+                            forceWalk(player, Location(3660, 3524), ForceWalkType.SMART)
                             delay = 4
                         }
                         6 -> {

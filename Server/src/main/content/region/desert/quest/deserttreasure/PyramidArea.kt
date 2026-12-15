@@ -151,7 +151,7 @@ class PyramidArea {
         fun trapdoorTrap(player: Player) {
             stopWalk(player)
             player.walkingQueue.reset()
-            forceWalk(player, Location(3233, 2887, 0), "")
+            forceWalk(player, Location(3233, 2887, 0), ForceWalkType.DUMB)
             lock(player, 8)
             sendMessage(player, "You accidentally trigger a trap...")
             // addScenery(6521, location) -> animateScenery(scenery, 1939), but 6522 does it for you.
@@ -179,7 +179,7 @@ class PyramidArea {
                     }
                     2 -> {
                         player.walkingQueue.reset()
-                        forceWalk(player, Location(3233, 2887, 0), "")
+                        forceWalk(player, Location(3233, 2887, 0), ForceWalkType.DUMB)
                         return@queueScript stopExecuting(player)
                     }
                     else -> return@queueScript stopExecuting(player)

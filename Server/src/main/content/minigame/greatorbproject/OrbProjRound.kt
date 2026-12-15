@@ -279,7 +279,7 @@ class OrbProjRound(private val session: OrbProjSession) {
             if (isTeleportPermitted(nextTile)) {
                 stack.all.forEach { orb ->
                     orb.walkingQueue.reset()
-                    forceWalk(orb, nextTile, "smart")
+                    forceWalk(orb, nextTile, ForceWalkType.SMART)
                 }
             } else {
                 brokenLinks.add(stack)

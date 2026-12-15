@@ -136,6 +136,6 @@ class SheepBehavior : NPCBehavior(*sheepIds), InteractionListener {
         sendMessage(player, messagePlayer)
 
         unlock(sheep) //Force unlock of entity movement, to allow moving away
-        forceWalk(sheep, sheepWalkToLocation, "dumb")
+        forceWalk(sheep, sheepWalkToLocation, ForceWalkType.DUMB)
     }
 }

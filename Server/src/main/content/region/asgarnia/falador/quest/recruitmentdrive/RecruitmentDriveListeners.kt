@@ -112,7 +112,7 @@ class RecruitmentDriveListeners : InteractionListener {
                             return@queueScript delayScript(player, 2)
                         }
                         3 -> {
-                            forceWalk(player, currentStageEnum.startWalkLocation, "dumb")
+                            forceWalk(player, currentStageEnum.startWalkLocation, ForceWalkType.DUMB)
                             return@queueScript delayScript(player, 2)
                         }
                         4 -> {
@@ -180,7 +180,7 @@ class RecruitmentDriveListeners : InteractionListener {
                                     return@queueScript delayScript(player, 2)
                                 }
                                 1 -> {
-                                    forceWalk(player, firstStage.startWalkLocation, "dumb")
+                                    forceWalk(player, firstStage.startWalkLocation, ForceWalkType.DUMB)
                                     return@queueScript delayScript(player, 2)
                                 }
                                 2 -> {

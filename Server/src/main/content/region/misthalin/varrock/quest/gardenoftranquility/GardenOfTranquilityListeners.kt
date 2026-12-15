@@ -473,7 +473,7 @@ class GardenOfTranquilityListeners : InteractionListener {
                 queueScript(player, 0, QueueStrength.SOFT) { stage ->
                     when (stage) {
                         0 -> {
-                            forceWalk(player, placeTrollyLoc, "smart")
+                            forceWalk(player, placeTrollyLoc, ForceWalkType.SMART)
                             return@queueScript delayScript(player, 3)
                         }
 
@@ -493,7 +493,7 @@ class GardenOfTranquilityListeners : InteractionListener {
                         }
 
                         3 -> {
-                            forceWalk(player, pushLoc, "smart")
+                            forceWalk(player, pushLoc, ForceWalkType.SMART)
                             return@queueScript delayScript(player, 3)
                         }
 
@@ -665,7 +665,7 @@ class GardenOfTranquilityListeners : InteractionListener {
             if (!checkBounds(player, statue, newLoc)) return
             animate(player, pushStatue)
             unlock(statue)
-            forceWalk(statue, newLoc, "dumb")
+            forceWalk(statue, newLoc, ForceWalkType.DUMB)
             lock(statue, minutesToTicks(5))
         } else sendMessage(player, "That's somebody else's statue!")
     }
@@ -677,7 +677,7 @@ class GardenOfTranquilityListeners : InteractionListener {
             val newLoc = statue.location.transform(-xStep, -yStep, 0)
             if (!checkBounds(player, statue, newLoc)) return
             unlock(statue)
-            forceWalk(statue, newLoc, "dumb")
+            forceWalk(statue, newLoc, ForceWalkType.DUMB)
             lock(statue, minutesToTicks(5))
         } else sendMessage(player, "That's somebody else's statue!")
     }
@@ -691,7 +691,7 @@ class GardenOfTranquilityListeners : InteractionListener {
             if (!checkBounds(player, statue, newLoc)) return
             animate(player, pushStatue)
             unlock(statue)
-            forceWalk(statue, newLoc, "dumb")
+            forceWalk(statue, newLoc, ForceWalkType.DUMB)
             lock(statue, minutesToTicks(5))
         } else sendMessage(player, "That's somebody else's statue!")
     }

@@ -148,7 +148,7 @@ class TreusDaythNPCBehavior : NPCBehavior(NPCs.TREUS_DAYTH_1540) {
                 setAttribute(self, attrFlee, true)
                 self.properties.combatPulse.stop()
                 //self.walkingQueue.isRunning = true
-                forceWalk(self, target, "smart")
+                forceWalk(self, target, ForceWalkType.SMART)
                 return@queueScript delayScript(self, 1)
             }
             // keep waiting until move is complete

@@ -84,7 +84,7 @@ abstract class AbstractGrappleShortcut : InteractionListener {
      */
     protected fun canGrapple(player: Player, startLoc: Location, range: Int): Boolean {
         if (isPlayerInRangeToGrapple(player, startLoc, range)) {
-            forceWalk(player, startLoc, "smart")
+            forceWalk(player, startLoc, ForceWalkType.SMART)
         } else {
             // todo should this be "you are too far away" or something like that?
             sendMessage(player, "Nothing interesting happens.")

@@ -75,6 +75,6 @@ fun dogWhineRunAway(player: Player, theDog: NPC) {
     //Does weird stuff or ignores this when in 'following' mode
     //theDog.face(player)
 
-    forceWalk(theDog, dogWalkToNewLoc, "dumb")
+    forceWalk(theDog, dogWalkToNewLoc, ForceWalkType.DUMB)
 
 }

@@ -139,7 +139,7 @@ class PlagueCityListeners : InteractionListener {
             }
             else {
                 // Make sure we are standing in front of the door
-                forceWalk(player, Location.create(node.location.x, node.location.y), "smart")
+                forceWalk(player, Location.create(node.location.x, node.location.y), ForceWalkType.SMART)
                 openDialogue(player, KidnapDoorDialogue())
             }
             return@on true
@@ -238,7 +238,7 @@ class PlagueCityListeners : InteractionListener {
             if(removeItem(player, Items.ROPE_954)) {
                 queueScript(player, 1) { stage: Int ->
                     when (stage) {
-                        0 -> forceWalk(player, Location.create(2514, 9740, 0), "SMART")
+                        0 -> forceWalk(player, Location.create(2514, 9740, 0), ForceWalkType.DUMB)
                         2 -> face(player, Location.create(2514, 9739, 0), -1)
                         3 -> {
                             animate(player, TIE_THE_ROPE)
