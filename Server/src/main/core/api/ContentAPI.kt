@@ -1969,6 +1969,36 @@ fun setComponentVisibility(player: Player, iface: Int, child: Int, hide: Boolean
 }
 
 /**
+ * Sets a background fill color for an interface, notably used in HD fullscreen mode.
+ * @param player the player to set the background color for.
+ * @param color the color of the background in hex, RRGGBB, from 0x000000 (black) to 0xFFFFFF (white). Or set it in base 10, that's fine.
+ * @param opacity the opacity of the background, from 0 (totally opaque) to 255 (totally transparent).
+ *
+ * Call this function in the onOpen listener for your interface.
+ */
+fun setInterfaceBackground(player: Player, color: Int = 0x000000, opacity: Int = 0) {
+    /**
+     * How on earth does this work? Components.TOPLEVEL_FULLSCREEN_746 is the HD fullscreen interface that you look at
+     * when you play the game. Various child components on that interface hold your world map, chat box, inventory, etc.
+     * When you open a normal interface (like your bank), that interface is displayed on child component 6.
+     *
+     * Iface 746 child component 5 has cs2 script 725 attached to it. Child 5 is normally used to display fullscreen
+     * overlays. The cs2 script listens to varc 199 and varc 213. If one of those is ever not null, cs2 script 726 fills
+     * in child 5 with the defined color, and then child 6 renders over it. This gives the appearance of the interface
+     * "filling" the screen with a background color.
+     */
+
+    // Helpful values for color:
+    // 0x000000 - Black
+    // 0xFFFFFF - White
+    // 0x433621 - Light brown used in swamp boaty (iface 321) or Fremennik ship travel (iface 224)
+    // 0x2A1E06 - Dark brown used in ship travel in southern Gielinor (iface 299)
+
+    setVarc(player, 199, color)   // Vars.VARC_IFACE_BG_COLOR_199
+    setVarc(player, 213, opacity) // Vars.VARC_IFACE_BG_OPACITY_213
+}
+
+/**
  * Sets the title component visibility for the player based on the provided options.
  *
  * @param player The player whose UI component will be modified.

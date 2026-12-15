@@ -11,12 +11,15 @@ import content.global.skill.herblore.Herbs
 import content.global.skill.summoning.pet.Pets
 import content.region.fremennik.diary.FremennikAchievementDiary.Companion.EasyTasks
 import content.region.kandarin.quest.barbariantraining.BarbarianTraining
+import content.region.morytania.quest.insearchofthemyreque.InSearchOfTheMyreque
 import core.ServerConstants
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.item.Item
+import core.game.world.map.Location
+import core.game.world.map.zone.ZoneBorders
 import core.tools.Log
 import org.rs09.consts.Items
 import org.rs09.consts.Vars
@@ -175,6 +178,16 @@ class SaveVersionHooks : LoginListener {
                 // GL !2647
                 replaceAllItems(player, Items.BLUE_HAT_740, Items.HAT_660)
                 replaceAllItems(player, Items.SKULL_964, Items.GHOSTS_SKULL_553)
+            }
+
+            // If players are inside the Meiyerditch Tunnels before getting to that point in the In Search of the Myreque quest. GL !2384
+            if (player.version < 8) {
+                val tunnelArea = ZoneBorders(3470, 9804, 3504, 9847)
+                val stage = getQuestStage(player, Quests.IN_SEARCH_OF_THE_MYREQUE)
+                if (inBorders(player, tunnelArea) && stage < InSearchOfTheMyreque.ROUTE_ENTERED_TUNNELS) {
+                    // Canifis
+                    teleport(player, Location(3496, 3465, 0))
+                }
             }
 
             // Finish up

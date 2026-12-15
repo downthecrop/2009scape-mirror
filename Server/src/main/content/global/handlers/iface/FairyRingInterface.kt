@@ -186,7 +186,7 @@ enum class FairyRing(val tile: Location?, val tip: String = "", val childId: Int
     BIP(Location.create(3410, 3324, 0), "Islands: River Salve", 30),
     BIQ(Location.create(3251, 3095, 0), "Kharidian Desert: Near Kalphite hive", 31),
     BIS(Location.create(2635, 3266, 0), "Kandarin: Ardougne Zoo unicorns", 33),
-    BJR(null, "Other Realms: Realm of the Fisher King", 36),
+    BJR(null, "Other Realms: Realm of the Fisher King", 36), // Holy Grail, Location(2650, 4730, 0) and Location(2778, 4730, 0)
     BKP(Location.create(2385, 3035, 0), "Feldip Hills: South of Castle Wars", 38),
     BKQ(Location.create(3041, 4532, 0), "Other realms: Enchanted Valley", 39),
     BKR(Location.create(3469, 3431, 0), "Morytania: Mort Myre, south of Canifis", 40) {
@@ -195,7 +195,7 @@ enum class FairyRing(val tile: Location?, val tip: String = "", val childId: Int
       }
     },
     BLP(Location.create(2437, 5126, 0), "Dungeons: TzHaar area", 42),
-    BLQ(null, "Yu'biusk", 43),//Location.create(2229, 4244, 1)
+    BLQ(null, "Yu'biusk", 43), // Land of the Goblins, Location.create(2229, 4244, 1)
     BLR(Location.create(2740, 3351, 0), "Kandarin: Legends' Guild", 44),
     CIP(Location.create(2513, 3884, 0), "Islands: Miscellania", 46) {
         override fun checkAccess(player: Player): Boolean {
@@ -222,6 +222,11 @@ enum class FairyRing(val tile: Location?, val tip: String = "", val childId: Int
     DKS(Location.create(2744, 3719, 0), "Kandarin: Snowy Hunter area", 73),
     DLQ(Location.create(3423, 3016, 0), "Kharidian Desert: North of Nardah", 75),
     DLR(Location.create(2213, 3099, 0), "Islands: Poison Waste south of Isafdar", 76),
+    DLS(Location.create(3501, 9821, 3), "Dungeons: Myreque hideout under The Hollows", 77) {
+        override fun checkAccess(player: Player) : Boolean {
+            return requireQuest(player, Quests.IN_SEARCH_OF_THE_MYREQUE, "to use this ring.")
+        }
+    },
     AIS(null), AIP(null), AKP(null), FAIRY_HOME(Location.create(2412, 4434, 0));
 
     open fun checkAccess(player: Player) : Boolean {

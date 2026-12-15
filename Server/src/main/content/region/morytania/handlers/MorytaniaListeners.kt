@@ -107,7 +107,7 @@ class MorytaniaListeners : InteractionListener {
     }
 }
 
-class warningInterface : InterfaceListener {
+class WarningInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         on(Components.CWS_WARNING_20_580) { player, _, _, buttonID, _, _ ->
             when(buttonID) {

@@ -2312,15 +2312,17 @@
   },
   {
     "id": "12816",
-    "replaceId": "12988",
-    "fence": "false",
-    "metal": "false"
+    "replaceId": "12818",
+    "fence": "true",
+    "metal": "false",
+    "autowalk": true
   },
   {
     "id": "12817",
-    "replaceId": "12989",
-    "fence": "false",
-    "metal": "false"
+    "replaceId": "12819",
+    "fence": "true",
+    "metal": "false",
+    "autowalk": true
   },
   {
     "id": "12986",

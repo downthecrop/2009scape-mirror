@@ -42,7 +42,7 @@ class SwampDecayArea : MapArea {
 /**
  * The timer for swamp decay
  */
-class SwampDecayTimer : PersistTimer (200, "swampdecay", isSoft = true, flags = arrayOf(TimerFlag.ClearOnDeath)) {
+class SwampDecayTimer : PersistTimer (200, "swampdecay", flags = arrayOf(TimerFlag.ClearOnDeath)) {
     companion object {
         // Silver sickle, Rod of Ivandis, or Ivandis Flail in equip or inv will protect the player.
         private val PROTECTIVE_ITEMS = intArrayOf(

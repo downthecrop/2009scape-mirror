@@ -19335,43 +19335,70 @@
   },
   {
     "id": "1568",
-    "name": "Curpile Fyod"
+    "name": "Curpile Fyod",
+    "examine": "A typical, if overly heavy handed, jobs worth guard."
   },
   {
     "id": "1569",
-    "name": "Veliaf Hurtz"
+    "name": "Veliaf Hurtz",
+    "examine": "Looks like the leader of the Myreque."
   },
   {
     "id": "1570",
-    "name": "Sani Piliu"
+    "name": "Sani Piliu",
+    "examine": "A pretty young rogue.",
+    "death_animation": "9055",
+    "lifepoints": "30"
   },
   {
     "id": "1571",
-    "name": "Harold Evans"
+    "name": "Harold Evans",
+    "examine": "Hot headed big built youth who trained in the militia.",
+    "death_animation": "9055",
+    "lifepoints": "30"
   },
   {
     "id": "1572",
-    "name": "Radigad Ponfit"
+    "name": "Radigad Ponfit",
+    "examine": "A quick and agile fighter, a mercenary from Asgarnia."
   },
   {
     "id": "1573",
-    "name": "Polmafi Ferdygris"
+    "name": "Polmafi Ferdygris",
+    "examine": "A member of the Myreque and intellectual assistant to Veliaf."
   },
   {
     "id": "1574",
-    "name": "Ivan Strom"
+    "name": "Ivan Strom",
+    "examine": "A member of the Myreque and an aspiring young priest."
   },
   {
     "id": "1575",
-    "name": "Skeleton Hellhound"
+    "name": "Skeleton Hellhound",
+    "examine": "A creature summoned by Vanstrom to kill the remaining Myreque.",
+    "agg_radius": "64",
+    "aggressive": "true",
+    "attack_level": "70",
+    "attack_speed": "4",
+    "combat_audio": "3717,3719,3718",
+    "death_animation": "6576",
+    "defence_animation": "6578",
+    "defence_level": "100",
+    "lifepoints": "55",
+    "magic_level": "1",
+    "melee_animation": "6562",
+    "range_level": "1",
+    "strength_level": "110"
   },
   {
     "id": "1576",
-    "name": "Stranger"
+    "name": "Stranger",
+    "examine": "A typical villager of Canifis."
   },
   {
     "id": "1577",
-    "name": "Vanstrom Klause"
+    "name": "Vanstrom Klause",
+    "examine": "A curious fellow."
   },
   {
     "id": "1578",
@@ -19379,15 +19406,18 @@
   },
   {
     "id": "1579",
-    "name": "Vanstrom Klause"
+    "name": "Vanstrom Klause",
+    "examine": "A curious fellow."
   },
   {
     "id": "1580",
-    "name": "Vanstrom Klause"
+    "name": "Vanstrom Klause",
+    "examine": "A curious fellow."
   },
   {
     "id": "1581",
-    "name": "Vanstrom Klause"
+    "name": "Vanstrom Klause",
+    "examine": "A curious fellow."
   },
   {
     "id": "1582",
@@ -40595,7 +40625,8 @@
   },
   {
     "id": "3539",
-    "name": "Veliaf Hurtz"
+    "name": "Veliaf Hurtz",
+    "examine": ""
   },
   {
     "id": "3540",
@@ -40855,6 +40886,7 @@
     "id": "3586",
     "name": "Hellhound",
     "examine": "Good doggy...",
+    "agg_radius": "",
     "aggressive": "true",
     "attack_level": "105",
     "attack_speed": "4",
