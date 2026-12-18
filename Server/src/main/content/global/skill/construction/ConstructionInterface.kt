@@ -99,7 +99,7 @@ class ConstructionInterface : InterfaceListener {
                                 return@on true
                             }
                         }
-                        if (flatpackMode && WorkbenchListeners.getBenchLevel(getAttribute(player, WorkbenchListeners.ATTRIBUTE_WORKBENCH_ID, SceneryObj.WORKBENCH_13704)) < deco.level) {
+                        if (flatpackMode && WorkbenchListeners.getBenchLevel(getAttribute(player, WorkbenchListeners.ATTRIBUTE_WORKBENCH_ID, SceneryObj.WORKBENCH_WOODEN_13704)) < deco.level) {
                             closeInterface(player)
                             sendMessage(player, "You cannot make this with this workbench.") // TODO: Find authentic text
                             return@on true

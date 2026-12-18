@@ -31,11 +31,11 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
         const val ATTRIBUTE_WORKBENCH_SELECTION   = "con:workbench:hotspot"
 
         private val workbenches = intArrayOf(
-            Scenery.WORKBENCH_13704,     // lv20, wooden
-            Scenery.WORKBENCH_13705,     // lv40, oak
-            Scenery.WORKBENCH_13706,     // lv60, steel framed
-            Scenery.WORKBENCH_13707,     // lv80, with vice
-            Scenery.WORKBENCH_13708,     // lv99, with lathe
+            Scenery.WORKBENCH_WOODEN_13704,      // lv20, wooden
+            Scenery.WORKBENCH_OAK_13705,         // lv40, oak
+            Scenery.WORKBENCH_STEEL_FRAME_13706, // lv60, steel framed
+            Scenery.WORKBENCH_WITH_VICE_13707,   // lv80, with vice
+            Scenery.WORKBENCH_WITH_LATHE_13708,  // lv99, with lathe
         )
 
         private val decoCategories = arrayOf(
@@ -70,7 +70,7 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
          */
         fun produceFlatpack(player: Player, deco: Decoration) {
             val reward = deco.flatpackItemID
-            val animation = if (getScenery(player.location)?.id == Scenery.STOOL_13720) { Animations.HUMAN_CRAFT_POH_OAK_STOOL_4110 } else { Animations.HUMAN_CRAFT_POH_STOOL_4109 }
+            val animation = if (getScenery(player.location)?.id == Scenery.WORKSHOP_STOOL_OAK_13720) { Animations.HUMAN_CRAFT_POH_OAK_STOOL_4110 } else { Animations.HUMAN_CRAFT_POH_STOOL_4109 }
             if (reward == -1) return
             if (removeItemsIfPlayerHasEnough(player, *deco.items) || player.isAdmin) {
                 closeInterface(player)
@@ -88,7 +88,7 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
             setAttribute(player, ATTRIBUTE_WORKBENCH_ID, node.id)
             // Skip the animation if the player is already sitting down
             if (getAttribute(player, StaySeated.ATTRIBUTE_SEATED, false)) {
-                val animation = if (getScenery(player.location)?.id == Scenery.STOOL_13720) { Animations.HUMAN_SEATED_POH_OAK_STOOL_4108 } else { Animations.HUMAN_SEATED_POH_STOOL_4107 }
+                val animation = if (getScenery(player.location)?.id == Scenery.WORKSHOP_STOOL_OAK_13720) { Animations.HUMAN_SEATED_POH_OAK_STOOL_4108 } else { Animations.HUMAN_SEATED_POH_STOOL_4107 }
                 animate(player, animation)
                 openInterface(player, Components.POH_WORKBENCH_397)
                 return@on true

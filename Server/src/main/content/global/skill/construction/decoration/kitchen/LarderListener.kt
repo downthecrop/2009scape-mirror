@@ -25,9 +25,9 @@ class LarderListener : InteractionListener {
         )
 
         val larders = mapOf(
-            Scenery.LARDER_13565 to wooden_larder_items,
-            Scenery.LARDER_13566 to oak_larder_items,
-            Scenery.LARDER_13567 to teak_larder_items
+            Scenery.WOODEN_LARDER_13565 to wooden_larder_items,
+            Scenery.OAK_LARDER_13566 to oak_larder_items,
+            Scenery.TEAK_LARDER_13567 to teak_larder_items
         )
     }
 

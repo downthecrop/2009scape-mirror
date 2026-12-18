@@ -48,16 +48,16 @@ class StaySeated : PersistTimer(1 /*ticks*/, "con:stay-seated", isSoft = true)  
 
         // Register new sittables and animations here
         private val sittables = arrayOf(
-            Sittable(SceneryObj.STOOL_13719, SittableType.STOOL, Animations.HUMAN_SIT_POH_STOOL_4103, Animations.HUMAN_SEATED_POH_STOOL_4107, Animations.HUMAN_STAND_POH_STOOL_4105),
-            Sittable(SceneryObj.STOOL_13720, SittableType.STOOL, Animations.HUMAN_SIT_POH_STOOL_4103, Animations.HUMAN_SEATED_POH_OAK_STOOL_4108, Animations.HUMAN_STAND_POH_STOOL_4105),
+            Sittable(SceneryObj.WORKSHOP_STOOL_13719, SittableType.STOOL, Animations.HUMAN_SIT_POH_STOOL_4103, Animations.HUMAN_SEATED_POH_STOOL_4107, Animations.HUMAN_STAND_POH_STOOL_4105),
+            Sittable(SceneryObj.WORKSHOP_STOOL_OAK_13720, SittableType.STOOL, Animations.HUMAN_SIT_POH_STOOL_4103, Animations.HUMAN_SEATED_POH_OAK_STOOL_4108, Animations.HUMAN_STAND_POH_STOOL_4105),
         )
 
         // Register things here that you interact with in order to sit on something, but you don't actually sit on that thing itself
         private fun getSittingObj(nodeId: Int): Int {
             return when (nodeId) {
-                in SceneryObj.CLOCKMAKER_S_BENCH_13709..SceneryObj.CLOCKMAKER_S_BENCH_13712 -> SceneryObj.STOOL_13719
-                in SceneryObj.WORKBENCH_13704..SceneryObj.WORKBENCH_13705                   -> SceneryObj.STOOL_13719
-                in SceneryObj.WORKBENCH_13706..SceneryObj.WORKBENCH_13708                   -> SceneryObj.STOOL_13720
+                in SceneryObj.CRAFTING_TABLE_1_13709..SceneryObj.CRAFTING_TABLE_4_13712 -> SceneryObj.WORKSHOP_STOOL_OAK_13720
+                in SceneryObj.WORKBENCH_WOODEN_13704..SceneryObj.WORKBENCH_OAK_13705 -> SceneryObj.WORKSHOP_STOOL_13719
+                in SceneryObj.WORKBENCH_STEEL_FRAME_13706..SceneryObj.WORKBENCH_WITH_LATHE_13708 -> SceneryObj.WORKSHOP_STOOL_OAK_13720
                 else -> nodeId
             }
         }

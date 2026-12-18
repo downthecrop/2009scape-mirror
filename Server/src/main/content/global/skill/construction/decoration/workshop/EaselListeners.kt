@@ -19,9 +19,9 @@ import org.rs09.consts.Scenery
 class EaselListener : InteractionListener {
 
     private val easels = intArrayOf(
-        Scenery.HELMET_PLUMING_STAND_13716,
-        Scenery.PAINTING_STAND_13717,
-        Scenery.BANNER_MAKING_STAND_13718
+        Scenery.PLUMING_STAND_13716,
+        Scenery.SHIELD_EASEL_13717,
+        Scenery.BANNER_EASEL_13718
     )
 
     private fun checkRequirements(player: Player, product: HeraldicProduct) : Boolean {
@@ -74,11 +74,11 @@ class EaselListener : InteractionListener {
     override fun defineListeners() {
         on(easels, SCENERY, "use", "make-helmet") { player, node ->
             val options = when (node.id) {
-                Scenery.HELMET_PLUMING_STAND_13716 ->
+                Scenery.PLUMING_STAND_13716 ->
                     arrayOf("Plumed steel helmet", "Plumed rune helmet")
-                Scenery.PAINTING_STAND_13717 ->
+                Scenery.SHIELD_EASEL_13717 ->
                     arrayOf("Plumed steel helmet", "Plumed rune helmet", "Steel heraldic shield", "Runite heraldic shield")
-                Scenery.BANNER_MAKING_STAND_13718 ->
+                Scenery.BANNER_EASEL_13718 ->
                     arrayOf("Plumed steel helmet", "Plumed rune helmet", "Steel heraldic shield", "Runite heraldic shield", "Heraldic banner")
                 else ->
                     return@on false
@@ -100,7 +100,7 @@ class EaselListener : InteractionListener {
             return@on true
         }
 
-        onUseWith(SCENERY, Items.BOLT_OF_CLOTH_8790, Scenery.BANNER_MAKING_STAND_13718) { player, _, _ ->
+        onUseWith(SCENERY, Items.BOLT_OF_CLOTH_8790, Scenery.BANNER_EASEL_13718) { player, _, _ ->
             if (checkRequirements(player, HeraldicProduct.BANNER)) {
                 giveProduct(player, HeraldicProduct.BANNER)
             }

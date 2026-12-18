@@ -76,13 +76,13 @@ class ShelfListener : InteractionListener {
         } + listOf("Chef's Hat" to Items.CHEFS_HAT_1949)
 
         val shelves = mapOf(
-            Scenery.SHELVES_13545 to woodshelf_1_items,
-            Scenery.SHELVES_13546 to woodshelf_2_items,
-            Scenery.SHELVES_13547 to woodshelf_3_items,
-            Scenery.SHELVES_13548 to oakshelf_1_items,
-            Scenery.SHELVES_13549 to oakshelf_2_items,
-            Scenery.SHELVES_13550 to teakshelf_1_items,
-            Scenery.SHELVES_13551 to teakshelf_2_items,
+            Scenery.WOODEN_SHELVES_1_13545 to woodshelf_1_items,
+            Scenery.WOODEN_SHELVES_2_13546 to woodshelf_2_items,
+            Scenery.WOODEN_SHELVES_3_13547 to woodshelf_3_items,
+            Scenery.OAK_SHELVES_1_13548 to oakshelf_1_items,
+            Scenery.OAK_SHELVES_2_13549 to oakshelf_2_items,
+            Scenery.TEAK_SHELVES_1_13550 to teakshelf_1_items,
+            Scenery.TEAK_SHELVES_2_13551 to teakshelf_2_items,
         )
     }
 

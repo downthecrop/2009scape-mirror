@@ -18,7 +18,7 @@ class StoveInteraction : InteractionListener {
             SceneryConst.FIREPIT_WITH_POT_13531,
             SceneryConst.SMALL_OVEN_13533,
             SceneryConst.LARGE_OVEN_13536,
-            SceneryConst.STEEL_RANGE_13539,
+            SceneryConst.BASIC_RANGE_13539,
             SceneryConst.FANCY_RANGE_13542
         )
         val in_progress_stoves = intArrayOf(
