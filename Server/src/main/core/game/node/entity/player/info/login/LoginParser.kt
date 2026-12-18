@@ -10,6 +10,10 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.GameWorld.loginListeners
 import core.game.world.repository.Repository
+import core.worker.ManagementEvents.publish
+import proto.management.JoinClanRequest
+import proto.management.PlayerStatusUpdate
+import proto.management.RequestContactInfo
 import java.util.function.Consumer
 
 /**
@@ -49,6 +53,7 @@ class LoginParser(val details: PlayerDetails) {
                             player.init()
                             reinitVarps(player)
                         }
+                        sendMSEvents(details)
                     } else {
                         Repository.removePlayer(player)
                     }
@@ -101,5 +106,29 @@ class LoginParser(val details: PlayerDetails) {
     fun flag(response: AuthResponse): Boolean {
         details.session.write(response, true)
         return response == AuthResponse.Success
+    }
+
+    /**
+     * Populates communications info for a player.
+     * @param details the details of the player to populate info for
+     */
+    private fun sendMSEvents(details: PlayerDetails) {
+        val statusEvent = PlayerStatusUpdate.newBuilder()
+        statusEvent.username = details.username
+        statusEvent.world = GameWorld.settings!!.worldId
+        statusEvent.notifyFriendsOnly = false
+        publish(statusEvent.build())
+
+        val contactEvent = RequestContactInfo.newBuilder()
+        contactEvent.username = details.username
+        contactEvent.world = GameWorld.settings!!.worldId
+        publish(contactEvent.build())
+
+        if (!details.communication.currentClan.isNullOrEmpty() && details.communication.clan == null) {
+            val clanEvent = JoinClanRequest.newBuilder()
+            clanEvent.username = details.username
+            clanEvent.clanName = details.communication.currentClan
+            publish(clanEvent.build())
+        }
     }
 }

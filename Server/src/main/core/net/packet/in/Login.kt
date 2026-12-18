@@ -9,9 +9,6 @@ import core.net.Constants
 import core.net.IoSession
 import core.tools.StringUtils
 import core.integrations.discord.Discord
-import proto.management.JoinClanRequest
-import proto.management.PlayerStatusUpdate
-import proto.management.RequestContactInfo
 import core.ServerConstants
 import core.ServerStore
 import core.ServerStore.Companion.addToList
@@ -20,13 +17,9 @@ import core.api.log
 import core.auth.AuthResponse
 import core.game.node.entity.player.info.*
 import core.game.node.entity.player.info.login.LoginParser
-import core.tools.SystemLogger
-import core.game.world.GameWorld
 import core.game.world.repository.Repository
 import core.tools.Log
-import core.worker.ManagementEvents.publish
 import java.io.File
-import java.io.IOException
 import java.math.BigInteger
 import java.nio.BufferUnderflowException
 import java.nio.ByteBuffer
@@ -163,7 +156,6 @@ object Login {
         session.lastPing = System.currentTimeMillis()
         try {
             LoginParser(player.details).initialize(player, opcode == RECONNECT_LOGIN_OP)
-            sendMSEvents(player.details)
         } catch (e: Exception) {
             e.printStackTrace()
             session.disconnect()
@@ -198,25 +190,5 @@ object Login {
 
         archive.addToList(ipAddress, username)
         return true
-    }
-
-    private fun sendMSEvents(details: PlayerDetails) {
-        val statusEvent = PlayerStatusUpdate.newBuilder()
-        statusEvent.username = details.username
-        statusEvent.world = GameWorld.settings!!.worldId
-        statusEvent.notifyFriendsOnly = false
-        publish(statusEvent.build())
-
-        val contactEvent = RequestContactInfo.newBuilder()
-        contactEvent.username = details.username
-        contactEvent.world = GameWorld.settings!!.worldId
-        publish(contactEvent.build())
-
-        if (!details.communication.currentClan.isNullOrEmpty() && details.communication.clan == null) {
-            val clanEvent = JoinClanRequest.newBuilder()
-            clanEvent.username = details.username
-            clanEvent.clanName = details.communication.currentClan
-            publish(clanEvent.build())
-        }
     }
 }
