@@ -479,11 +479,11 @@ public final class Skills {
 	@SuppressWarnings("deprecation")
 	public boolean updateCombatLevel() {
 		boolean update = false;
-		int level = calculateCombatLevel();
+		int level = calculateCombatLevel(0);
 		update = level != entity.getProperties().getCombatLevel();
 		if (entity instanceof Player) {
 			Player player = (Player) entity;
-			int summon = staticLevels[SUMMONING] / 8;
+			int summon = calculateCombatLevel(staticLevels[SUMMONING]) - level;
 			if (summon != player.getFamiliarManager().getSummoningCombatLevel()) {
 				player.getFamiliarManager().setSummoningCombatLevel(summon);
 				update = true;
@@ -494,20 +494,22 @@ public final class Skills {
 	}
 
 	/**
-	 * Gets the combat level (ignoring summoning).
+	 * Gets the combat level, only rounding down once the whole sum is known.
+	 * @param summoning The summoning level to include, or 0 to ignore summoning.
 	 * @return The combat level.
 	 */
-	private int calculateCombatLevel() {
+	private int calculateCombatLevel(int summoning) {
 		if (entity instanceof NPC) {
 			return ((NPC) entity).getDefinition().getCombatLevel();
 		}
 
-		double base = 0.25 * (staticLevels[DEFENCE] + staticLevels[HITPOINTS] + floor(0.5 * staticLevels[PRAYER]));
-		double meleeBase = 0.325 * (staticLevels[ATTACK] + staticLevels[STRENGTH]);
-		double rangeBase = 0.325 * (floor(staticLevels[RANGE] / 2.0) * 3.0);
-		double magicBase = 0.325 * (floor(staticLevels[MAGIC] / 2.0) * 3.0);
+		int base = staticLevels[DEFENCE] + staticLevels[HITPOINTS] + (staticLevels[PRAYER] / 2) + (summoning / 2);
+		int melee = staticLevels[ATTACK] + staticLevels[STRENGTH];
+		int range = (staticLevels[RANGE] * 3) / 2;
+		int magic = (staticLevels[MAGIC] * 3) / 2;
 
-		return (int) (base + max(meleeBase, max(rangeBase, magicBase)));
+		// (base / 4) + (style * 13 / 40)
+		return ((base * 10) + (max(melee, max(range, magic)) * 13)) / 40;
 	}
 
 	/**
