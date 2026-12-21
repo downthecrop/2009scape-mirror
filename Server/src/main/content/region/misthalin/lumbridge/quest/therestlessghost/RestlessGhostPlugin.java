@@ -44,7 +44,7 @@ public final class RestlessGhostPlugin extends OptionHandler {
 	/**
 	 * Represents the skull item.
 	 */
-	private static final Item SKULL = new Item(Items.GHOSTS_SKULL_553);
+	public static final Item SKULL = new Item(Items.GHOSTS_SKULL_553);
 
 	/**
 	 * Represents the ghost npc spawned.

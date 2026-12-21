@@ -23,7 +23,7 @@ public final class RestlessGhostSkull extends UseWithHandler {
 	 * Constructs a new {@code RestlessGhostSkull} {@code Object}.
 	 */
 	public RestlessGhostSkull() {
-		super(964);
+		super(RestlessGhostPlugin.SKULL.getId());
 	}
 
 	@Override
@@ -41,7 +41,7 @@ public final class RestlessGhostSkull extends UseWithHandler {
 			event.getPlayer().getDialogueInterpreter().sendDialogue("Maybe I should open it first.");
 			return true;
 		}
-		if (removeItem(event.getPlayer(), Items.SKULL_964, Container.INVENTORY)) {
+		if (removeItem(event.getPlayer(), RestlessGhostPlugin.SKULL.getId(), Container.INVENTORY)) {
 			event.getPlayer().getPacketDispatch().sendMessage("You put the skull in the coffin.");
 			event.getPlayer().getQuestRepository().getQuest(Quests.THE_RESTLESS_GHOST).finish(event.getPlayer());
 		}
