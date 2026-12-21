@@ -4,15 +4,13 @@ import content.region.morytania.quest.lairoftarn.LairOfTarn.Companion.ATTR_KILLE
 import content.region.morytania.quest.lairoftarn.LairOfTarn.Companion.ATTR_LOG_20904_DISABLED
 import content.region.morytania.quest.lairoftarn.LairOfTarn.Companion.ATTR_LOG_20905_DISABLED
 import core.api.*
+import core.api.getMapSquareBorders
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.impl.ForceMovement.direction
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.system.command.sets.MusicCommandSet
 import core.game.world.map.Location
-import core.game.world.map.build.DynamicRegion
 import org.rs09.consts.Animations
 import org.rs09.consts.Items
 import org.rs09.consts.Music
@@ -76,6 +74,7 @@ class LairOfTarnListeners : InteractionListener {
         const val HUMAN_DISARM_TRAP = 2286
         const val ENCHANT_SALVE_AMULET = 5637
         const val ENCHANT_SALVE_AMULET_GFX = 1012
+        const val ATTR_FIGHT_MAPSQUARE = "dynamic-tarn"
     }
 
     // This allows interaction with pillars and ledges from a distance.
@@ -379,15 +378,14 @@ class LairOfTarnListeners : InteractionListener {
 
 // spawns tarn and the terror dogs (fight is instanced)
 fun startBossFight(player: Player) {
-    // create the dynamic region and set multicombat
-    val region = DynamicRegion.create(12616)
-    region.toggleMulticombat()
-    region.setMusicId(Music.UNDEAD_DUNGEON_214)
-    val base = region.baseLocation
+    // create the dynamic mapSquare and set multicombat
+    val mapSquare = createDynamicMapSquare(12616, true, Music.UNDEAD_DUNGEON_214)
+    val base = getMapSquareBase(mapSquare.id)
+    setAttribute(player, LairOfTarnListeners.ATTR_FIGHT_MAPSQUARE, mapSquare.id)
 
-    // register the dynamic region's borders inside the regular maparea, this will restrict cannons and drain prayer
-    LairOfTarnZone().zone.register(getRegionBorders(region.id))
-    LairOfTarnPrayerDrainZone().zone.register(getRegionBorders(region.id))
+    // register the dynamic mapSquare's borders inside the regular maparea, this will restrict cannons and drain prayer
+    registerMapArea(LairOfTarnArea(), getMapSquareBorders(mapSquare.id))
+    registerMapArea(LairOfTarnPrayerDrainArea(), getMapSquareBorders(mapSquare.id))
 
     // move player into the instanced copy
     player.properties.teleportLocation = base.transform(50, 4, 0)

@@ -5,24 +5,24 @@ import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.map.zone.ZoneBorders
+import core.game.world.map.AreaBorders
 import org.rs09.consts.Components
 import org.rs09.consts.Items
 
 /**
- * Zones covering the Abandoned Mine (home of the Haunted Mine quest).
+ * Areas covering the Abandoned Mine (home of the Haunted Mine quest).
  */
 
 // if you leave the abandoned mine, any instances of Glowing Fungus in your inventory should be removed and replaced with ashes.
-class AbandonedMineZone : MapArea {
+class AbandonedMineArea : MapArea {
 
-    override fun defineAreaBorders(): Array<ZoneBorders> {
+    override fun defineAreaBorders(): Array<AreaBorders> {
         return arrayOf(
             // mine floor 1
-            ZoneBorders(3395, 9609, 3448, 9664),
+            AreaBorders(3395, 9609, 3448, 9664),
 
             // mine floors 2-6
-            ZoneBorders(2680, 4415, 2820, 4609)
+            AreaBorders(2680, 4415, 2820, 4609)
         )
     }
 
@@ -53,12 +53,12 @@ class AbandonedMineZone : MapArea {
 // If you enter level 5 of the abandoned mine, any tinderboxes with you should become damp tinderboxes.
 // Light sources should also be extinguished. This is so that when you try to go to mine level 6 and the
 // player says "I need a light source", it'll force you to get a glowing fungus.
-class AbandonedMineL5Zone : MapArea {
+class AbandonedMineL5Area : MapArea {
 
-    override fun defineAreaBorders(): Array<ZoneBorders> {
+    override fun defineAreaBorders(): Array<AreaBorders> {
         return arrayOf(
-            // this zone actually covers levels 5 and 6, so the tinderbox stays damp and you can't light a lantern for some reason on level 6 either.
-            ZoneBorders(2688, 4416, 2815, 4479)
+            // this area actually covers levels 5 and 6, so the tinderbox stays damp and you can't light a lantern for some reason on level 6 either.
+            AreaBorders(2688, 4416, 2815, 4479)
         )
     }
 
@@ -98,11 +98,11 @@ class AbandonedMineL5Zone : MapArea {
 }
 
 // if you go to level 6 without a Glowing Fungus, you get placed in a really dark area. This just applies an extra overlay.
-class AbandonedMineL6Zone : MapArea {
+class AbandonedMineL6Area : MapArea {
 
-    override fun defineAreaBorders(): Array<ZoneBorders> {
+    override fun defineAreaBorders(): Array<AreaBorders> {
         return arrayOf(
-            ZoneBorders(2688, 4607, 2751, 4544)
+            AreaBorders(2688, 4607, 2751, 4544)
         )
     }
 

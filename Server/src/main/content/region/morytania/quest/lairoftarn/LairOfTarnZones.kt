@@ -16,7 +16,7 @@ import core.tools.RandomFunction.random
  */
 
 // listens for run-ins with the traps
-class LairOfTarnZone : MapArea {
+class LairOfTarnArea : MapArea {
 
     override fun defineAreaBorders(): Array<ZoneBorders> {
         return arrayOf(
@@ -155,7 +155,7 @@ class LairOfTarnZone : MapArea {
 }
 
 // zone covering the Terror Dog portion of Tarn's Lair and the boss fight. it continuously drains prayer.
-class LairOfTarnPrayerDrainZone : MapArea {
+class LairOfTarnPrayerDrainArea : MapArea {
 
     override fun defineAreaBorders(): Array<ZoneBorders> {
         return arrayOf(
@@ -176,6 +176,14 @@ class LairOfTarnPrayerDrainZone : MapArea {
     override fun areaLeave(entity: Entity, logout: Boolean) {
         if (entity is Player) {
             removeTimer(entity, "tarnprayerdrain")
+
+            // unregister the dynamic map square from the area
+            val mapSquare = getAttribute(entity, LairOfTarnListeners.ATTR_FIGHT_MAPSQUARE, -1)
+            if (mapSquare != -1) {
+                removeAttribute(entity, LairOfTarnListeners.ATTR_FIGHT_MAPSQUARE)
+                unregisterMapArea(LairOfTarnArea(), getMapSquareBorders(mapSquare))
+                unregisterMapArea(LairOfTarnPrayerDrainArea(), getMapSquareBorders(mapSquare))
+            }
         }
     }
 }

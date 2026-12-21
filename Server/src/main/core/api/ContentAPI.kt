@@ -71,8 +71,11 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
+import core.game.world.map.build.DynamicRegion
 import core.game.world.map.Rotation
 import core.game.world.map.path.Pathfinder
+import core.game.world.map.AreaBorders
+import core.game.world.map.MapSquare
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
@@ -1277,10 +1280,57 @@ fun findLocalNPCs(entity: Entity, ids: IntArray, distance: Int): List<NPC> {
 
 /**
  * @param regionId the ID of the region
- * @return a [ZoneBorders] encapsulating the entire region indicated by the provided regionId
+ * @return a [AreaBorders] encapsulating the entire region indicated by the provided regionId
  */
-fun getRegionBorders(regionId: Int): ZoneBorders {
-    return ZoneBorders.forRegion(regionId)
+@Deprecated("Please use MapSquare terminology instead of Region", ReplaceWith("getMapSquareBorders(mapSquare.id)"))
+fun getRegionBorders(regionId: Int): AreaBorders {
+    return AreaBorders.forRegion(regionId)
+}
+
+/**
+ * @param mapSquareID the ID of the region
+ * @return a [AreaBorders] encapsulating the entire region indicated by the provided regionId
+ */
+fun getMapSquareBorders(mapSquareID: Int): AreaBorders {
+    return AreaBorders.forRegion(mapSquareID)
+}
+
+/**
+ * Gets the base location of a map square. This is useful if you are placing or moving things in a dynamic map square,
+ * which may have differing absolute coordinates each time (cutscenes, POHs, certain boss fights, etc.).
+ * @param mapSquareID The ID of the map square
+ * @return The location of the southwest corner of the map square.
+ */
+fun getMapSquareBase(mapSquareID: Int): Location {
+    return RegionManager.forId(mapSquareID).baseLocation
+}
+
+/**
+ * Creates a new dynamic map square
+ * @param mapSquareID The map square you want to copy.
+ * @param multicombat If the dynamic map square should be multicombat.
+ * @param musicID The music track to play inside the dynamic map square.
+ * @return the DynamicMapSquare
+ */
+fun createDynamicMapSquare(mapSquareID: Int, multicombat: Boolean = false, musicID: Int = -1): MapSquare {
+    val mapSquare = DynamicRegion.create(mapSquareID)
+    if (multicombat) mapSquare.toggleMulticombat()
+    if (musicID != -1) mapSquare.setMusicId(musicID)
+    return mapSquare
+}
+
+/**
+ * Creates a new dynamic map square
+ * @param area The area borders you want to copy.
+ * @param multicombat If the dynamic map square should be multicombat.
+ * @param musicID The music track to play inside the dynamic map square.
+ * @return the DynamicMapSquare
+ */
+fun createDynamicMapSquare(area: AreaBorders, multicombat: Boolean = false, musicID: Int = -1): Array<MapSquare> {
+    return DynamicRegion.create(area).onEach { mapSquare ->
+        if (multicombat) mapSquare.toggleMulticombat()
+        if (musicID != -1) mapSquare.setMusicId(musicID)
+    }.toList().toTypedArray()
 }
 
 /**
@@ -1565,9 +1615,9 @@ fun location(x: Int, y: Int, z: Int): Location {
 }
 
 /**
- * Checks if the given entity is within the given ZoneBorders
+ * Checks if the given entity is within the given AreaBorders
  */
-fun inBorders(entity: Entity, borders: ZoneBorders): Boolean {
+fun inBorders(entity: Entity, borders: AreaBorders): Boolean {
     return borders.insideBorder(entity)
 }
 
@@ -1575,7 +1625,7 @@ fun inBorders(entity: Entity, borders: ZoneBorders): Boolean {
  * Checks if the given entity is within the given borders
  */
 fun inBorders(entity: Entity, swX: Int, swY: Int, neX: Int, neY: Int): Boolean {
-    return ZoneBorders(swX, swY, neX, neY).insideBorder(entity)
+    return AreaBorders(swX, swY, neX, neY).insideBorder(entity)
 }
 
 /**
@@ -2418,6 +2468,33 @@ fun sceneryDefinition(id: Int): SceneryDefinition {
 fun registerMapZone(zone: MapZone, borders: ZoneBorders) {
     ZoneBuilder.configure(zone)
     zone.register(borders)
+}
+
+/**
+ * Register additional borders inside an existing MapArea
+ * @param area The MapArea to register.
+ * @param borders The AreaBorders that should be registered as part of the MapArea.
+ * You should use this if you need to define rules for a MapArea (like no Summoning or cannons), but don't know the borders
+ * until later. A perfect example is an instanced boss fight where every player has a different set of borders.
+ *
+ * Note: remember to unregister your borders from the MapArea when you are done with it!
+ */
+fun registerMapArea(area: MapArea, borders: AreaBorders) {
+    area.zone.register(borders)
+}
+
+/**
+ * Unregister additional borders inside an existing MapArea
+ * @param area The MapArea to unregister.
+ * @param borders The AreaBorders that should be unregistered as part of the MapArea.
+ * You should use this if you need to define rules for a MapArea (like no Summoning or cannons), but don't know the borders
+ * until later. A perfect example is an instanced boss fight where every player has a different set of borders.
+ */
+fun unregisterMapArea(area: MapArea, borders: AreaBorders) {
+    queueWorldScript(1) {
+        area.zone.unregister(borders)
+        return@queueWorldScript stopExecutingWorldScript()
+    }
 }
 
 /**

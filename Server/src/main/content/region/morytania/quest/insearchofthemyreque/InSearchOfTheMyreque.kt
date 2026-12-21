@@ -2,12 +2,12 @@ package content.region.morytania.quest.insearchofthemyreque
 
 import content.data.Quests
 import core.api.*
+import core.api.getMapSquareBorders
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
-import core.game.world.map.build.DynamicRegion
 import core.plugin.Initializable
 import org.rs09.consts.Components
 import org.rs09.consts.Items
@@ -43,6 +43,7 @@ class InSearchOfTheMyreque : Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, 80, 79, 2, V
 
         const val ATTR_MENTION_POUCH = "/save:quest:route-pouch" // after Cyreg says you need a druid pouch
         const val ATTR_MENTION_PLANK = "/save:quest:route-plank" // after Cyreg says you need planks
+        const val ATTR_ROUTE_MAPAREA = "hellhound-map"
 
         // quest stages
         const val ROUTE_UNSTARTED = 0         // unstarted
@@ -63,7 +64,7 @@ class InSearchOfTheMyreque : Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, 80, 79, 2, V
         const val ROUTE_FOUND_EXIT = 97       // after you go up the ladder into Canifis
         const val ROUTE_SPOKE_STRANGER = 100  // after you speak to the stranger and complete the quest
 
-        // logout listener for the hellhound fight instanced region
+        // logout listener for the hellhound fight instanced mapSquare
         const val ROUTE_HELL_FIGHT = "route-fight"
 
         // weapon check helper
@@ -77,13 +78,13 @@ class InSearchOfTheMyreque : Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, 80, 79, 2, V
 
         // starts the hellhound fight in an instanced area. I presume it's instanced because there's no hint icon during the fight.
         fun startHellhoundFight(player: Player) {
-            // set up the instanced region
-            val region = DynamicRegion.create(13977)
-            region.setMusicId(Music.STILLNESS_319)
-            val base = region.baseLocation
+            // set up the instanced mapSquare
+            val mapSquare = createDynamicMapSquare(13977, musicID = Music.STILLNESS_319)
+            val base = getMapSquareBase(mapSquare.id)
+            setAttribute(player, ATTR_ROUTE_MAPAREA, mapSquare.id)
 
-            // register the dyanamic region in the MapArea so that randoms are blocked and teleing out removes the void recovery logout listener
-            HellhoundFightZone().zone.register(getRegionBorders(region.id))
+            // register the dynamic mapSquare in the MapArea so that leaving removes the void recovery logout listener
+            registerMapArea(HellhoundFightZone(), getRegionBorders(mapSquare.id))
 
             // puts the player back at the entrance to the myreque cave
             registerLogoutListener(player, ROUTE_HELL_FIGHT) {
