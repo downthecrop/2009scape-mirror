@@ -45,7 +45,10 @@ public final class Servant extends NPC {
 	 * Parses the servant from the save file.
 	 * @return The servant.
 	 */
-	public static Servant parse(JSONObject data){
+	public static Servant parse(JSONObject data) {
+		if (data == null) {
+			return null;
+		}
 		int type = Integer.parseInt( data.get("type").toString());
 		Servant servant = new Servant(ServantType.values()[type]);
 		servant.uses = Integer.parseInt( data.get("uses").toString());

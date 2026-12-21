@@ -130,7 +130,7 @@ object GameWorld {
             TaskExecutor.execute {
                 val player = Repository.players
                 try {
-                    player.stream().filter { obj: Player? -> Objects.nonNull(obj) }.filter { p: Player -> !p.isArtificial && p.isPlaying }.forEach { p: Player? -> Repository.disconnectionQueue.save(p!!, false) }
+                    player.stream().filter { obj: Player? -> Objects.nonNull(obj) }.filter { p: Player -> !p.isArtificial && p.isPlaying }.forEach { p: Player? -> Repository.disconnectionQueue.save(p!!) }
                 } catch (t: Throwable) {
                     t.printStackTrace()
                 }

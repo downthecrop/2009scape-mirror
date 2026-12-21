@@ -13,6 +13,7 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.world.update.flag.context.Animation
 import org.rs09.consts.Animations
 import org.rs09.consts.Components
 import org.rs09.consts.Items
@@ -69,7 +70,7 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
          * Flatpacks are free to produce for players with admin rights.
          */
         fun produceFlatpack(player: Player, deco: Decoration) {
-            val reward = deco.flatpackItemID
+            val reward = deco.flatpackId
             val animation = if (getScenery(player.location)?.id == Scenery.WORKSHOP_STOOL_OAK_13720) { Animations.HUMAN_CRAFT_POH_OAK_STOOL_4110 } else { Animations.HUMAN_CRAFT_POH_STOOL_4109 }
             if (reward == -1) return
             if (removeItemsIfPlayerHasEnough(player, *deco.items) || player.isAdmin) {
@@ -106,7 +107,7 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
             // I could not find any video of how this looks or what the messages are, so all messages in this listener are placeholders
             val hotspot = Hotspot(BuildHotspot.WORKBENCH, 3, 4, 4, 4)
             val nodeObj = node as core.game.node.scenery.Scenery
-            val resultDeco = Decoration.forObjectId(node.id + 1)
+            val resultDeco = Decoration.forObjectId(node.id + 1) ?: return@on false
             if (!player.houseManager.isBuildingMode) {
                 sendMessage(player, "You have to be in building mode to do this.") // I don't actually know if this is true but better safe than sorry
                 return@on true
@@ -127,14 +128,16 @@ class WorkbenchListeners : InteractionListener, InterfaceListener {
                 queueScript(player, 0, QueueStrength.SOFT) { stage ->
                     when (stage) {
                         0 -> {
-                            lock(player, BuildingUtils.BUILD_MID_ANIM.duration)
+                            val anim = Animation(Animations.HUMAN_BUILD_DECORATION_MID_3676)
+                            val dur = animationDuration(anim)
+                            lock(player, dur)
                             // Replaces the workbench with the upgraded form in HouseManager but not immediately in the instance
                             BuildingUtils.buildDecoration(player, hotspot, resultDeco, nodeObj, true, false)
-                            return@queueScript delayScript(player, BuildingUtils.BUILD_MID_ANIM.duration)
+                            return@queueScript delayScript(player,dur)
                         }
                         1 -> {
                             // Temporary replacement until POH can rebuild on next entrance with the correct workbench
-                            replaceScenery(nodeObj, resultDeco.objectId, -1)
+                            replaceScenery(nodeObj, resultDeco.objectIds[0], -1)
                             return@queueScript stopExecuting(player)
                         }
                         else -> return@queueScript stopExecuting(player)

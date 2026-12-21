@@ -1,5 +1,6 @@
 package content.region.kandarin.seers.dialogue;
 
+import core.api.ContentAPIKt;
 import core.game.dialogue.DialoguePlugin;
 import core.game.global.Skillcape;
 import core.game.node.entity.skill.Skills;
@@ -187,7 +188,7 @@ public final class IgnatiusVulcanDialogue extends DialoguePlugin {
 	public static void createFire(final NPC npc, final Location location) {
 		npc.getWalkingQueue().reset();
 		npc.getAnimator().forceAnimation(ANIMATION);
-		if (RegionManager.getObject(location) == null) {
+		if (ContentAPIKt.isFreeTile(location)) {
 			final Scenery fire = new Scenery(2732, location);
 			SceneryBuilder.add(fire, RandomFunction.random(100, 130));
 			npc.faceLocation(fire.getLocation());

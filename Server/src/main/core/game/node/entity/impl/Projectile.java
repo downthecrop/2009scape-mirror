@@ -372,7 +372,7 @@ public class Projectile {
 	 * @param p The projectile.
 	 */
 	public static void send(Projectile p) {
-		RegionManager.getRegionChunk(p.getSourceLocation()).flag(new ProjectileUpdateFlag(p));
+		RegionManager.getRegionChunk(p.getSourceLocation()).flagUpdate(new ProjectileUpdateFlag(p));
 	}
 
 	/**

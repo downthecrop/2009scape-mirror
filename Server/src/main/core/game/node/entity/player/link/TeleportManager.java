@@ -268,9 +268,9 @@ public class TeleportManager {
 						} else if (delay == 2) {
 							entity.getAnimator().forceAnimation(new Animation(getSettings().getStartEmote(), Priority.HIGH));
 							entity.graphics(new Graphics(getSettings().getStartGfx()));
-						} else if (delay == 3) {
-							entity.getProperties().setTeleportLocation(Location.create(location));
 						} else if (delay == 4) {
+							entity.getProperties().setTeleportLocation(Location.create(location));
+						} else if (delay == 5) {
 							entity.getAnimator().forceAnimation(new Animation(getSettings().getEndEmote()));
 							entity.graphics(new Graphics(getSettings().getEndGfx()));
 							return true;

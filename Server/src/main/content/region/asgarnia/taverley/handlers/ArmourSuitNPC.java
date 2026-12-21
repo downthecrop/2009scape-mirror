@@ -5,6 +5,7 @@ import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
+import core.game.world.map.Rotation;
 import core.plugin.Initializable;
 import core.game.world.map.Location;
 
@@ -51,7 +52,7 @@ public final class ArmourSuitNPC extends AbstractNPC {
 	@Override
 	public void clear() {
 		super.clear();
-		SceneryBuilder.add(new Scenery(818, getProperties().getSpawnLocation(), 1));
+		SceneryBuilder.add(new Scenery(818, getProperties().getSpawnLocation(), 10, Rotation.EAST));
 	}
 
 	@Override

@@ -21,13 +21,12 @@ import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.net.packet.PacketRepository;
 import core.net.packet.context.CameraContext;
-import core.net.packet.context.MinimapStateContext;
 import core.net.packet.context.CameraContext.CameraType;
 import core.net.packet.out.CameraViewPacket;
-import core.net.packet.out.MinimapState;
-
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States.BLANK;
+
 import content.data.Quests;
 
 /**
@@ -36,7 +35,6 @@ import content.data.Quests;
  * 
  */
 public final class DragonSlayerCutscene extends CutscenePlugin {
-
 	/**
 	 * Represents the animation for the player to use.
 	 */
@@ -87,9 +85,9 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
 	@Override
 	public void open() {
+		sendMinimapState(player, BLANK);
 		player.lock();
 		player.getDialogueInterpreter().open(918, npcs.get(0), this);
-		player.getLocks().unlockMovement();
 		PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.POSITION, player.getLocation().getX() + 11, player.getLocation().getY() + 1, 190, 1, 100));
 		PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.ROTATION, player.getLocation().getX() + 3, player.getLocation().getY(), 190, 1, 100));
 		bob(new CameraContext(player, CameraType.POSITION, player.getLocation().getX() + 7, player.getLocation().getY() - 3, 250, 1, 1), new CameraContext(player, CameraType.ROTATION, player.getLocation().getX() + 4, player.getLocation().getY(), 210, 1, 1));
@@ -106,12 +104,11 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 		player.getDialogueInterpreter().sendDialogue("You are knocked unconscious and later awake on an ash-strewn", "beach.");
 		player.getQuestRepository().getQuest(Quests.DRAGON_SLAYER).setStage(player, 40);
 		player.getSavedData().getQuestData().setDragonSlayerAttribute("repaired", false);
-                setVarp(player, 177, 8257540);
-                setVarp(player, 176, 8);
+		setVarp(player, 177, 8257540);
+		setVarp(player, 176, 8);
 		player.getSavedData().getQuestData().setDragonSlayerPlanks(0);
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
 		PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.RESET, player.getLocation().getX() + 13, player.getLocation().getY() - 3, 250, 1, 100));
-		player.lock(3);
+		player.lock(3); // this is certified Arios® for unlocking the player
 	}
 
 	@Override
@@ -199,7 +196,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
 	@Override
 	public Pulse getStartPulse() {
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, getMapState()));
 		player.getInterfaceManager().removeTabs(getRemovedTabs());
 		return new Pulse(1) {
 			int counter = 0;

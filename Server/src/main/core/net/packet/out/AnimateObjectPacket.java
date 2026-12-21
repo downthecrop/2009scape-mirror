@@ -24,7 +24,7 @@ public class AnimateObjectPacket implements OutgoingPacket<AnimateObjectContext>
 		Location l = object.getLocation();
 		buffer.put(20);
 		buffer.putS((l.getChunkOffsetX() << 4) | (l.getChunkOffsetY() & 0x7));
-		buffer.putS((object.getType() << 2) + (object.getRotation() & 0x3));
+		buffer.putS((object.getType() << 2) + (object.getRotation().ordinal() & 0x3));
 		buffer.putLEShort(animation.getId());
 		return buffer;
 	}

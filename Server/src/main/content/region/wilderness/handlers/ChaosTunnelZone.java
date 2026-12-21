@@ -235,7 +235,7 @@ public final class ChaosTunnelZone extends MapZone implements Plugin<Object> {
 	 */
 	private void teleport(Player player, Scenery object) {
 		if (object.getLocation().getX() == 3142 && object.getLocation().getY() == 5545) {
-                        if (hasRequirement(player, Quests.WHAT_LIES_BELOW))
+			if (hasRequirement(player, Quests.WHAT_LIES_BELOW))
 			    commenceBorkBattle(player);
 			return;
 		}

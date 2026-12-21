@@ -13,11 +13,12 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
-import core.net.packet.PacketRepository;
 import core.net.packet.context.MinimapStateContext;
-import core.net.packet.out.MinimapState;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Represents the elementals npc.
@@ -225,11 +226,11 @@ public final class SorceressElementalNPC extends AbstractNPC {
 					player.getPacketDispatch().sendMessage("You've been spotted by an elemental and teleported out of its garden.");
 					player.graphics(new Graphics(110, 100));
 					player.getInterfaceManager().openOverlay(new Component(115));
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+					sendMinimapState(player, MinimapStateContext.States.BLANK);
 					face(player);
 				} else if (delay == 6) {
 					player.getProperties().setTeleportLocation(Location.create(getRespawnLocation()));
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 					player.getInterfaceManager().closeOverlay();
 					player.getInterfaceManager().close();
 					face(null);

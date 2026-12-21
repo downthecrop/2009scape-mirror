@@ -83,7 +83,7 @@ public final class WildernessObeliskPlugin extends OptionHandler {
 					for (int x = center.getX() - 1; x <= center.getX() + 1; x++) {
 						for (int y = center.getY() - 1; y <= center.getY() + 1; y++) {
 							Location l = Location.create(x, y, 0);
-							RegionManager.getRegionChunk(l).flag(new GraphicUpdateFlag(Graphics.create(342), l));
+							RegionManager.getRegionChunk(l).flagUpdate(new GraphicUpdateFlag(Graphics.create(342), l));
 						}
 					}
 					return true;

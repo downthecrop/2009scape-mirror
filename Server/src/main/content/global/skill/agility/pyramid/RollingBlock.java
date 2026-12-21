@@ -28,7 +28,7 @@ public final class RollingBlock implements MovementHook {
 		final Player player = (Player) e;
 		final BlockSets set = BlockSets.forLocation(dest);
 		final Scenery stone = RegionManager.getObject(set.getBlockLocation());
-		final boolean backwards = isBackwards(stone.getDirection(), player.getDirection(), stone.getRotation());
+		final boolean backwards = isBackwards(stone.getDirection(), player.getDirection(), stone.getRotation().ordinal());
 		final boolean fail = backwards || AgilityHandler.hasFailed(player, 2, 0.3);
 		player.lock(5);
 		AgilityPyramidCourse.addConfig(player, stone, 1, false);

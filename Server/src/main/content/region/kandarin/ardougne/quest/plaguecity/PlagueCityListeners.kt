@@ -11,8 +11,10 @@ import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
 import org.rs09.consts.*
@@ -20,7 +22,6 @@ import core.game.node.scenery.Scenery as SceneryNode
 
 class PlagueCityListeners : InteractionListener {
     companion object {
-
         const val BUCKET_USES_ATTRIBUTE = "/save:elena:bucket"
         const val ARDOUGNE_TELE_ATTRIBUTE = "/save:Ardougne:teleport"
 
@@ -30,11 +31,9 @@ class PlagueCityListeners : InteractionListener {
         private const val GO_INTO_PIPE = 10580
         private const val TIE_THE_ROPE = 3191
         private const val DIG_WITH_SPADE = 830
-
     }
 
     override fun defineListeners() {
-
         on(NPCs.BILLY_REHNISON_723, IntType.NPC, "talk-to") { player, _ ->
             sendMessage(player, "Billy isn't interested in talking.")
             return@on true
@@ -42,7 +41,7 @@ class PlagueCityListeners : InteractionListener {
 
         on(Scenery.MANHOLE_2543, IntType.SCENERY, "open") { player, node ->
             replaceScenery(node.asScenery(), Scenery.MANHOLE_2544, -1)
-            addScenery(Scenery.MANHOLE_COVER_2545, Location(node.location.x, node.location.y-1, 0),0,10)
+            addScenery(Scenery.MANHOLE_COVER_2545, Location(node.location.x, node.location.y-1, 0), Rotation.NORTH, 10)
             sendMessage(player, "You pull back the manhole cover.")
             return@on true
         }
@@ -270,16 +269,17 @@ class PlagueCityListeners : InteractionListener {
                 when (stage) {
                     0 -> {
                         npcl(FacialExpression.FRIENDLY, "Go away. We don't want any.").also {
-                            if(hasAnItem(player!!, Items.BOOK_1509).exists()){
+                            if (hasAnItem(player!!, Items.BOOK_1509).exists()) {
                                 stage++
                             } else {
-                                stage = END_DIALOGUE }
+                                stage = END_DIALOGUE
+                            }
                         }
                     }
                     1 -> playerl(FacialExpression.NEUTRAL, "I'm a friend of Jethick's, I have come to return a book he borrowed.").also { stage++ }
                     2 -> npc(FacialExpression.FRIENDLY, "Oh... why didn't you say, come in then.").also { stage++ }
                     3 -> sendItemDialogue(player!!, Items.BOOK_1509, "You hand the book to Ted as you enter.").also {
-                        handleAutowalkDoor(player!!, getScenery(2531, 3328, 0)!!)
+                        handleDoor(player!!, getScenery(2531, 3328, 0, Layer.WALL)!!)
                         setQuestStage(player!!, Quests.PLAGUE_CITY, 9)
                         removeItem(player!!, Items.BOOK_1509)
                         stage++

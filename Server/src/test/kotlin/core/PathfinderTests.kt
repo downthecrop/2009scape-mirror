@@ -17,6 +17,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Layer
 import core.game.world.GameWorld
+import core.game.world.map.Rotation
 import core.plugin.Plugin
 import core.tools.Log
 
@@ -27,19 +28,19 @@ class PathfinderTests {
         //clay fireplace - 13609 - sizex: 1, sizey: 2
         val scenery = Scenery(13609, Location.create(50, 50, 0))
 
-        scenery.rotation = 0
+        scenery.rotation = Rotation.NORTH
         val occupiedAt0 = scenery.occupiedTiles.toTypedArray()
         Assertions.assertArrayEquals(arrayOf(Location.create(50, 50), Location.create(50,51)), occupiedAt0)
 
-        scenery.rotation = 1
+        scenery.rotation = Rotation.EAST
         val occupiedAt1 = scenery.occupiedTiles.toTypedArray()
         Assertions.assertArrayEquals(arrayOf(Location.create(50,50), Location.create(51,50)), occupiedAt1)
 
-        scenery.rotation = 2
+        scenery.rotation = Rotation.SOUTH
         val occupiedAt2 = scenery.occupiedTiles.toTypedArray()
         Assertions.assertArrayEquals(arrayOf(Location.create(50,50), Location.create(50,49)), occupiedAt2)
 
-        scenery.rotation = 3
+        scenery.rotation = Rotation.WEST
         val occupiedAt3 = scenery.occupiedTiles.toTypedArray()
         Assertions.assertArrayEquals(arrayOf(Location.create(50,50), Location.create(49,50)), occupiedAt3)
     }

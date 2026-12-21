@@ -12,13 +12,14 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
-import core.net.packet.PacketRepository;
 import core.net.packet.context.MinimapStateContext;
-import core.net.packet.out.MinimapState;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 
 import java.util.List;
+
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Nora T Hagg NPC
@@ -104,13 +105,13 @@ public class NoraTHaggNPC extends AbstractNPC {
                     sendChat("Stop! Thief!");
                     player.getPacketDispatch().sendMessage("You've been spotted by the witch.");
                     player.graphics(new Graphics(110, 100));
-                    PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+                    sendMinimapState(player, MinimapStateContext.States.BLANK);
                 } else if (delay == 2) {
                     sendChat("Klarata... Seppteno... Valkan!");
                     face(null);
                 } else if (delay == 4) {
                     player.getProperties().setTeleportLocation(Location.create(getRespawnLocation()));
-                    PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+                    sendMinimapState(player, FULLY_VISIBLE);
                     face(null);
                     player.unlock();
                     return true;

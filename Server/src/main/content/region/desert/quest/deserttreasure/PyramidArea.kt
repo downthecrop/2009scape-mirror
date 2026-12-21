@@ -6,8 +6,9 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.world.map.Direction
+import core.game.node.scenery.Layer
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.map.zone.ZoneBorders
 import core.tools.RandomFunction
 import org.rs09.consts.Components
@@ -111,36 +112,19 @@ class PyramidArea {
 
         val safeZone = ZoneBorders(3227, 9310, 3239, 9320)
 
-        // Direction.NORTH - LEFT
-        // rot 0 - LEFT
-        // rot 1 - NORTH
-        // rot 2 - RIGHT
-        // rot 3 - SOUTH
-        /** Sarcophagus Opening Location (Note, they are all wrongly mapped due to Scenery) */
-        fun getNewLocation(direction: Direction): Location {
-            return when (direction) {
-                Direction.NORTH -> Location(-1, 0)
-                Direction.WEST -> Location(0, -1)
-                Direction.EAST -> Location(0, 1)
-                Direction.SOUTH -> Location(1, 0)
-                else -> Location(0, 0)
-            }
-        }
-
-        /** Sarcophagus Opening Facing (Note, they are all wrongly mapped due to Scenery) */
-        fun getNewFacing(direction: Direction): Direction {
-            return when (direction) {
-                Direction.NORTH -> Direction.NORTH
-                Direction.WEST -> Direction.NORTH_WEST
-                Direction.SOUTH -> Direction.WEST
-                Direction.EAST -> Direction.NORTH_EAST
-                else -> direction
+        /** Sarcophagus-opening Location. */
+        fun getNewLocation(rot: Rotation): Location {
+            return when (rot) {
+                Rotation.NORTH -> Location(-1,  0)
+                Rotation.WEST  -> Location( 0, -1)
+                Rotation.EAST  -> Location( 0,  1)
+                Rotation.SOUTH -> Location( 1,  0)
             }
         }
 
         fun nearSarcophagus(loc: Location): Location? {
             for (sarcoph in sarcophagusList) {
-                if(loc.withinDistance(sarcoph, 3)) {
+                if (loc.withinDistance(sarcoph, 3)) {
                     return sarcoph
                 }
             }
@@ -189,18 +173,12 @@ class PyramidArea {
 
         /** Mummies randomly spawns out of a sarcophagus. */
         fun spawnMummy(player: Player, sarcophagusLocation: Location) {
-            val sarcophagusScenery = getScenery(sarcophagusLocation) ?: return
-            val locationInFront = sarcophagusScenery.location.transform(getNewLocation(sarcophagusScenery.direction))
-            // There are 6 sarcophagus, 6512 - 6517 with different door designs.
-            // They map nicely to 6506 - 6511  and act like a door.
+            val sarcophagusScenery = getScenery(sarcophagusLocation, Layer.WALL) ?: return
+            val locationInFront = sarcophagusScenery.location.transform(getNewLocation(sarcophagusScenery.rotation))
+            // There are 6 sarcophagi, 6512--6517 with different door designs.
+            // They map nicely to 6506--6511 and act like a door.
             // 6505 is the underlying hole scenery after the door opens, but it is done for you.
-            replaceScenery(
-                    sarcophagusScenery,
-                    sarcophagusScenery.id - 6,
-                    5,
-                    getNewFacing(sarcophagusScenery.direction),
-                    locationInFront
-            )
+            replaceScenery(sarcophagusScenery, sarcophagusScenery.id - 6, 5, sarcophagusScenery.rotation, locationInFront)
             val mummyNpc = NPC(NPCs.MUMMY_1958)
             mummyNpc.isRespawn = false
             mummyNpc.isWalks = false

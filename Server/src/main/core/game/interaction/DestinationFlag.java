@@ -104,12 +104,12 @@ public class DestinationFlag {
 			}
 			int sizeX = object.getDefinition().sizeX;
 			int sizeY = object.getDefinition().sizeY;
-			if (object.getRotation() % 2 != 0) {
+			if (object.getRotation().ordinal() % 2 != 0) {
 				int switcher = sizeX;
 				sizeX = sizeY;
 				sizeY = switcher;
 			}
-			Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation());
+			Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation().ordinal());
 			if (dir != null) {
 				return getDestination(mover, object, sizeX, sizeY, dir, 3);
 			}

@@ -76,7 +76,7 @@ public final class LoginConfiguration {
      * @param player The player.
      */
     public static void configureLobby(Player player) {
-        player.updateSceneGraph(true);
+        player.updateSceneGraph(true, player.getLocation());
         if (!player.isArtificial() && player.getAttribute("tutorial:complete",false) && player.getAttribute("login_type", LoginType.NORMAL_LOGIN) != LoginType.RECONNECT_TYPE) {
             sendLobbyScreen(player);
         } else {

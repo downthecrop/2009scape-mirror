@@ -8,6 +8,11 @@ import core.net.packet.Context;
  * @author Emperor
  */
 public class MinimapStateContext implements Context {
+	public enum States {
+		FULLY_VISIBLE,
+		ONLY_DOTS,
+		BLANK
+	}
 
 	/**
 	 * The player.
@@ -24,9 +29,9 @@ public class MinimapStateContext implements Context {
 	 * @param player The player.
 	 * @param state The minimap state to set.
 	 */
-	public MinimapStateContext(Player player, int state) {
+	public MinimapStateContext(Player player, States state) {
 		this.player = player;
-		this.state = state;
+		this.state = state.ordinal();
 	}
 
 	@Override

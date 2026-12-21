@@ -1,6 +1,7 @@
 package content.minigame.pestcontrol;
 
 import core.cache.def.impl.SceneryDefinition;
+import core.game.node.scenery.Layer;
 import core.game.world.GameWorld;
 import core.game.activity.ActivityManager;
 import core.game.interaction.OptionHandler;
@@ -14,6 +15,7 @@ import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.Rotation;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
 
@@ -203,7 +205,7 @@ public final class PCObjectHandler extends OptionHandler {
 		session.addZealGained(player, 5);
 		player.animate(Animation.create(898));
 		if (session.getBarricades().remove(object)) {
-			Scenery replacement = object.transform(newId, object.getRotation(), getObjectType(newId));
+			Scenery replacement = new Scenery(newId, object.getLocation(), getObjectType(newId), object.getRotation());
 			session.getBarricades().add(replacement);
 			SceneryBuilder.replace(object, replacement);
 		}
@@ -226,19 +228,19 @@ public final class PCObjectHandler extends OptionHandler {
 			return;
 		}
 		int rotation = getRotation(object);
-		int dir = open ? object.getRotation() : rotation;
+		int dir = open ? object.getRotation().ordinal() : rotation;
 		Direction direction = Direction.get(!open ? dir : ((3 + dir) % 4));
 		if (session.getBarricades().contains(object) && session.getBarricades().contains(second)) {
 			session.getBarricades().remove(object);
 			session.getBarricades().remove(second);
 
 			Location l = object.getLocation().transform(direction.getStepX(), direction.getStepY(), 0);
-			Scenery replacement = new Scenery(object.getId() + (open ? 1 : -1), l, 0, open ? rotation : ((direction.toInteger() + 3) % 4));
+			Scenery replacement = new Scenery(object.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? rotation : ((direction.toInteger() + 3) % 4)]);
 			SceneryBuilder.replace(object, replacement);
 			session.getBarricades().add(replacement);
 
 			l = second.getLocation().transform(direction.getStepX(), direction.getStepY(), 0);
-			replacement = new Scenery(second.getId() + (open ? 1 : -1), l, 0, open ? getRotation(second) : ((direction.toInteger() + 3) % 4));
+			replacement = new Scenery(second.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? getRotation(second) : ((direction.toInteger() + 3) % 4)]);
 			SceneryBuilder.replace(second, replacement);
 			session.getBarricades().add(replacement);
 		}
@@ -256,13 +258,13 @@ public final class PCObjectHandler extends OptionHandler {
 		}
 		switch (id) {
 			case 14233:
-				return (object.getRotation() + 1) % 4;
+				return (object.getRotation().ordinal() + 1) % 4;
 			case 14234:
-				return object.getRotation() % 4;
+				return object.getRotation().ordinal() % 4;
 			case 14235:
-				return (object.getRotation() + 3) % 4;
+				return (object.getRotation().ordinal() + 3) % 4;
 			case 14236:
-				return (object.getRotation() + 2) % 4;
+				return (object.getRotation().ordinal() + 2) % 4;
 		}
 		return 0;
 	}
@@ -275,16 +277,16 @@ public final class PCObjectHandler extends OptionHandler {
 	public static Scenery getSecondDoor(Scenery object) {
 		Location l = object.getLocation();
 		Scenery o = null;
-		if ((o = RegionManager.getObject(l.transform(-1, 0, 0))) != null && o.getName().equals(object.getName())) {
+		if ((o = RegionManager.getObject(l.transform(-1, 0, 0), Layer.WALL)) != null && o.getName().equals(object.getName())) {
 			return o;
 		}
-		if ((o = RegionManager.getObject(l.transform(1, 0, 0))) != null && o.getName().equals(object.getName())) {
+		if ((o = RegionManager.getObject(l.transform(1, 0, 0), Layer.WALL)) != null && o.getName().equals(object.getName())) {
 			return o;
 		}
-		if ((o = RegionManager.getObject(l.transform(0, -1, 0))) != null && o.getName().equals(object.getName())) {
+		if ((o = RegionManager.getObject(l.transform(0, -1, 0), Layer.WALL)) != null && o.getName().equals(object.getName())) {
 			return o;
 		}
-		if ((o = RegionManager.getObject(l.transform(0, 1, 0))) != null && o.getName().equals(object.getName())) {
+		if ((o = RegionManager.getObject(l.transform(0, 1, 0), Layer.WALL)) != null && o.getName().equals(object.getName())) {
 			return o;
 		}
 		return null;

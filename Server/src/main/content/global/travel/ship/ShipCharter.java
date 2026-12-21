@@ -17,7 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 import content.data.Quests;
+import org.rs09.consts.Components;
 
 /**
  * Represents a class used to charter ships.
@@ -373,10 +377,10 @@ public final class ShipCharter {
 				public boolean pulse() {
 					switch (count++) {
 					case 0:
-						player.getInterfaceManager().openOverlay(new Component(115));
+						player.getInterfaceManager().openOverlay(new Component(Components.FADE_TO_BLACK_115));
 						break;
 					case 2:
-						PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+						sendMinimapState(player, MinimapStateContext.States.BLANK);
 						break;
 					case 3:
 						player.getProperties().setTeleportLocation(getLocation());
@@ -386,7 +390,7 @@ public final class ShipCharter {
 						player.getInterfaceManager().close();
 						player.getInterfaceManager().closeOverlay();
 						player.getInterfaceManager().restoreTabs();
-						PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+						sendMinimapState(player, FULLY_VISIBLE);
 						player.getPacketDispatch().sendMessage("You pay the fare and sail to " + StringUtils.formatDisplayName(name()) + ".");
 						// Charter a ship from the shipyard in the far east of Karamja
 						if (start.withinDistance(Location.create(3001,3032,0))) {

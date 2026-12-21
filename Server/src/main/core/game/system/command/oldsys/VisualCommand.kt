@@ -21,6 +21,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.game.system.command.CommandPlugin
 import core.game.world.GameWorld
+import core.game.world.map.Rotation
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
@@ -182,7 +183,7 @@ class VisualCommand : CommandPlugin() {
             }
             "savenpc" -> return true
             "objwithanim" -> {
-                val go = Scenery(toInteger(args!![1]!!), player!!.location, 0)
+                val go = Scenery(toInteger(args!![1]!!), player!!.location, 10, Rotation.NORTH)
                 SceneryBuilder.add(go)
                 player.packetDispatch.sendSceneryAnimation(go, Animation.create(toInteger(args[2]!!)))
                 return true

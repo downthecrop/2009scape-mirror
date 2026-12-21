@@ -2,10 +2,12 @@ package content.region.desert.bedabin.handlers;
 
 import core.cache.def.impl.NPCDefinition;
 import core.cache.def.impl.SceneryDefinition;
+import core.game.global.action.DoorHelper;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Location;
@@ -40,7 +42,7 @@ public final class BedabinPlugin extends OptionHandler {
 			switch (id) {
 			case 2700:
 				if (player.getLocation().getY() >= 3046) {
-					final Scenery door = RegionManager.getObject(new Location(3169, 3046, 0));
+					final Scenery door = RegionManager.getObject(new Location(3169, 3046, 0), Layer.WALL);
 					SceneryBuilder.replace(door, door.transform(2701), 2);
 					player.getWalkingQueue().reset();
 					player.getWalkingQueue().addPath(3169, 3045);
@@ -64,10 +66,11 @@ public final class BedabinPlugin extends OptionHandler {
 
 	@Override
 	public Location getDestination(Node n, Node node) {
-		if (node instanceof NPC) {
-			if (node.getId() == 834) {
-				return new Location(3169, 3045, 0);
-			}
+		if (node instanceof NPC && node.getId() == 834) {
+			return new Location(3169, 3045, 0);
+		}
+		if (node.getId() == 2700 || node.getId() == 2701) {
+			return DoorHelper.getDestination(n.asPlayer(), node.asScenery());
 		}
 		return null;
 	}

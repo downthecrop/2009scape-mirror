@@ -5,8 +5,10 @@ import core.api.*
 import core.game.activity.Cutscene
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 
 class UndergroundCutscene(player: Player) : Cutscene(player) {
 
@@ -37,14 +39,10 @@ class UndergroundCutscene(player: Player) : Cutscene(player) {
             2 -> {
                 move(player, 18, 12)
                 face(player, base.transform(18, 11, 0))
-                // You have to remove the stubborn previous sceneries before adding your own.
-                removeScenery(getScenery(base.transform(18, 11, 0))!!)
-                removeScenery(getScenery(base.transform(18, 12, 0))!!)
-                removeScenery(getScenery(base.transform(18, 13, 0))!!)
                 // Add the rope sceneries to animate.
-                addScenery(11416, base.transform(18, 11, 0),2,10)
-                addScenery(11412, base.transform(18, 12, 0),2,10)
-                addScenery(11414, base.transform(18, 13, 0),2,10)
+                addScenery(11416, base.transform(18, 11, 0),Rotation.SOUTH,10)
+                addScenery(11412, base.transform(18, 12, 0),Rotation.SOUTH,10)
+                addScenery(11414, base.transform(18, 13, 0),Rotation.SOUTH,10)
                 fadeFromBlack()
                 moveCamera(21, 16)
                 rotateCamera(18, 13)

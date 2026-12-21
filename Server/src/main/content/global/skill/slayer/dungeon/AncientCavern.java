@@ -1,6 +1,9 @@
 package content.global.skill.slayer.dungeon;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 import content.region.kandarin.quest.barbariantraining.BarbarianTraining;
 import core.cache.def.impl.SceneryDefinition;
 import core.game.component.CloseEvent;
@@ -212,7 +215,7 @@ public final class AncientCavern extends MapZone implements Plugin<Object> {
 					player.getInterfaceManager().openOverlay(c);
 					break;
 				case 3:
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+					sendMinimapState(player, MinimapStateContext.States.BLANK);
 					player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12);
 					break;
 				case 13:
@@ -224,7 +227,7 @@ public final class AncientCavern extends MapZone implements Plugin<Object> {
 					player.getInterfaceManager().close();
 					player.getInterfaceManager().closeOverlay();
 					player.getInterfaceManager().restoreTabs();
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 					return true;
 				}
 				return false;

@@ -13,7 +13,9 @@ object ChunkUpdateTracker : ChunkDirtyListener {
 
     /** Resets flags on exactly the chunks flagged this tick. Must run after all per-player flushes. */
     fun resetAll() {
-        dirty.forEach { it.resetUpdateFlags() }
+        dirty.forEach {
+            it.updateFlags.clear()
+        }
         dirty.clear()
     }
 }

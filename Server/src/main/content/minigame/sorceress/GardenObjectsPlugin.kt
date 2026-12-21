@@ -15,15 +15,14 @@ import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import core.tools.RandomFunction
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
 import core.game.world.GameWorld
 import core.plugin.ClassScanner
 import content.data.Quests
+import core.api.sendMinimapState
 
 
 class GardenObjectsPlugin : InteractionListener {
@@ -53,12 +52,12 @@ class GardenObjectsPlugin : InteractionListener {
                         if (counter == 1) {
                             player.inventory.add(Item(def.fruitId))
                             player.interfaceManager.openOverlay(Component(115))
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                            sendMinimapState(player, MinimapStateContext.States.BLANK)
                         } else if (counter == 3) player.properties.teleportLocation = def.respawn else if (counter == 4) {
                             player.unlock()
                             player.logoutListeners.remove("garden")
                             player.packetDispatch.sendMessage("An elemental force emanating from the garden teleports you away.")
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                            sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                             player.interfaceManager.close()
                             player.interfaceManager.closeOverlay()
                             player.unlock()
@@ -83,14 +82,16 @@ class GardenObjectsPlugin : InteractionListener {
                         4 -> player.graphics(GRAPHICS)
                         5 -> player.animate(TELE)
                         6 -> player.interfaceManager.openOverlay(Component(115))
-                        7 -> PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                        7 -> {
+                            sendMinimapState(player, MinimapStateContext.States.BLANK)
+                        }
                         9 -> player.properties.teleportLocation = Location(3321, 3141, 0)
                         11 -> {
                             player.unlock()
                             player.animate(Animation(-1))
                             player.interfaceManager.close()
                             player.interfaceManager.closeOverlay()
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                            sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                             return true
                         }
                     }
@@ -141,12 +142,12 @@ class GardenObjectsPlugin : InteractionListener {
                     player.inventory.add(Item(HERBS_ITEMS[RandomFunction.random(0, HERBS_ITEMS.size)], +1))
                     player.packetDispatch.sendMessage("You pick up a herb.")
                     player.interfaceManager.openOverlay(Component(115))
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                    sendMinimapState(player, MinimapStateContext.States.BLANK)
                 } else if (counter == 3) player.properties.teleportLocation =
                     Location.create(herbDef.respawn) else if (counter == 4) {
                     player.unlock()
                     player.packetDispatch.sendMessage("An elemental force emanating from the garden teleports you away.")
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                    sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                     player.interfaceManager.close()
                     player.interfaceManager.closeOverlay()
                     player.logoutListeners.remove("garden")

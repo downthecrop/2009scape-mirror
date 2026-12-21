@@ -42,18 +42,21 @@ class DialogueOption(
  * ! HELP: There are snippets below that you can copy and modify to use as part of your code.
  */
 abstract class DialogueLabeller : DialogueFile() {
-
     companion object {
         /**
          * Makes NPC stop in its tracks and look at player.
          * An alternative to setting up DialoguePlugin(player) to be used in InteractionListener.
          */
-        fun open(player: Player, dialogue: Any, npc: NPC) {
-            face(npc, player.location)
-            npc.setDialoguePlayer(player) // This prevents random walking in [NPC.java handleTickActions()]
-            npc.getWalkingQueue().reset()
-            npc.getPulseManager().clear()
-            openDialogue(player, dialogue, npc)
+        fun open(player: Player, dialogue: Any, npc: NPC?) {
+            if (npc == null) {
+                openDialogue(player, dialogue, NPC(0))
+            } else {
+                face(npc, player.location)
+                npc.setDialoguePlayer(player) // This prevents random walking in [NPC.java handleTickActions()]
+                npc.walkingQueue.reset()
+                npc.pulseManager.clear()
+                openDialogue(player, dialogue, npc)
+            }
         }
     }
 
@@ -77,6 +80,8 @@ abstract class DialogueLabeller : DialogueFile() {
     var optButton: Int? = null
     /** Input value after a user enters a value */
     var optInput: Any? = null
+    /** The currently pending close hook for this dialogue instance, if any. Only the most recently registered one is kept. */
+    var closeHook: EventHook<DialogueCloseEvent>? = null
 
     /** Implement this function instead of overriding handle. */
     abstract fun addConversation()
@@ -97,7 +102,7 @@ abstract class DialogueLabeller : DialogueFile() {
 
     /** Formats a vararg messages or falls back to message to an array for spread function. */
     private fun formatMessages(messages: Array<out String>?, message: String = ""): Array<out String> {
-        return if (messages == null || messages.isEmpty()) {
+        return if (messages.isNullOrEmpty()) {
             splitLines(message)
         } else if (messages.size > 1) {
             messages
@@ -255,9 +260,12 @@ abstract class DialogueLabeller : DialogueFile() {
     /** Dialogue input. Shows the input dialogue with an input box for the user to type in. Read [optInput] in an [exec] function for the value. **/
     fun input(numeric: Boolean, prompt: String = "Enter the amount") { input( if (numeric) { InputType.NUMERIC } else { InputType.STRING_SHORT }, prompt) }
 
-    /** Runs arbitrary code when the dialogue closes, once. **/
+    /** Runs arbitrary code when the dialogue closes. **/
     fun afterClose(callback: (player: Player) -> Unit) {
-        if (!stageHit || super.stage != dialogueCounter || jumpTo != null) return
+        if (stage != dialogueCounter || jumpTo != null) return
+        if (closeHook != null) {
+            player!!.unhook(closeHook)
+        }
         val hook = object : EventHook<DialogueCloseEvent> {
             override fun process(entity: Entity, event: DialogueCloseEvent) {
                 val you = entity as Player
@@ -266,12 +274,15 @@ abstract class DialogueLabeller : DialogueFile() {
             }
         }
         player!!.hook(Event.DialogueClosed, hook)
+        closeHook = hook
     }
 
     /** Calls another dialogue file. Always use this to open another dialogue file instead of calling openDialogue() in exec{} due to interfaces clashing. **/
     fun open(player: Player, dialogue: Any, vararg args: Any) {
         assignIndividualStage {
-            core.api.openDialogue(player, dialogue, *args)
+            // For dialogues with no npc argument, the below fills in the default NPC(0) that is also used in the companion
+            val finalArgs = if (args.isEmpty() && dialogue is DialogueFile) arrayOf<Any>(NPC(0)) else args
+            core.api.openDialogue(player, dialogue, *finalArgs)
             return@assignIndividualStage null
         }
     }

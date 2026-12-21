@@ -16,13 +16,13 @@ import core.game.world.map.Region
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.path.Pathfinder
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import org.rs09.consts.Components
 import core.ServerConstants
+import core.api.sendMinimapState
 import core.api.utils.CameraShakeType
 import core.api.utils.PlayerCamera
+import core.game.node.scenery.Layer
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.GameWorld
 import core.tools.Log
@@ -236,9 +236,8 @@ abstract class Cutscene(val player: Player) {
      * @param regionY the region-local Y coordinate to grab the object from (0-63)
      * @param plane the plane to grab the object from (0-3)
      */
-    fun getObject(regionX: Int, regionY: Int, plane: Int = 0): Scenery?
-    {
-        val obj = RegionManager.getObject(base.transform(regionX,regionY,plane))
+    fun getObject(regionX: Int, regionY: Int, plane: Int = 0, layer: Layer = Layer.GROUND): Scenery? {
+        val obj = RegionManager.getObject(base.transform(regionX,regionY,plane), layer)
         logCutscene("Retrieving object at LOCAL[$regionX,$regionY], GOT: ${obj?.definition?.name ?: "null"}.")
         return obj
     }
@@ -278,7 +277,7 @@ abstract class Cutscene(val player: Player) {
         base = RegionManager.forId(player.location.regionId).baseLocation
         setup()
         if (hideMiniMap) {
-            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+            sendMinimapState(player, MinimapStateContext.States.BLANK)
         }
         runStage(player.getCutsceneStage())
         setAttribute(player, ATTRIBUTE_CUTSCENE, this)
@@ -326,7 +325,7 @@ abstract class Cutscene(val player: Player) {
                 player.unhook(CUTSCENE_DEATH_HOOK)
                 player.logoutListeners.remove("cutscene")
                 AntiMacro.unpause(player)
-                PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                 try {
                     endActions?.invoke()
                 } catch (e: Exception) {
@@ -374,7 +373,7 @@ abstract class Cutscene(val player: Player) {
                 player.unhook(CUTSCENE_DEATH_HOOK)
                 player.logoutListeners.remove("cutscene")
                 AntiMacro.unpause(player)
-                PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                 try {
                     endActions?.invoke()
                 } catch (e: Exception) {

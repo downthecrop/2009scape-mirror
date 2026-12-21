@@ -26,7 +26,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
-import core.game.node.scenery.Layer
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
@@ -378,17 +377,12 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
 
         private fun resetChunkIfBarren(chunk: RegionChunk) {
             val wipedHoles = ArrayList<Scenery>()
-            for (x in 0 until 8) {
-                for (y in 0 until 8) {
-                    for (i in 0 until 4) {
-                        val obj = chunk.objects[x][y][i] ?: continue
-                        if (obj.id in HOLES) {
-                            return // this chunk is not barren and hence should not be reset
-                        }
-                        if (obj.id == NUMBERS[0]) {
-                            wipedHoles.add(obj)
-                        }
-                    }
+            for (obj in chunk.objects) {
+                if (obj.id in HOLES) {
+                    return // this chunk is not barren and hence should not be reset
+                }
+                if (obj.id == NUMBERS[0]) {
+                    wipedHoles.add(obj)
                 }
             }
             for (scenery in wipedHoles) {
@@ -397,16 +391,12 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
         }
 
         private fun countFieldState(chunk: RegionChunk, emptyHoleList: ArrayList<Scenery>, seedHoleList: ArrayList<Scenery>) {
-            val index = Layer.GROUND.ordinal
-            for (x in 0 until RegionChunk.SIZE) {
-                for (y in 0 until RegionChunk.SIZE) {
-                    val obj = chunk.objects[x][y][index] ?: continue
-                    if (obj.id in HOLES) {
-                        if (obj.location in SEED_LOCS) {
-                            seedHoleList.add(obj)
-                        } else {
-                            emptyHoleList.add(obj)
-                        }
+            for (obj in chunk.objects) {
+                if (obj.id in HOLES) {
+                    if (obj.location in SEED_LOCS) {
+                        seedHoleList.add(obj)
+                    } else {
+                        emptyHoleList.add(obj)
                     }
                 }
             }
@@ -417,7 +407,7 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
             Region.load(VINESWEEPER_REGION)
             for (cx in 0 until RegionChunk.SIZE) {
                 for (cy in 0 until RegionChunk.SIZE) {
-                    val chunk = VINESWEEPER_REGION.chunks[cx][cy][0]
+                    val chunk = VINESWEEPER_REGION.chunks[cx][cy][0]!!
                     resetChunkIfBarren(chunk)
                 }
             }
@@ -426,7 +416,7 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
             val seedHoleList = ArrayList<Scenery>()
             for (cx in 0 until 8) {
                 for (cy in 0 until 8) {
-                    val chunk = VINESWEEPER_REGION.chunks[cx][cy][0]
+                    val chunk = VINESWEEPER_REGION.chunks[cx][cy][0]!!
                     countFieldState(chunk, emptyHoleList, seedHoleList)
                 }
             }
@@ -741,8 +731,8 @@ class VinesweeperNPC : AbstractNPC {
 
 fun restoreOriginalHole(scenery: Scenery) {
     var originalHoleId = HOLES[0]
-    for (obj in scenery.location.chunk.getStatObjects(scenery.location.chunkOffsetX, scenery.location.chunkOffsetY)) {
-        if (obj?.id != null) {
+    for (obj in scenery.location.chunk!!.referenceObjects) {
+        if (obj.chunkOffsetX == scenery.location.chunkOffsetX && obj.chunkOffsetY == scenery.location.chunkOffsetY) {
             originalHoleId = obj.id
             break
         }

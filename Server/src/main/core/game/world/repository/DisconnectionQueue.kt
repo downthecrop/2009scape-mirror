@@ -1,5 +1,6 @@
 package core.game.world.repository
 
+import core.api.exceptionToString
 import core.api.log
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerParser
@@ -39,13 +40,9 @@ class DisconnectionQueue {
                 val seconds = if (isValidAFKLogout) 30 else 5 * 60 //30 seconds for AFK logout, 5 minutes for normal logout
                 val ticksNeeded = secondsToTicks(seconds)
                 if ((queueTimers[it.key] ?: Int.MAX_VALUE) >= ticksNeeded) {
-                    it.value?.player?.let { player ->
-                        try { player.finishClear() } finally {
-                            Repository.removePlayer(player)
-                            remove(it.key)
-                        }
-                        log(this::class.java, Log.WARN, "Force-clearing ${it.key} after 15 minutes of being in the disconnection queue!")
-                    }
+                    log(this::class.java, Log.WARN, "Force-clearing ${it.key} after $seconds seconds of being in the disconnection queue!")
+                    finish(it.value, true)
+                    remove(it.key)
                 }
             }
         }
@@ -67,7 +64,17 @@ class DisconnectionQueue {
             return false
         }
         player.packetDispatch.sendLogout()
-        try { player.finishClear() } catch (t: Throwable) { t.printStackTrace() }
+        val cleared = finishClearSafely(player)
+        // A player whose logout cleanup failed is not saved, so that they keep their last autosave (see GameWorld.pulse)
+        // rather than having a part-way cleanup persisted (e.g. not moved out of a minigame or instance)
+        val shouldSave = cleared && !player.isArtificial
+        if (!cleared && !player.isArtificial) {
+            log(this::class.java, Log.ERR, "Not saving ${player.name}, as their logout cleanup failed (see above); their last autosave will be kept.")
+        }
+        if (shouldSave) {
+            // Save before removing the player, as removing them lets them log in again, which would load their save file
+            save(player)
+        }
         Repository.removePlayer(player)
         try {
             if(player.communication.clan != null)
@@ -78,17 +85,23 @@ class DisconnectionQueue {
         if (player.isArtificial) {
             return true
         }
-        if (!force) {
-            TaskExecutor.executeSQL {
-                Thread.currentThread().name = "PlayerSave SQL"
-                save(player, true)
-            }
-            log(this::class.java, Log.INFO, "Player cleared. Removed ${player.details.username}.")
-            return true
-        }
-        save(player, false)
         log(this::class.java, Log.INFO, "Player cleared. Removed ${player.details.username}.")
         return true
+    }
+
+    /**
+     * Runs [Player.finishClear], logging rather than propagating any failure (including [Error]s), so that the player is still removed,
+     * and so that one bad logout cannot abort the rest of the queue, the game tick, or the update thread.
+     * @param player The player.
+     * @return `true` if the player's logout cleanup completed, `false` if it failed, in which case the player must not be saved.
+     */
+    private fun finishClearSafely(player: Player): Boolean {
+        return try {
+            player.finishClear()
+        } catch (t: Throwable) {
+            log(this::class.java, Log.ERR, "Error while clearing ${player.name} during logout:\n${exceptionToString(t)}")
+            false
+        }
     }
 
     /**
@@ -127,14 +140,13 @@ class DisconnectionQueue {
         queueTimers.remove(name)
     }
 
-    internal data class DisconnectionEntry(val player: Player, var isClear: Boolean) {}
+    internal data class DisconnectionEntry(val player: Player, var isClear: Boolean)
 
     /**
      * Saves the player.
      * @param player The player to be saved.
-     * @param sql If the sql database should be updated.
      */
-    fun save(player: Player, sql: Boolean): Boolean {
+    fun save(player: Player): Boolean {
         try {
             PlayerParser.saveImmediately(player)
         } catch (t: Throwable) {

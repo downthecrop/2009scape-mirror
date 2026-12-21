@@ -4,6 +4,7 @@ import core.game.node.entity.skill.Skills;
 import content.global.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
+import core.game.node.scenery.Layer;
 import core.game.system.task.MovementHook;
 import core.game.system.task.Pulse;
 import core.net.packet.PacketRepository;
@@ -41,7 +42,7 @@ public final class FloorSpikes implements MovementHook {
 		GameWorld.getPulser().submit(new Pulse(3, e) {
 			@Override
 			public boolean pulse() {
-				player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(l), Animation.create(1111));
+				player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(l, Layer.GROUND_DECOR), Animation.create(1111));
 				if (AgilityHandler.hasFailed(player, 20, 0.25)) {
 					if (player.getSkills().getLevel(Skills.AGILITY) < 20) {
 						player.getPacketDispatch().sendMessage("You need an agility of at least 20 to get past this trap!");

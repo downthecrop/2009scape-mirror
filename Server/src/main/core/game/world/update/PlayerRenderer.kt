@@ -20,34 +20,40 @@ object PlayerRenderer {
     /**
      * Handles the player rendering for a player.
      * @param player The player.
+     * @param selfOnly Whether to only process the current player or also show other players.
      */
     @JvmStatic
-    fun render(player: Player) {
+    fun render(player: Player, selfOnly: Boolean) {
         val buffer = IoBuffer(225, PacketHeader.SHORT)
         val flags = IoBuffer(-1, PacketHeader.NORMAL)
         val info = player.renderInfo
         updateLocalPosition(player, buffer, flags)
         buffer.putBits(8, info.localPlayers.size)
-        val it = info.localPlayers.iterator()
-        while (it.hasNext()) {
-            val other = it.next()
-            if (!other.isActive || !other.location.withinMaxnormDistance(player.location, MapDistance.RENDERING.distance) || other.properties.isTeleporting || other.isInvisible) {
-                buffer.putBits(1, 1)
-                buffer.putBits(2, 3)
-                it.remove()
-                continue
+        if (selfOnly) {
+            // Keep the client's local list intact, but don't send anyone's movement
+            repeat(info.localPlayers.size) { buffer.putBits(1, 0) }
+        } else {
+            val it = info.localPlayers.iterator()
+            while (it.hasNext()) {
+                val other = it.next()
+                if (!other.isActive || !other.location.withinMaxnormDistance(player.location, MapDistance.RENDERING.distance) || other.properties.isTeleporting || other.isInvisible) {
+                    buffer.putBits(1, 1)
+                    buffer.putBits(2, 3)
+                    it.remove()
+                    continue
+                }
+                renderLocalPlayer(player, other, buffer, flags)
             }
-            renderLocalPlayer(player, other, buffer, flags)
-        }
-        var count = 0
-        for (other in RegionManager.getLocalPlayers(player.location, 15)) {
-            if (other === player || !other.isActive || info.localPlayers.contains(other) || other.isInvisible) {
-                continue
+            var count = 0
+            for (other in RegionManager.getLocalPlayers(player.location, 15)) {
+                if (other === player || !other.isActive || info.localPlayers.contains(other) || other.isInvisible) {
+                    continue
+                }
+                if (info.localPlayers.size >= 255 || ++count == MAX_ADD_COUNT) {
+                    break
+                }
+                addLocalPlayer(player, other, info, buffer, flags)
             }
-            if (info.localPlayers.size >= 255 || ++count == MAX_ADD_COUNT) {
-                break
-            }
-            addLocalPlayer(player, other, info, buffer, flags)
         }
         val masks = flags.toByteBuffer()
         masks.flip()
@@ -134,11 +140,11 @@ object PlayerRenderer {
         if (local.playerFlags.isUpdateSceneGraph || local.properties.isTeleporting) {
             buffer.putBits(1, 1) // Updating
             buffer.putBits(2, 3) // Sub opcode
-            buffer.putBits(7, local.location.getSceneY(local.playerFlags.lastSceneGraph))
+            buffer.putBits(7, local.location.getSceneY(local.playerFlags.lastSceneGraph ?: local.location))
             buffer.putBits(1, if (local.properties.isTeleporting) 1 else 0)
             buffer.putBits(2, local.location.z)
             flagMaskUpdate(local, local, buffer, flags, false, false)
-            buffer.putBits(7, local.location.getSceneX(local.playerFlags.lastSceneGraph))
+            buffer.putBits(7, local.location.getSceneX(local.playerFlags.lastSceneGraph ?: local.location))
         } else {
             renderLocalPlayer(local, local, buffer, flags)
         }

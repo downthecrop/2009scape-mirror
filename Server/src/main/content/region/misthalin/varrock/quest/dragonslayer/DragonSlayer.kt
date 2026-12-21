@@ -24,6 +24,7 @@ import core.plugin.ClassScanner.definePlugins
 import core.plugin.Initializable
 import org.rs09.consts.Items
 import content.data.Quests
+import core.game.node.scenery.Layer
 
 /**
  * Represents the dragon slayer quest.
@@ -470,7 +471,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER, 18, 17, 2, 176, 0, 1, 10), Logi
                 return true
             }
             player.packetDispatch.sendMessage("The door opens...")
-            val `object` = getObject(Location(3050, 9839, 0))
+            val `object` = getObject(Location(3050, 9839, 0), Layer.GROUND)
             player.faceLocation(`object`!!.location)
             player.packetDispatch.sendSceneryAnimation(`object`, Animation(6636))
             Pulser.submit(object : Pulse(1, player) {

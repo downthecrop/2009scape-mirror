@@ -34,7 +34,7 @@ class GutanothChestInteractionHandler : InteractionListener {
                 0 -> {
                     player.lock()
                     player.animator.animate(Animation(536))
-                    SceneryBuilder.replace(chest, Scenery(2828, chest.location, chest.rotation), 5)
+                    SceneryBuilder.replace(chest, chest.transform(2828), 5)
                 }
                 2 -> {lootChest(player)}
                 3 -> {player.unlock(); return true}

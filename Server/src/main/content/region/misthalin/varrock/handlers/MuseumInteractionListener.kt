@@ -1,11 +1,13 @@
 package content.region.misthalin.varrock.handlers
 
 import core.api.*
+import core.game.global.action.DoorHelper
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Animation
 import org.rs09.consts.Components
 import org.rs09.consts.Items
@@ -63,6 +65,10 @@ class MuseumInteractionListener : InteractionListener {
             return@on true
         }
 
+        setDest(IntType.SCENERY, Scenery.GATE_24536) { entity, door ->
+            return@setDest DoorHelper.getDestination(entity, door.asScenery())
+        }
+
         on(Scenery.TOOLS_24535, IntType.SCENERY, "take") { player, node ->
             sendDialogueOptions(
                 player,
@@ -114,19 +120,19 @@ class MuseumInteractionListener : InteractionListener {
             fun getEndLocation(entity: Entity, `object`: core.game.node.scenery.Scenery): Location { // Apologies for this dirty port, but this place was the only consumer of this old logic
                 var l = `object`.location
                 when (`object`.rotation) {
-                    0 -> if (entity.getLocation().x >= l.x) {
+                    Rotation.NORTH -> if (entity.location.x >= l.x) {
                         l = l.transform(-1, 0, 0)
                     }
 
-                    1 -> if (entity.getLocation().y <= l.y) {
+                    Rotation.EAST -> if (entity.location.y <= l.y) {
                         l = l.transform(0, 1, 0)
                     }
 
-                    2 -> if (entity.getLocation().x <= l.x) {
+                    Rotation.SOUTH -> if (entity.location.x <= l.x) {
                         l = l.transform(1, 0, 0)
                     }
 
-                    else -> if (entity.getLocation().y >= l.y) {
+                    else -> if (entity.location.y >= l.y) {
                         l = l.transform(0, -1, 0)
                     }
                 }

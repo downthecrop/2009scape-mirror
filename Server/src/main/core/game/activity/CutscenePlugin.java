@@ -8,14 +8,15 @@ import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.game.world.map.build.DynamicRegion;
-import core.net.packet.PacketRepository;
 import core.net.packet.context.MinimapStateContext;
-import core.net.packet.out.MinimapState;
 import core.plugin.PluginManifest;
 import core.plugin.PluginType;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Represents the plugin used to handle a cutscene.
@@ -76,7 +77,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 		if (isFade()) {
 			GameWorld.getPulser().submit(getStartPulse());
 		} else {
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, getMapState()));
+			sendMinimapState(player, getMapState());
 			player.getInterfaceManager().removeTabs(getRemovedTabs());
 			player.getProperties().setTeleportLocation(getStartLocation());
 			player.unlock();
@@ -135,7 +136,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 				}
 			}
 		}
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+		sendMinimapState(player, FULLY_VISIBLE);
 		player.getInterfaceManager().restoreTabs();
 		player.unlock();// incase he was locked.
 		player.getWalkingQueue().reset();
@@ -170,7 +171,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 				player.getInterfaceManager().openOverlay(new Component(115));
 				break;
 			case 3:
-				PacketRepository.send(MinimapState.class, new MinimapStateContext(player, getMapState()));
+				sendMinimapState(player, getMapState());
 				player.getInterfaceManager().removeTabs(getRemovedTabs());
 				break;
 			case 4:
@@ -218,7 +219,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 				player.getInterfaceManager().openOverlay(new Component(115));
 				break;
 			case 3:
-				PacketRepository.send(MinimapState.class, new MinimapStateContext(player, getMapState()));
+				sendMinimapState(player, getMapState());
 				player.getInterfaceManager().removeTabs(getRemovedTabs());
 				break;
 			case 4:
@@ -230,7 +231,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 				stop();
 				fade();// specfic for fadeout.
 				if (player.getSession().isActive()) {
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 				}
 				player.getInterfaceManager().closeOverlay();
 				if (player.getSession().isActive()) {
@@ -263,8 +264,8 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 	 * Gets the mapstate to use. (override if needed).
 	 * @return the state.
 	 */
-	public int getMapState() {
-		return 2;
+	public MinimapStateContext.States getMapState() {
+		return MinimapStateContext.States.BLANK;
 	}
 
 	/**

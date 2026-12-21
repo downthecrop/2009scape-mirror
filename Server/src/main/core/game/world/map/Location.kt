@@ -119,7 +119,7 @@ class Location(var hash: LocationHash) : Node(null, null) {
 
     // Chunk - (Officially: Zones) 8x8
     /** The chunk. */
-    val chunk: RegionChunk get() = region.chunks[chunkX][chunkY][z]
+    val chunk: RegionChunk get() = region.chunks[chunkX][chunkY][z]!!
     /** The chunk base on the world map. */
     val chunkBase: Location get() = create(regionX shl 3, regionY shl 3, z)
     /** The ABSOLUTE chunk x index for this position. (Same as regionX, but named correctly.) */

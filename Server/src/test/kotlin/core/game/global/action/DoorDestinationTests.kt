@@ -8,7 +8,7 @@ import core.game.global.action.DoorHelper.Companion.setDoorInUse
 import core.game.node.scenery.Scenery
 import core.game.system.config.DoorConfigLoader
 import core.game.world.map.Location
-import core.game.world.map.RegionChunk
+import core.game.world.map.Rotation
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -50,7 +50,7 @@ class DoorDestinationTests {
             TestUtils.getMockPlayer("door man", isBot = true).use { player -> // bots get no randoms etc
                 player.disableDebugLogging() // too much spam of more than 1k interaction details
                 player.location = playerLoc
-                val door = Scenery(cfg.id, doorLoc, 0, 0)
+                val door = Scenery(cfg.id, doorLoc, 0, Rotation.NORTH)
                 val firstOption = door.definition.options[0] ?: return@use
                 setDoorInUse(door) // stops autowalk doors
                 addScenery(door)
@@ -59,16 +59,7 @@ class DoorDestinationTests {
                 if (player.location == playerLoc) {
                     failures += "player did not move to interact with door ${cfg.id} (option $firstOption)"
                 }
-                // playerLoc.chunk.objects.forEach { removeScenery(it) } // after SceneryList MR; for now, instead:
-                val LAYERS = 4
-                for (i in 0 until RegionChunk.SIZE) {
-                    for (j in 0 until RegionChunk.SIZE) {
-                        for (k in 0 until LAYERS) {
-                            val o = player.location.chunk.objects[i][j][k] ?: continue
-                            removeScenery(o)
-                        }
-                    }
-                }
+                playerLoc.chunk.objects.toList().forEach { removeScenery(it) }
             }
         }
         assertTrue(failures.isEmpty(), "${failures.size} door interactions from wrong tile:\n" + failures.joinToString("\n"))

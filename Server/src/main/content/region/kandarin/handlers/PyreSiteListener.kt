@@ -21,6 +21,7 @@ import core.game.node.item.ChanceItem
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import org.rs09.consts.Animations
@@ -213,7 +214,7 @@ class PyreSiteListener : InteractionListener {
     }
 
     private fun replace(newId: Int, ship: Scenery, previousShip: Scenery?): Scenery {
-        val newShip = Scenery(newId, getLocation(ship), 10, if (ship.location.x == 2503) 4 else 1)
+        val newShip = Scenery(newId, getLocation(ship), 10, if (ship.location.x == 2503) Rotation.NORTH else Rotation.EAST)
         if (previousShip == null) {
             addScenery(newShip)
         } else {

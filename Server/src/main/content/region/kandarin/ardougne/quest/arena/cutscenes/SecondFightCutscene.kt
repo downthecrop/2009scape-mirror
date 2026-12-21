@@ -7,6 +7,7 @@ import core.api.location
 import core.api.sendChat
 import core.game.activity.Cutscene
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Direction
 
 class SecondFightCutscene(player: Player) : Cutscene(player) {
@@ -40,7 +41,7 @@ class SecondFightCutscene(player: Player) : Cutscene(player) {
             }
 
             3 -> {
-                handleAutowalkDoor(player, getObject(40, 5)!!)
+                handleAutowalkDoor(player, getObject(40, 5, 0, Layer.WALL)!!)
                 timedUpdate(2)
             }
 
@@ -77,7 +78,7 @@ class SecondFightCutscene(player: Player) : Cutscene(player) {
 
             10 -> {
                 sendChat(getNPC(GUARD)!!, "Get out! there.")
-                handleAutowalkDoor(player, getObject(46, 16)!!)
+                handleAutowalkDoor(player, getObject(46, 16, 0, Layer.WALL)!!)
                 move(getNPC(GUARD)!!, 47, 15)
                 timedUpdate(1)
             }
@@ -111,8 +112,8 @@ class SecondFightCutscene(player: Player) : Cutscene(player) {
             }
 
             16 -> {
-                handleAutowalkDoor(getNPC(SCORPION)!!, getObject(46, 24)!!)
-                handleAutowalkDoor(getNPC(SCORPION)!!, getObject(46, 23)!!)
+                handleAutowalkDoor(getNPC(SCORPION)!!, getObject(46, 24, 0, Layer.WALL)!!)
+                handleAutowalkDoor(getNPC(SCORPION)!!, getObject(46, 23, 0, Layer.WALL)!!)
                 timedUpdate(1)
             }
 

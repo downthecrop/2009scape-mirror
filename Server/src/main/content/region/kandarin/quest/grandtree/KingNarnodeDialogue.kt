@@ -13,6 +13,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.Rotation
 import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.tools.END_DIALOGUE
@@ -22,8 +23,8 @@ import org.rs09.consts.NPCs
 class KingNarnodeDialogue : DialogueFile() {
 
     val trapdoorLocation = Location(2464,3497,0)
-    val closedTrapDoor = Scenery(2446, Location(2463,3497,0), 22,  0)
-    val openedTrapDoor = Scenery(2445, Location(2463,3497,0), 22,  0)
+    val closedTrapDoor = Scenery(2446, Location(2463,3497,0), 22, Rotation.NORTH)
+    val openedTrapDoor = Scenery(2445, Location(2463,3497,0), 22, Rotation.NORTH)
     val tunnels = Location(2464, 9897, 0)
     val ladderClimbAnimation = Animation(828)
 

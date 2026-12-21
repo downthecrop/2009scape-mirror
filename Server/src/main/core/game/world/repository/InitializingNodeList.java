@@ -57,7 +57,8 @@ public final class InitializingNodeList<T extends Node> extends ArrayList<T> {
 	@Override
 	public boolean remove(Object node) {
 		if (!contains(node)) {
-			return false;
+			// The node may still be waiting to be added; cancel that, or sync() would add it (and make it active again) after its removal
+			return queue.removeIf(entry -> !entry.isRemoval() && entry.getNode() == node);
 		}
 		return queue.add(new InitializationEntry((Node) node, true));
 	}

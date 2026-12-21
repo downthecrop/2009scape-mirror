@@ -58,7 +58,7 @@ public class BoneOfferPlugin extends UseWithHandler {
 		Player player = event.getPlayer();
 		Scenery left = null;
 		Scenery right = null;
-		if (event.getUsedWith().asScenery().getRotation() % 2 == 0) {
+		if (event.getUsedWith().asScenery().getRotation().ordinal() % 2 == 0) {
 			left = RegionManager.getObject(event.getUsedWith().getLocation().getX() + 3, event.getUsedWith().getLocation().getY(), event.getUsedWith().getLocation().getZ());
 			right = RegionManager.getObject(event.getUsedWith().getLocation().getX() - 2, event.getUsedWith().getLocation().getY(), event.getUsedWith().getLocation().getZ());
 		} else {

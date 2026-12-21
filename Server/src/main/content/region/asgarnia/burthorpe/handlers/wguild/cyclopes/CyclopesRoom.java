@@ -8,6 +8,7 @@ import core.api.ContentAPIKt;
 import core.cache.def.impl.SceneryDefinition;
 import core.game.container.impl.EquipmentContainer;
 import core.game.global.action.DoorHelper;
+import core.game.node.scenery.Layer;
 import core.plugin.Initializable;
 import core.game.dialogue.DialogueInterpreter;
 import core.game.dialogue.DialoguePlugin;
@@ -73,7 +74,7 @@ public final class CyclopesRoom extends MapZone implements Plugin<Object> {
 							Pathfinder.find(p.getLocation(), Location.create(2847, 3541, 2)).walk(p);
 							p.lock(50);
 						} else {
-							Scenery object = RegionManager.getObject(2847, 3541, 2);
+							Scenery object = RegionManager.getObject(2847, 3541, 2, Layer.WALL);
 							if (object != null && p.getLocation().getX() == 2847 && p.getLocation().getY() == 3541) {
 								ContentAPIKt.handleAutowalkDoor(p, object);
 								leave(p);

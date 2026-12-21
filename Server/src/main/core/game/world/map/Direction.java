@@ -1,6 +1,9 @@
 package core.game.world.map;
 
 import core.game.world.map.path.ClipMaskSupplier;
+import core.tools.Log;
+
+import static core.api.ContentAPIKt.log;
 
 /**
  * Represents a direction.
@@ -14,7 +17,6 @@ public enum Direction {
 	 *   / | \
 	 * 6   2   5
 	 */
-
 
 	/**
 	 * The north-west direction.
@@ -102,6 +104,15 @@ public enum Direction {
 			}
 		}
 		throw new IllegalArgumentException("Invalid direction value - " + rotation);
+	}
+
+	/**
+	 * Gets the direction.
+	 * @param rotation The rotation.
+	 * @return The direction.
+	 */
+	public static Direction get(Rotation rotation) {
+		return get(rotation.ordinal());
 	}
 
 	/**
@@ -215,6 +226,19 @@ public enum Direction {
 	 */
 	public String toName(Direction direction) {
 		return direction.name().toLowerCase();
+	}
+
+	/**
+	 * Method used to get the direction to a rotation.
+	 * @return the integer.
+	 */
+	public Rotation toRotation() {
+		int v = value;
+		if (v >= 4) {
+			log(getClass(), Log.ERR, "Incorrect non-cardinal rotation direction specified (" + value + ")");
+			v /= 2;
+		}
+		return Rotation.values()[v];
 	}
 
 	/**

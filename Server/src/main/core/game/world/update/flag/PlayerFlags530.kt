@@ -154,7 +154,7 @@ sealed class PlayerFlags530 (p: Int, o: Int, f: EntityFlag) : EFlagProvider (530
                 logInvalidType (context, typeOf<Player>())
                 return
             }
-            val l = e.playerFlags.getLastSceneGraph()
+            val l = e.playerFlags.lastSceneGraph ?: e.location
             //start location
             buffer.p1neg (context.start.getSceneX(l))
             buffer.p1 (context.start.getSceneY(l))

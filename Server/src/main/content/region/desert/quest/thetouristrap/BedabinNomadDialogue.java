@@ -5,6 +5,7 @@ import core.game.dialogue.DialoguePlugin;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Location;
@@ -94,8 +95,8 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 					break;
 				case 2:
 					end();
-					final Scenery door = RegionManager.getObject(new Location(3169, 3046, 0));
-                                        if (door.getId() != 2701)
+					final Scenery door = RegionManager.getObject(new Location(3169, 3046, 0), Layer.WALL);
+					if (door.getId() != 2701)
 					    SceneryBuilder.replace(door, door.transform(2701), 2);
 					player.getWalkingQueue().reset();
 					player.getWalkingQueue().addPath(3169, 3046);

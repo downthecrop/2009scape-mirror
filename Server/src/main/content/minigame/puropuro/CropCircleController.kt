@@ -6,6 +6,7 @@ import core.game.world.map.Location
 import core.game.node.scenery.Scenery
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager.TeleportType
+import core.game.world.map.Rotation
 
 class CropCircleController : TickListener, InteractionListener, LoginListener {
     override fun tick () {
@@ -48,7 +49,7 @@ class CropCircleController : TickListener, InteractionListener, LoginListener {
             addScenery (
                 center, 
                 location, 
-                rotation = 0, 
+                rotation = Rotation.NORTH,
                 type = 10
             )
         )
@@ -57,7 +58,7 @@ class CropCircleController : TickListener, InteractionListener, LoginListener {
                 addScenery (
                     surrounding[index % 4], 
                     tile, 
-                    rotation = (index / 4) * 2, 
+                    rotation = Rotation.values()[(index / 4) * 2],
                     type = 10
                 )
             )

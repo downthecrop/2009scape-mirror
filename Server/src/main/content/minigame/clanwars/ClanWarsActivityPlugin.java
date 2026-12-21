@@ -5,6 +5,7 @@ import java.util.List;
 
 import core.game.component.Component;
 import core.game.activity.ActivityPlugin;
+import core.game.node.scenery.Layer;
 import core.plugin.Initializable;
 import content.global.skill.summoning.familiar.Familiar;
 import content.global.skill.summoning.pet.Pet;
@@ -141,11 +142,11 @@ public final class ClanWarsActivityPlugin extends ActivityPlugin {
 			public boolean pulse() {
 				for (int x = 5; x < 54; x++) {
 					Location l = base.transform(x, 64, 0);
-					Scenery object = RegionManager.getObject(l);
+					Scenery object = RegionManager.getObject(l, Layer.WALL);
 					if (object != null) {
 						Animation anim = Animation.create(7386 + ((object.getId() - 28174) % 3));
 						anim.setObject(object);
-						RegionManager.getRegionChunk(l).flag(new AnimateObjectUpdateFlag(anim));
+						RegionManager.getRegionChunk(l).flagUpdate(new AnimateObjectUpdateFlag(anim));
 					}
 				}
 				GameWorld.getPulser().submit(new Pulse(5) {
@@ -153,7 +154,7 @@ public final class ClanWarsActivityPlugin extends ActivityPlugin {
 					public boolean pulse() {
 						for (int x = 5; x < 54; x++) {
 							Location l = base.transform(x, 64, 0);
-							Scenery object = RegionManager.getObject(l);
+							Scenery object = RegionManager.getObject(l, Layer.WALL);
 							if (object != null) {
 								SceneryBuilder.remove(object);
 							}

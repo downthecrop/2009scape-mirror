@@ -1,6 +1,5 @@
 package content.global.skill.construction.decoration.portalchamber;
 
-
 import content.data.Quests;
 import content.global.skill.construction.Hotspot;
 import content.global.skill.runecrafting.Rune;
@@ -106,7 +105,7 @@ public class PortalChamberPlugin extends OptionHandler {
 					}
 				}
 				h.setDecorationIndex(h.getHotspot().getDecorationIndex(Decoration.forName(prefix + "_" + identifier + "_" + "PORTAL")));
-				player.getHouseManager().reload(player, player.getHouseManager().isBuildingMode()); //TODO replace object live instead?
+				player.getHouseManager().reload(player, player.getHouseManager().isBuildingMode(), true); //TODO replace object live instead?
 			}
 		}	
 	}

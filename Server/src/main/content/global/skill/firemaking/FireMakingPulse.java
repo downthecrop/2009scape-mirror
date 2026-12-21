@@ -34,7 +34,6 @@ public final class FireMakingPulse extends SkillPulse<Item> {
 	 */
 	private static final Item TINDERBOX = new Item(Items.TINDERBOX_590);
 
-
 	/**
 	 * Represents the log being burned.
 	 */

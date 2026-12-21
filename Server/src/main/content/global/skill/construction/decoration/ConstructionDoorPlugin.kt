@@ -25,14 +25,14 @@ class ConstructionDoorPlugin : OptionHandler() {
             SceneryDefinition.forId(style.secondDoorId).handlers["option:open"] = this
         }
         for (deco in BuildHotspot.DUNGEON_DOOR_LEFT.decorations) {
-            SceneryDefinition.forId(deco.objectId).handlers["option:open"] = this
-            SceneryDefinition.forId(deco.objectId).handlers["option:pick-lock"] = this
-            SceneryDefinition.forId(deco.objectId).handlers["option:force"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:open"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:pick-lock"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:force"] = this
         }
         for (deco in BuildHotspot.DUNGEON_DOOR_RIGHT.decorations) {
-            SceneryDefinition.forId(deco.objectId).handlers["option:open"] = this
-            SceneryDefinition.forId(deco.objectId).handlers["option:pick-lock"] = this
-            SceneryDefinition.forId(deco.objectId).handlers["option:force"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:open"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:pick-lock"] = this
+            SceneryDefinition.forId(deco.objectIds[0]).handlers["option:force"] = this
         }
         return this
     }

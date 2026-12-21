@@ -20,7 +20,7 @@ public final class ConstructScenery implements OutgoingPacket<BuildSceneryContex
 	 */
 	public static IoBuffer write(IoBuffer buffer, Scenery object) {
 		Location l = object.getLocation();
-		buffer.put(179).putA((object.getType() << 2) | (object.getRotation() & 0x3)).put((l.getChunkOffsetX() << 4) | (l.getChunkOffsetY() & 0x7)).putShortA(object.getId());
+		buffer.put(179).putA((object.getType() << 2) | (object.getRotation().ordinal() & 0x3)).put((l.getChunkOffsetX() << 4) | (l.getChunkOffsetY() & 0x7)).putShortA(object.getId());
 		return buffer;
 	}
 

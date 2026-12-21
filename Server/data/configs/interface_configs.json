@@ -624,6 +624,12 @@
     "tabIndex": "-1"
   },
   {
+    "id": "399",
+    "interfaceType": "1",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
     "id": "407",
     "interfaceType": "1",
     "walkable": "true",

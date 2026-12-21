@@ -16,6 +16,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
+import core.net.packet.context.MinimapStateContext.States
 import core.net.packet.out.MinimapState
 import org.rs09.consts.Animations
 import org.rs09.consts.Components
@@ -95,7 +96,7 @@ class SwampBoatyListener : InteractionListener, InterfaceListener {
                         // hide minimap, open and animate iface
                         0 -> {
                             closeAllInterfaces(player)
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2)) // TODO: change to State or contentAPI call
+                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, MinimapStateContext.States.BLANK))
                             if (toHollows) {
                                 openInterface(player, Components.SWAMP_BOATJOURNEY_321)
                                 sendAnimationOnInterface(player, Animations.SWAMP_BOATY_JOURNEY_1491, Components.SWAMP_BOATJOURNEY_321, BOATY_CHILD)
@@ -115,7 +116,7 @@ class SwampBoatyListener : InteractionListener, InterfaceListener {
                                 teleport(player, Location(3522, 3285, 0))
                             }
                             closeAllInterfaces(player)
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0)) // TODO: change to State or contentAPI call
+                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, States.FULLY_VISIBLE))
                             unlock(player)
                             return@queueScript delayScript(player, 1)
                         }

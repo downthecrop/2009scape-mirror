@@ -14,6 +14,8 @@ import core.game.dialogue.DialogueFile
 import core.game.global.action.DoorHelper
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
+import core.game.node.scenery.Layer
+import core.game.world.map.RegionManager.getObject
 import org.rs09.consts.NPCs
 import org.rs09.consts.Sounds
 
@@ -22,8 +24,8 @@ class SeersHouseListeners : InteractionListener {
     val EASTDOOR = 4166
     val WESTLADDER = 4163
     val EASTLADDER = 4164
-    val WESTTRAPDOOR = getScenery(2631, 3663, 2)!!
-    val EASTTRAPDOOR = getScenery(2636, 3663, 2)!!
+    val WESTTRAPDOOR = getObject(2631, 3663, 2, Layer.GROUND_DECOR)!!
+    val EASTTRAPDOOR = getObject(2636, 3663, 2, Layer.GROUND_DECOR)!!
     val TAP = 4176
     val COOKINGRANGE = 4172
     val DRAIN = 4175

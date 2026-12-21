@@ -15,7 +15,7 @@ class WorldMapInterface : InterfaceListener {
                 }
                 player.interfaceManager.openWindowsPane(Component(paneId), 2)
                 player.packetDispatch.sendRunScript(1187, "ii", 0, 0)
-                player.updateSceneGraph(true)
+                player.updateSceneGraph(true, player.location)
             }
             return@on true
         }

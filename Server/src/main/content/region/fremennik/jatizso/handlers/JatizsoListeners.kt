@@ -3,9 +3,7 @@ package content.region.fremennik.jatizso.handlers
 import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.system.task.Pulse
-import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.zone.ZoneBorders
 import org.rs09.consts.NPCs
 import content.region.fremennik.jatizso.dialogue.LeftieRightieDialogue
 import core.game.interaction.InteractionListener

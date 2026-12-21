@@ -373,7 +373,7 @@ public final class PacketDispatch {
 	public void sendSceneryAnimation(Scenery object, Animation animation) {
 		animation = new Animation(animation.getId(), animation.getDelay(), animation.getPriority());
 		animation.setObject(object);
-		RegionManager.getRegionChunk(object.getLocation()).flag(new AnimateObjectUpdateFlag(animation));
+		RegionManager.getRegionChunk(object.getLocation()).flagUpdate(new AnimateObjectUpdateFlag(animation));
 	}
 
 	/**

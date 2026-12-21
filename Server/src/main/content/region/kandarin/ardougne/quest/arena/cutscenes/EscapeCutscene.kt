@@ -6,6 +6,7 @@ import core.api.*
 import core.game.activity.Cutscene
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Direction
 
 class EscapeCutscene(player: Player) : Cutscene(player) {
@@ -36,7 +37,7 @@ class EscapeCutscene(player: Player) : Cutscene(player) {
             }
 
             3 -> {
-                handleAutowalkDoor(Jeremy, getObject(57, 31, 0)!!)
+                handleAutowalkDoor(Jeremy, getObject(57, 31, 0, Layer.WALL)!!)
                 player.faceLocation(location(57, 28, 0))
                 timedUpdate(3)
             }
@@ -70,7 +71,7 @@ class EscapeCutscene(player: Player) : Cutscene(player) {
             }
 
             8 -> {
-                handleAutowalkDoor(player, getObject(46, 16)!!)
+                handleAutowalkDoor(player, getObject(46, 16, 0, Layer.WALL)!!)
                 moveCamera(41, 26, 300, 4)
                 rotateCamera(45, 15, 300, 4)
                 timedUpdate(-1)

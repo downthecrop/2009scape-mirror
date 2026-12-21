@@ -1,6 +1,5 @@
 package content.global.skill.construction;
 
-
 import core.cache.def.impl.SceneryDefinition;
 import core.game.component.Component;
 import core.game.dialogue.DialogueInterpreter;
@@ -10,6 +9,7 @@ import core.game.node.Node;
 import core.game.node.entity.player.Player;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
+import core.game.world.map.Region;
 import core.game.world.map.RegionManager;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
@@ -22,11 +22,9 @@ import static core.api.ContentAPIKt.setAttribute;
 /**
  * The build option handling plugin.
  * @author Emperor
- *
  */
 @Initializable
 public final class BuildOptionPlugin extends OptionHandler {
-
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		SceneryDefinition.setOptionHandler("build", this);
@@ -59,8 +57,6 @@ public final class BuildOptionPlugin extends OptionHandler {
 			}
 			if (player.getHouseManager().getRoomAmount() < player.getHouseManager().getMaximumRooms(player)) {
 				player.getInterfaceManager().open(new Component(402));
-				
-				
 			} else {
 				player.getPacketDispatch().sendMessage("You currently have the maximum amount of rooms available.");
 			}
@@ -68,22 +64,32 @@ public final class BuildOptionPlugin extends OptionHandler {
 		}
 		Hotspot hotspot = player.getHouseManager().getHotspot(object);
 		if (hotspot == null || !isBuildable(player, object, hotspot)) {
-                        //log demoted from ERR to WARN June 16, 2023 -> It's the effect of an already-known issue. Reduced visibility to clean up server logs while still making the issue apparent in dev environs
+			// log demoted from ERR to WARN June 16, 2023 -> It's the effect of an already-known issue. Reduced visibility to clean up server logs while still making the issue apparent in dev environs
 			log(this.getClass(), Log.WARN,  "Construction (building):  " + hotspot +  " : " + object + " chunkX = " + object.getLocation().getChunkX() + ", chunkY = " + object.getLocation().getChunkY());
 			return true;
+		}
+
+		Location locObj = object.getLocation();
+		Room room = player.getHouseManager().getRoom(locObj);
+		if (room != null) {
+			switch (room.getProperties()) {
+				case QUEST_HALL_2:
+				case SKILL_HALL_2:
+					if (BuildingUtils.restoreTop(player, object, room, hotspot)) {
+						return true;
+					}
+			}
 		}
 
 		BuildHotspot buildHotspot = hotspot.getHotspot();
 		BuildHotspot[] linked = BuildHotspot.getLinkedHotspots(buildHotspot);
 		if (linked != null && linked[0] != buildHotspot) {
-			Location locObj = object.getLocation();
-			Room room = player.getHouseManager().getRoom(locObj);
 			if (room == null) return true;
 			for (Hotspot h : room.getHotspots()) {
 				if (h.getHotspot() == linked[0]) {
 					int dx = h.getCurrentX() - locObj.getChunkOffsetX();
 					int dy = h.getCurrentY() - locObj.getChunkOffsetY();
-					Scenery primaryObj = RegionManager.getObject(locObj.transform(dx, dy, 0));
+					Scenery primaryObj = RegionManager.getObject(locObj.transform(dx, dy, 0), null);
 					if (primaryObj != null) {
 						setAttribute(player, ConstructionInterface.ATTRIBUTE_HOTSPOT_OBJ, primaryObj);
 						setAttribute(player, ConstructionInterface.ATTRIBUTE_HOTSPOT, h);
@@ -189,10 +195,13 @@ public final class BuildOptionPlugin extends OptionHandler {
 
 		@Override
 		public boolean handle(int interfaceId, int buttonId) {
-			switch (buttonId) {
-			case 1:
-				BuildingUtils.removeDecoration(player, object);
-				break;
+			if (buttonId == 1) {
+				Region region = object.getLocation().getRegion();
+				int roomX = object.getLocation().getChunkX();
+				int roomY = object.getLocation().getChunkY();
+				int roomZ = object.getLocation().getRegion() == player.getHouseManager().getDungeonRegion() ? 2 : object.getLocation().getZ();
+				Room room = player.getHouseManager().getRooms()[roomX][roomY][roomZ];
+				BuildingUtils.removeDecoration(player, region, room, object, true);
 			}
 			end();
 			return true;
@@ -202,7 +211,5 @@ public final class BuildOptionPlugin extends OptionHandler {
 		public int[] getIds() {
 			return new int[] { DialogueInterpreter.getDialogueKey("con:removedec") };
 		}
-		
 	}
-
 }

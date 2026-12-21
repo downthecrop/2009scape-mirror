@@ -9,6 +9,7 @@ import org.rs09.consts.Scenery
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
 import core.game.interaction.InterfaceListener
+import core.game.world.map.Location
 
 import core.game.node.scenery.Scenery as CoreScenery
 
@@ -103,7 +104,7 @@ class SilverCraftingListener : InterfaceListener, InteractionListener {
             SilverCraftingPulse(
                 player,
                 product,
-                getAttribute(player, ATTRIBUTE_FURNACE_ID, CoreScenery(-1, -1, 0)),
+                getAttribute(player, ATTRIBUTE_FURNACE_ID, CoreScenery(-1, Location(0, 0, 0))),
                 amount
             )
         )

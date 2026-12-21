@@ -19,6 +19,7 @@ import core.game.world.GameWorld;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.Rotation;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.tools.RandomFunction;
@@ -88,7 +89,7 @@ public final class ElvargNPC extends AbstractNPC {
     @Override
     public void finalizeDeath(final Entity killer) {
         super.finalizeDeath(killer);
-        final Scenery object = new Scenery(25202, getLocation(), getRotation());
+        final Scenery object = new Scenery(25202, getLocation(), 10, getRotation());
         SceneryBuilder.add(object);
         killer.faceLocation(object.getCenterLocation());
         killer.lock();
@@ -132,20 +133,20 @@ public final class ElvargNPC extends AbstractNPC {
      * Method used to get the rotation.
      * @return the rotation.
      */
-    public int getRotation() {
+    public Rotation getRotation() {
         switch (getDirection()) {
         case EAST:
-            return 3;
+            return Rotation.WEST;
         case NORTH:
-            return 2;
+            return Rotation.SOUTH;
         case WEST:
-            return 1;
+            return Rotation.EAST;
         case SOUTH:
-            return 0;
+            return Rotation.NORTH;
         default:
             break;
         }
-        return 0;
+        return Rotation.NORTH;
     }
 
     @Override

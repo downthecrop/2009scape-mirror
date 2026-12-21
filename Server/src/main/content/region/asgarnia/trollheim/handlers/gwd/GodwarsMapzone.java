@@ -36,6 +36,8 @@ import core.game.node.entity.skill.Skills;
 
 import static core.api.ContentAPIKt.*;
 import static core.api.ContentAPIKt.log;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Handles the god wars map zone.
@@ -348,7 +350,7 @@ public final class GodwarsMapzone extends MapZone implements Plugin<Object> {
 	 * @return {@code True} if the player can't pass.
 	 */
 	private boolean handleChamberEntrance(Player player, Scenery object) {
-		Direction dir = Direction.get((object.getRotation() + 3) % 4);
+		Direction dir = Direction.get((object.getRotation().ordinal() + 3) % 4);
 		if (dir.getStepX() != 0) {
 			if (player.getLocation().getX() == object.getLocation().transform(dir.getStepX(), 0, 0).getX()) {
 				player.getPacketDispatch().sendMessage("You can't leave through this door. The altar can teleport you out.");
@@ -414,7 +416,7 @@ public final class GodwarsMapzone extends MapZone implements Plugin<Object> {
 							player.setDirection(Direction.get((player.getDirection().toInteger() + 2) % 4));
 							break;
 						case 5:
-							PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+							sendMinimapState(player, FULLY_VISIBLE);
 							player.getInterfaceManager().close();
 							player.removeAttribute("cross_bridge_loc");
 							player.getPacketDispatch().sendMessage("Dripping, you climb out of the water.");

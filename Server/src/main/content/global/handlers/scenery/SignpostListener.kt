@@ -222,11 +222,11 @@ class SignpostListener : InteractionListener {
      *  Was technically supposed to hide the map
      * 	@Override
      * 	public boolean handle(Player player, Node node, String option) {
-     * 		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+     * 		sendMinimapState(player, MinimapStateContext.States.BLANK);
      * 		player.getInterfaceManager().open(new Component(135)).setCloseEvent(new CloseEvent() {
      * 			@Override
      * 			public boolean close(Player player, Component c) {
-     * 				PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+     * 				sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE);;
      * 				return true;
      * 			}
      * 		});

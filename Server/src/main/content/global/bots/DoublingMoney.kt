@@ -265,7 +265,7 @@ class DoublingMoney : Script() {
             val region = RegionManager.forId(bot.location.regionId)
             val players = region.assemblePlayerList(bot.location.z)
             for (player in players) {
-                if (AIRepository.PulseRepository[player.username.lowercase()]?.botScript is DoublingMoney
+                if (AIRepository.PulseRepository[player!!.username.lowercase()]?.botScript is DoublingMoney
                     && player != bot
                     && player.location.getDistance(bot.location) <= 1) {
                     return 2

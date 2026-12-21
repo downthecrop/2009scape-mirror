@@ -3,6 +3,7 @@ package content.global.skill.agility.pyramid;
 import core.cache.def.impl.VarbitDefinition;
 import core.cache.def.impl.SceneryDefinition;
 import core.game.global.action.ClimbActionHandler;
+import core.game.world.map.Rotation;
 import core.plugin.Initializable;
 import core.game.node.entity.skill.Skills;
 import content.global.skill.agility.AgilityCourse;
@@ -243,7 +244,10 @@ public final class AgilityPyramidCourse extends AgilityCourse {
 	private void handleLedge(final Player player, final Scenery object) {
 		Direction d = Direction.getLogicalDirection(player.getLocation(), getLedgeLocation(player, object));
 		final Direction dir = d;
-		final int diff = object.getRotation() == 3 && dir == Direction.EAST ? 1 : object.getRotation() == 3 && dir == Direction.WEST ? 0 : d == Direction.EAST || (d == Direction.SOUTH && object.getRotation() != 0) || d == Direction.NORTH ? 0 : 1;
+		final int diff = object.getRotation() == Rotation.WEST && dir == Direction.EAST ? 1 :
+				object.getRotation() == Rotation.WEST && dir == Direction.WEST ? 0 :
+						d == Direction.EAST || (d == Direction.SOUTH && object.getRotation() != Rotation.NORTH) || d == Direction.NORTH ? 0 :
+								1;
 		final boolean fail = player.getSkills().getLevel(Skills.AGILITY) < 75 && hasFailed(player);
 		final Location end = player.getLocation().transform(dir.getStepX() * (fail ? 3 : 5), dir.getStepY() * (fail ? 3 : 5), 0);
 		player.getPacketDispatch().sendMessage("You put your foot on the ledge and try to edge across...");
@@ -260,7 +264,7 @@ public final class AgilityPyramidCourse extends AgilityCourse {
 					switch (dir) {
 					case NORTH:
 					case SOUTH:
-						if (object.getRotation() == 2) {
+						if (object.getRotation() == Rotation.SOUTH) {
 							x = 2;
 						} else {
 							x = -2;
@@ -268,9 +272,9 @@ public final class AgilityPyramidCourse extends AgilityCourse {
 						break;
 					case WEST:
 					case EAST:
-						if (object.getRotation() == 3) {
+						if (object.getRotation() == Rotation.WEST) {
 							y = -2;
-						} else if (object.getRotation() == 1) {
+						} else if (object.getRotation() == Rotation.EAST) {
 							y = 2;
 						}
 						break;
@@ -321,7 +325,7 @@ public final class AgilityPyramidCourse extends AgilityCourse {
 		final boolean fail = player.getSkills().getLevel(Skills.AGILITY) >= 75 ? false : hasFailed(player) ;
 		player.getPacketDispatch().sendMessage("You jump the gap...");
 		if (fail) {
-			final boolean regular = object.getRotation() == 0 || object.getRotation() == 3;
+			final boolean regular = object.getRotation() == Rotation.NORTH || object.getRotation() == Rotation.WEST;
 			Location end = player.getLocation().transform(dir, 1);
 			Location dest = object.getLocation().transform(dir, 1);
 			if (!regular) {
@@ -351,14 +355,31 @@ public final class AgilityPyramidCourse extends AgilityCourse {
 		final Direction dir = Direction.getLogicalDirection(player.getLocation(), getGapCrossLocation(player, object));
 		final boolean fail = player.getSkills().getLevel(Skills.AGILITY) >= 75 ? false : hasFailed(player) ;
 		final Location end = player.getLocation().transform(dir, fail ? 4 : 5);
-		final int rot = object.getRotation();
-		int mod = player.getLocation().equals(new Location(3359, 2849, 2)) ? 0 : player.getLocation().equals(new Location(3357, 2841, 2)) ? 1 : player.getLocation().equals(new Location(3367, 2832, 1)) ? 1 : player.getLocation().equals(new Location(3372, 2832, 1)) ? 0 : object.getLocation().equals(new Location(3370, 2831, 1)) ? 0 : rot == 1 && dir == Direction.EAST ? 0 : rot == 3 && (dir == Direction.WEST || dir == Direction.EAST) ? 1 : rot == 0 && dir == Direction.SOUTH ? 1 : dir == Direction.WEST && rot != 3 || dir == Direction.EAST ? 1 : 0;
+		final Rotation rot = object.getRotation();
+		// Pity the soul who has to read this trash
+		int mod = player.getLocation().equals(new Location(3359, 2849, 2)) ? 0 :
+				player.getLocation().equals(new Location(3357, 2841, 2)) ? 1 :
+						player.getLocation().equals(new Location(3367, 2832, 1)) ? 1 :
+								player.getLocation().equals(new Location(3372, 2832, 1)) ? 0 :
+										object.getLocation().equals(new Location(3370, 2831, 1)) ? 0 :
+												rot == Rotation.EAST && dir == Direction.EAST ? 0 :
+														rot == Rotation.WEST && (dir == Direction.WEST || dir == Direction.EAST) ? 1 :
+																rot == Rotation.NORTH && dir == Direction.SOUTH ? 1 :
+																		dir == Direction.WEST || dir == Direction.EAST ? 1 :
+																				0;
 		final Animation animation = Animation.create(387 - mod);
 		playAudio(player, Sounds.HANDHOLDS_GRAB_TO_SECOND_2450);
 		playAudio(player, Sounds.FALL_LAND_2455, 170);
 		if (fail) {
 			Location dest = object.getLocation().transform(dir, 1);
-			dest = rot == 1 && dir == Direction.EAST ? dest.transform(1, 2, 0) : rot == 1 && dir == Direction.WEST && player.getLocation().getY() < 2841 ? dest.transform(0, -2, 0) : rot == 1 && dir == Direction.WEST ? dest.transform(0, 2, 0): dest.transform(dir == Direction.NORTH || dir == Direction.SOUTH ? -1 : dir == Direction.WEST ? 1 : 0, dir == Direction.SOUTH ? 1 : dir == Direction.WEST || dir == Direction.EAST ? -1 : 0, 0);
+			dest = rot == Rotation.EAST && dir == Direction.EAST ? dest.transform(1, 2, 0) :
+					rot == Rotation.EAST && dir == Direction.WEST && player.getLocation().getY() < 2841 ? dest.transform(0, -2, 0) :
+							rot == Rotation.EAST && dir == Direction.WEST ? dest.transform(0, 2, 0) :
+									dest.transform(dir == Direction.NORTH || dir == Direction.SOUTH ? -1 :
+											dir == Direction.WEST ? 1 :
+													0, dir == Direction.SOUTH ? 1 :
+															dir == Direction.WEST || dir == Direction.EAST ? -1 :
+																	0, 0);
 			AgilityHandler.walk(player, -1, player.getLocation(), end, animation, 10, null);
 			Location finalDest = dest;
 			GameWorld.getPulser().submit(new Pulse(3, player) {

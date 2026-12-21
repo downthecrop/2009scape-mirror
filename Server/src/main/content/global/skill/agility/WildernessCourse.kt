@@ -10,6 +10,7 @@ import core.game.node.scenery.Scenery
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
+import core.game.node.scenery.Layer
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -88,7 +89,7 @@ class WildernessCourse
                     15 -> player.lock(3)
                     16 -> {
                         val doorLoc = if (`object`.id < 2309) Location(2998, 3917, 0) else Location(2998, 3931, 0)
-                        handleDoor(player, RegionManager.getObject(doorLoc)!!)
+                        handleDoor(player, RegionManager.getObject(doorLoc, Layer.WALL)!!)
                         return true
                     }
                 }

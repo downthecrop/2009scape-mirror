@@ -21,6 +21,7 @@ import core.game.node.scenery.Scenery
 import core.game.system.timer.PersistTimer
 import core.game.system.timer.RSTimer
 import core.game.world.map.Direction
+import core.game.world.map.Rotation
 import core.tools.ticksToCycles
 import org.rs09.consts.Animations
 import org.rs09.consts.Scenery as SceneryObj
@@ -67,9 +68,9 @@ class StaySeated : PersistTimer(1 /*ticks*/, "con:stay-seated", isSoft = true)  
                 Direction.NORTH.value, Direction.NORTH_EAST.value, Direction.EAST.value, Direction.SOUTH_EAST.value,
         )
 
-        private fun getOrientation(rotation: Int, type: Int): Int {
+        private fun getOrientation(rotation: Rotation, type: Int): Int {
             if (type !in 10..11) return 0
-            return dirKey[2 * (rotation % 4) + (type - 10)]
+            return dirKey[2 * (rotation.ordinal % 4) + (type - 10)]
         }
 
         private fun rotate(dirValue: Int, rot45degCW: Int) : Direction {

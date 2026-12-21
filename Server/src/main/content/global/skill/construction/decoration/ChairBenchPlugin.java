@@ -53,7 +53,7 @@ public final class ChairBenchPlugin extends OptionHandler {
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		for (Object[] data : CHAIRS) {
-			SceneryDefinition.forId(((Decoration) data[0]).getObjectId()).getHandlers().put("option:sit-on", this);
+			SceneryDefinition.forId(((Decoration) data[0]).getObjectIds()[0]).getHandlers().put("option:sit-on", this);
 		}
 		return this;
 	}
@@ -64,7 +64,7 @@ public final class ChairBenchPlugin extends OptionHandler {
 		int animId = -1;
 		int sitAnimId = -1;
 		for (Object[] data : CHAIRS) {
-			if (((Decoration) data[0]).getObjectId() == object.getId()) {
+			if (((Decoration) data[0]).getObjectIds()[0] == object.getId()) {
 				animId = (Integer) data[1];
 				sitAnimId = (Integer) data[2];
 				break;

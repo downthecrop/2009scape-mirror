@@ -103,7 +103,7 @@ class CastleWarsListeners : InteractionListener {
             // First, replace the scenery with the rope on top of the wall
             replaceScenery(wall.asScenery(), CastleWars.cwCastleBattlementsMap.getValue(wall.id), CastleWars.ropeAliveTicks)
             // Second, create a new scenery with the rope falling down
-            val toAdd = Scenery(CastleWars.cwCastleClimbingRope, wall.location, 4, wall.direction.toInteger())
+            val toAdd = Scenery(CastleWars.cwCastleClimbingRope, wall.location, 4, wall.direction.toRotation())
             SceneryBuilder.add(toAdd, CastleWars.ropeAliveTicks)
             toAdd.isActive = true
             return@onUseWith true

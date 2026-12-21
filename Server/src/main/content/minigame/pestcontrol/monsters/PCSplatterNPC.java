@@ -124,7 +124,7 @@ public final class PCSplatterNPC extends AbstractNPC {
 				if (o.getLocation().isNextTo(this)) {
 					int newId = o.getId() + (o.getId() < 14233 ? 3 : 4);
 					boolean destroyed = !isTarget(newId);
-					final Scenery newTarget = o.transform(newId, o.getRotation(), destroyed ? 22 : o.getType());
+					final Scenery newTarget = new Scenery(newId, o.getLocation(), destroyed ? 22 : o.getType(), o.getRotation());
 					if (session.getBarricades().remove(o)) {
 						session.getBarricades().add(newTarget);
 						SceneryBuilder.replace(o, newTarget);

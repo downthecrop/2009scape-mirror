@@ -217,13 +217,13 @@ class BeatenBook : InteractionListener {
                 if (hasAnItem(player, Items.SCROLL_9721).container == null) {
                     sendMessage(player, "The book has two parts; an introduction and an instruction section.")
                     sendMessage(player, "You flip the book open to the introduction and start reading.")
-                    addItemOrDrop(player, Items.SCROLL_9721) // scroll needs to be added here because otherwise in the afterClose block it'll give you 3 lmao
                     openDialogue(player, object : DialogueLabeller() {
                         override fun addConversation() {
-                            item(Item(Items.SCROLL_9721), "You find a slip of paper that has been used", "for a bookmark. You put it in your pack to", "study later.")
                             afterClose { player ->
+                                addItemOrDrop(player, Items.SCROLL_9721)
                                 BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49, ::display)
                             }
+                            item(Item(Items.SCROLL_9721), "You find a slip of paper that has been used", "for a bookmark. You put it in your pack to", "study later.")
                         }
                     })
 

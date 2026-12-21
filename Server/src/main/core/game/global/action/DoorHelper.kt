@@ -10,14 +10,16 @@ import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Layer
-import core.game.node.scenery.Layer.Companion.getLayer
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.node.scenery.SceneryRestoreTimer
 import core.game.system.config.DoorConfigLoader
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.RegionChunk
+import core.game.world.map.RegionManager.getObject
+import core.game.world.map.Rotation
+import core.game.world.map.Rotation.Companion.addRotation
+import core.game.world.map.Rotation.Companion.flipRotation
 import core.game.world.map.path.Pathfinder
 import core.tools.Log
 import org.rs09.consts.Sounds
@@ -67,13 +69,6 @@ import kotlin.math.abs
  * - It looks at sceneries in all 4 directions around the first door.
  * - If the name matches, it is the second door.
  *
- * This code heavily relies on the incorrect/legacy RegionChunk rotations. Here they are, for reference:
- *      public final static int NORTH_ROTATION = 0;
- *      public final static int EAST_ROTATION = 1;
- *      public final static int SOUTH_ROTATION = 2;
- *      public final static int WEST_ROTATION = 3;
- * The running thread: NORTH is default, and increment by one per quarter clockwise.
- *
  * A brief note about wrappers, which have cost me approx 12 hours of my life chasing ghosts. Players may be shown
  * entirely different scenery IDs based on varbits. Those different sceneries are _children_ of the parent, or
  * _wrapper_, scenery. The wrapper is what exists on the server-side chunk. The child is what the player actually
@@ -119,7 +114,7 @@ class DoorHelper {
             val pairedDoor = getPairedDoor(entity, config, door)?.wrapper
             val dest = autowalkDestination(entity, config, door)
             val delta = Vector.betweenLocs(entity.location, dest)
-            dispatchToDoorHelper(entity, config, door, pairedDoor, true, true)
+            dispatchToDoorHelper(entity, config, door, pairedDoor, isAutowalkDoor = true, isOpening = true)
             stopWalk(entity)
             queueWalk(entity, dest)
             queueScript(entity, 0, QueueStrength.SOFT) { stage ->
@@ -242,7 +237,10 @@ class DoorHelper {
 
         /** Determines where a swing door will open to. */
         private fun getSwingTarget(config: DoorConfigLoader.Door?, door: Scenery): Location {
-            val swing = addRotation(door.rotation, config?.extraRotation, if (door.type == 9) 1 else 0)
+            var swing = addRotation(door.rotation, config?.extraRotation?: 0)
+            if (door.type == 9) {
+                swing = addRotation(swing, 1)
+            }
             val pivot = getRotationPoint(swing)
             return door.location.transform(pivot)
         }
@@ -253,16 +251,16 @@ class DoorHelper {
             val restoreTicks = if (isAutowalkDoor) INTERACT_AGAIN_DELAY else AUTOCLOSE_DELAY
             val rotation = addRotation(door.rotation, 1)
             val target = getSwingTarget(config, door)
-            replaceScenery(door, replaceId, restoreTicks, toBadlyMappedDirection(rotation), target, !isAutowalkDoor)
+            replaceScenery(door, replaceId, restoreTicks, rotation, target, !isAutowalkDoor)
         }
 
         /** Swings open a fence (one door, two leaves, both facing the same way). */
         private fun openFence(primaryConfig: DoorConfigLoader.Door?, primary: Scenery, secondaryConfig: DoorConfigLoader.Door?, secondary: Scenery, isAutowalkDoor: Boolean) {
-            val swing = addRotation(primary.rotation, primaryConfig?.extraRotation)
+            val swing = addRotation(primary.rotation, primaryConfig?.extraRotation?: 0)
             val pivot = getRotationPoint(swing)
             var swingDirection = addRotation(primary.rotation, 3)
 
-            if (primary.rotation == RegionChunk.SOUTH_ROTATION || primary.rotation == RegionChunk.WEST_ROTATION) {
+            if (primary.rotation == Rotation.SOUTH || primary.rotation == Rotation.WEST) {
                 swingDirection = flipRotation(swingDirection)
             }
             var primaryTarget = primary.location
@@ -275,8 +273,8 @@ class DoorHelper {
             val primaryReplaceId = primaryConfig?.replaceId ?: primary.id
             val secondaryReplaceId = secondaryConfig?.replaceId ?: secondary.id
             val restoreTicks = if (isAutowalkDoor) INTERACT_AGAIN_DELAY else AUTOCLOSE_DELAY
-            replaceScenery(primary, primaryReplaceId, restoreTicks, toBadlyMappedDirection(swingDirection), primaryTarget, !isAutowalkDoor)
-            replaceScenery(secondary, secondaryReplaceId, restoreTicks, toBadlyMappedDirection(swingDirection), secondaryTarget, !isAutowalkDoor)
+            replaceScenery(primary, primaryReplaceId, restoreTicks, swingDirection, primaryTarget, !isAutowalkDoor)
+            replaceScenery(secondary, secondaryReplaceId, restoreTicks, swingDirection, secondaryTarget, !isAutowalkDoor)
         }
 
         /** Swings open gates (two paired doors, facing the opposite way). */
@@ -291,12 +289,12 @@ class DoorHelper {
 
             // Main turning logic
             if (primaryConfig?.turns != false) {
-                if (getLayer(primary.type) == Layer.WALL) { // Normal door sitting at the edge of its tile, e.g. _
+                if (primary.layer == Layer.WALL) { // Normal door sitting at the edge of its tile, e.g. _
                     primaryRotation = addRotation(primary.rotation, 1)
                     secondaryRotation = addRotation(secondary.rotation, 1)
                     // Flips the primary leaf if it's touching the secondary
                     val offset = Direction.getDirection(dx, dy).toInteger()
-                    if (primaryRotation == addRotation(offset, 1)) {
+                    if (primaryRotation == addRotation(Rotation.values()[offset], 1)) {
                         primaryRotation = flipRotation(primaryRotation)
                     }
                 } else { // Fat door occupying a full tile, i.e. □
@@ -340,20 +338,20 @@ class DoorHelper {
             }
 
             // Correction needed specifically for the Plague City gate
-            primaryRotation = addRotation(primaryRotation, primaryConfig?.extraRotation)
-            secondaryRotation = addRotation(secondaryRotation, secondaryConfig?.extraRotation)
+            primaryRotation = addRotation(primaryRotation, primaryConfig?.extraRotation?: 0)
+            secondaryRotation = addRotation(secondaryRotation, secondaryConfig?.extraRotation?: 0)
 
             // Corrections for gates that need to swing outward rather than inward
-            val extraMove = primaryConfig?.extraMove ?: 0
+            val extraMove = primaryConfig?.extraMove?: 0
             if (extraMove != 0) {
                 var extraX = 0
                 var extraY = 0
-                val effectiveRotation = if (getLayer(primary.type) == Layer.WALL) addRotation(primary.rotation, 3) else primary.rotation
+                val effectiveRotation = if (primary.layer == Layer.WALL) addRotation(primary.rotation, 3) else primary.rotation
                 when (effectiveRotation) {
-                    RegionChunk.NORTH_ROTATION -> extraY += extraMove
-                    RegionChunk.EAST_ROTATION  -> extraX += extraMove
-                    RegionChunk.SOUTH_ROTATION -> extraY -= extraMove
-                    RegionChunk.WEST_ROTATION  -> extraX -= extraMove
+                    Rotation.NORTH -> extraY += extraMove
+                    Rotation.EAST  -> extraX += extraMove
+                    Rotation.SOUTH -> extraY -= extraMove
+                    Rotation.WEST  -> extraX -= extraMove
                 }
                 val trans = Location(extraX, extraY, 0)
                 primaryTarget = primaryTarget.transform(trans)
@@ -363,19 +361,18 @@ class DoorHelper {
             val primaryReplaceId = primaryConfig?.replaceId ?: primary.id
             val secondaryReplaceId = secondaryConfig?.replaceId ?: secondary.id
             val restoreTicks = if (isAutowalkDoor) INTERACT_AGAIN_DELAY else AUTOCLOSE_DELAY
-            replaceScenery(primary, primaryReplaceId, restoreTicks, toBadlyMappedDirection(primaryRotation), primaryTarget, !isAutowalkDoor)
-            replaceScenery(secondary, secondaryReplaceId, restoreTicks, toBadlyMappedDirection(secondaryRotation), secondaryTarget, !isAutowalkDoor)
+            replaceScenery(primary, primaryReplaceId, restoreTicks, primaryRotation, primaryTarget, !isAutowalkDoor)
+            replaceScenery(secondary, secondaryReplaceId, restoreTicks, secondaryRotation, secondaryTarget, !isAutowalkDoor)
         }
 
         /** Pivot point. */
         @JvmStatic
-        fun getRotationPoint(tableKey: Int): Location {
+        fun getRotationPoint(tableKey: Rotation): Location {
             return when (tableKey) {
-                RegionChunk.NORTH_ROTATION -> Location(-1,  0, 0)  // e.g. 3188,3272 -> 3187,3272
-                RegionChunk.EAST_ROTATION -> Location( 0,  1, 0)  // e.g. 3253,3430 -> 3253,3431
-                RegionChunk.SOUTH_ROTATION -> Location( 1,  0, 0)  // e.g. 3184,3412 -> 3185,3412
-                RegionChunk.WEST_ROTATION -> Location( 0, -1, 0)  // e.g. 3195,3399 -> 3195,3398
-                else -> Location(0, 0, 0) // impossible
+                Rotation.NORTH -> Location(-1,  0, 0)  // e.g. 3188,3272 -> 3187,3272
+                Rotation.EAST  -> Location( 0,  1, 0)  // e.g. 3253,3430 -> 3253,3431
+                Rotation.SOUTH -> Location( 1,  0, 0)  // e.g. 3184,3412 -> 3185,3412
+                Rotation.WEST  -> Location( 0, -1, 0)  // e.g. 3195,3399 -> 3195,3398
             }
         }
 
@@ -431,39 +428,23 @@ class DoorHelper {
             if (config?.ignoreSecondDoor == true) {
                 return null
             }
+            fun getName(o: Scenery): String {
+                if (entity is Player) {
+                    return o.getChild(entity).name
+                }
+                return o.name
+            }
+            val currentDoorName = getName(doorScenery)
             val currentDoorLocation = doorScenery.location
             val sizeX = doorScenery.definition.sizeX
             val sizeY = doorScenery.definition.sizeY
             for (nextLocation in currentDoorLocation.getCardinalTiles(sizeX, sizeY)) {
-                var nextScenery = getScenery(nextLocation)
-                if (nextScenery != null) {
-                    if (nextScenery.name == doorScenery.name) {
-                        return nextScenery
-                    }
-                    if (entity is Player) {
-                        nextScenery = nextScenery.getChild(entity.asPlayer())
-                        if (nextScenery.name == doorScenery.name) {
-                            return nextScenery
-                        }
-                    }
+                val nextScenery = getObject(nextLocation, doorScenery.layer) ?: continue
+                if (getName(nextScenery) == currentDoorName) {
+                    return nextScenery
                 }
             }
             return null
-        }
-
-        /** Direction mapping for Scenery. This is unfortunately screwed. */
-        // TODO: Change back when ContentAPI doesn't screw up mapping.
-        // The assumption was that Direction follows the 8 cardinal direction.
-        // Scenery fucked it up by only following 4 cardinals in Int form.
-        // Passing a 8-cardinal "Direction" maps it to the wrong 4 cardinal direction Scenery uses.
-        private fun toBadlyMappedDirection(rotation: Int): Direction {
-            return when (rotation) { // Higher the number goes counterclockwise
-                0 -> Direction.NORTH_WEST // NORTH
-                1 -> Direction.NORTH // WEST
-                2 -> Direction.NORTH_EAST // SOUTH
-                3 -> Direction.WEST // EAST
-                else -> Direction.NORTH
-            }
         }
 
         /** Determines the autowalk destination. */
@@ -479,13 +460,13 @@ class DoorHelper {
              */
             var stepX = 0
             var stepY = 0
-            if (getLayer(scenery.type) == Layer.WALL) {
+            if (scenery.layer == Layer.WALL) {
                 val rotation = addRotation(scenery.rotation, 3)
                 when (rotation) {
-                    RegionChunk.NORTH_ROTATION /* ‾ */ -> stepY = if (entity.location.y > scenery.location.y) -1 else  1
-                    RegionChunk.EAST_ROTATION  /* ⎹ */ -> stepX = if (entity.location.x > scenery.location.x) -1 else  1
-                    RegionChunk.SOUTH_ROTATION /* _ */ -> stepY = if (entity.location.y < scenery.location.y)  1 else -1
-                    RegionChunk.WEST_ROTATION  /* ⎸ */ -> stepX = if (entity.location.x < scenery.location.x)  1 else -1
+                    Rotation.NORTH /* ‾ */ -> stepY = if (entity.location.y > scenery.location.y) -1 else  1
+                    Rotation.EAST  /* ⎹ */ -> stepX = if (entity.location.x > scenery.location.x) -1 else  1
+                    Rotation.SOUTH /* _ */ -> stepY = if (entity.location.y < scenery.location.y)  1 else -1
+                    Rotation.WEST  /* ⎸ */ -> stepX = if (entity.location.x < scenery.location.x)  1 else -1
                 }
             } else {
                 // Take 2 steps in the perpendicular direction
@@ -503,18 +484,11 @@ class DoorHelper {
                 stepX = -dx * 2 // 2 steps in the correct direction
                 stepY = -dy * 2
             }
-            val extraXStep = config?.extraXStep ?: 0
+            val extraXStep = config?.extraXStep?: 0
             if (extraXStep != 0 && abs(stepX + extraXStep) > abs(stepX)) { // i.e. if step direction is extra-step direction
                 stepX += extraXStep
             }
             return entity.location.transform(stepX, stepY, 0)
-        }
-
-        private fun addRotation(doorRotation: Int, rotationToAdd: Int? = 1, optionalSecondRotationToAdd: Int? = 0): Int {
-            return (doorRotation + (rotationToAdd ?: 0) + (optionalSecondRotationToAdd ?: 0)) % 4
-        }
-        private fun flipRotation(doorRotation: Int): Int {
-            return addRotation(doorRotation, 2)
         }
 
         /** Determines from where the player initiates interaction with the door. */
@@ -522,7 +496,7 @@ class DoorHelper {
         fun getDestination(entity: Entity, door: Scenery): Location {
             var loc = door.location
             val config = DoorConfigLoader.forId(door.id)
-            if (getLayer(door.type) == Layer.WALL) {
+            if (door.layer == Layer.WALL) {
                 /**
                  * Wall doors. THREE valid interaction locations:
                  * - The front side. This is the door-adjacent tile. This is normal for this game.
@@ -543,11 +517,10 @@ class DoorHelper {
                     // Straight doors
                     val rotation = addRotation(door.rotation, 3)
                     val trans = when (rotation) {
-                        RegionChunk.NORTH_ROTATION -> Location( 0,  1, 0)
-                        RegionChunk.EAST_ROTATION  -> Location( 1,  0, 0)
-                        RegionChunk.SOUTH_ROTATION -> Location( 0, -1, 0)
-                        RegionChunk.WEST_ROTATION  -> Location(-1,  0, 0)
-                        else -> Location(0, 0, 0)
+                        Rotation.NORTH -> Location( 0,  1, 0)
+                        Rotation.EAST  -> Location( 1,  0, 0)
+                        Rotation.SOUTH -> Location( 0, -1, 0)
+                        Rotation.WEST  -> Location(-1,  0, 0)
                     }
                     cands += door.location.transform(trans)
                 }

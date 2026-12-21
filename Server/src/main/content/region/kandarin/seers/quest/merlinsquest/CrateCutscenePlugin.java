@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Location;
+import core.game.world.map.Rotation;
 import core.game.world.map.build.DynamicRegion;
 
 /**
@@ -83,10 +84,10 @@ public class CrateCutscenePlugin extends CutscenePlugin {
 		region = DynamicRegion.create(12609);
 		setRegionBase();
 		registerRegion(region.getId());
-		SceneryBuilder.add(new Scenery(65, base.transform(18, 25, 0), 0, 0));
-		SceneryBuilder.add(new Scenery(65, base.transform(19, 25, 0), 0, 4));
-		SceneryBuilder.add(new Scenery(65, base.transform(18, 24, 0), 0, 1));
-		SceneryBuilder.add(new Scenery(65, base.transform(18, 26, 0), 0, 3));
+		SceneryBuilder.add(new Scenery(65, base.transform(18, 25, 0), 0, Rotation.NORTH));
+		SceneryBuilder.add(new Scenery(65, base.transform(19, 25, 0), 0, Rotation.NORTH));
+		SceneryBuilder.add(new Scenery(65, base.transform(18, 24, 0), 0, Rotation.EAST));
+		SceneryBuilder.add(new Scenery(65, base.transform(18, 26, 0), 0, Rotation.WEST));
 	}
 
 	/**

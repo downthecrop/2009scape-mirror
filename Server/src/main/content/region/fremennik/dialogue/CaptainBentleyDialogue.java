@@ -12,6 +12,10 @@ import core.net.packet.context.MinimapStateContext;
 import core.plugin.Initializable;
 import core.net.packet.out.MinimapState;
 
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 /**
  * Handles the captain bentley dialogue.
  * @author Vexia
@@ -91,7 +95,7 @@ public class CaptainBentleyDialogue extends DialoguePlugin {
 					player.getInterfaceManager().openOverlay(new Component(115));
 					break;
 				case 3:
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+					sendMinimapState(player, MinimapStateContext.States.BLANK);
 					break;
 				case 4:
 					player.getProperties().setTeleportLocation(location);
@@ -99,7 +103,7 @@ public class CaptainBentleyDialogue extends DialoguePlugin {
 				case 5:
 					player.getInterfaceManager().closeOverlay();
 					player.getInterfaceManager().close();
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 					player.unlock();
 					return true;
 				}

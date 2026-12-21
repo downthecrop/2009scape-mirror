@@ -8,6 +8,7 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.Rotation;
 
 public abstract class Pathfinder {
 	public static final int PREVENT_NORTH = 0x12c0120;
@@ -179,21 +180,21 @@ public abstract class Pathfinder {
 		if (destination instanceof Scenery) {
 			Scenery object = (Scenery) destination;
 			int type = object.getType();
-			int rotation = object.getRotation();
+			Rotation rotation = object.getRotation();
 			if (type == 10 || type == 11 || type == 22) {
 				int sizeX = object.getDefinition().sizeX;
 				int sizeY = object.getDefinition().sizeY;
-				if (rotation % 2 != 0) {
+				if (rotation.ordinal() % 2 != 0) {
 					sizeX = object.getDefinition().sizeY;
 					sizeY = object.getDefinition().sizeX;
 				}
 				int walkingFlag = object.getDefinition().getWalkingFlag();
-				if (rotation != 0) {
-					walkingFlag = (walkingFlag << rotation & 0xf) + (walkingFlag >> 4 - rotation);
+				if (rotation != Rotation.NORTH) {
+					walkingFlag = (walkingFlag << rotation.ordinal() & 0xf) + (walkingFlag >> 4 - rotation.ordinal());
 				}
 				return finder.find(start, moverSize, destination.getLocation(), sizeX, sizeY, 0, 0, walkingFlag, near, clipMaskSupplier);
 			}
-			return finder.find(start, moverSize, destination.getLocation(), 0, 0, rotation, 1 + type, 0, near, clipMaskSupplier);
+			return finder.find(start, moverSize, destination.getLocation(), 0, 0, rotation.ordinal(), 1 + type, 0, near, clipMaskSupplier);
 		}
 		int size = 0;
 		if (destination instanceof Entity) {

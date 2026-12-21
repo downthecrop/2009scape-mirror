@@ -14,16 +14,21 @@ import core.game.node.entity.player.info.Rights;
 import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
 import core.game.system.task.Pulse;
-import core.game.world.GameWorld;
 import core.game.world.map.Location;
-import core.net.packet.PacketRepository;
-import core.net.packet.context.MinimapStateContext;
-import core.net.packet.out.MinimapState;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 
+import static content.global.travel.EssenceTeleport.home;
+import static content.global.travel.EssenceTeleport.teleport;
 import static core.api.ContentAPIKt.hasRequirement;
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.game.world.GameWorld.getPulser;
+import static core.net.packet.PacketRepository.send;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+import static core.net.packet.context.MinimapStateContext.States.ONLY_DOTS;
+
 import content.data.Quests;
 
 /**
@@ -57,22 +62,22 @@ public class RunecraftingPlugin extends OptionHandler {
 		}
 		switch (node.getId()) {
 		case 2492:
-			EssenceTeleport.home(player,node);
+			home(player,node);
 			return true;
 		case 26844:
 		case 26845:
 			final Location location = node.getId() == 26845 ? new Location(3309, 4820, 0) : new Location(3311, 4817, 0);
 			player.lock(4);
 			player.getInterfaceManager().openOverlay(new Component(115));
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 1));
-			GameWorld.getPulser().submit(new Pulse(4, player) {
+			sendMinimapState(player, ONLY_DOTS);
+			getPulser().submit(new Pulse(4, player) {
 
 				@Override
 				public boolean pulse() {
 					player.teleport(location);
 					player.getInterfaceManager().close();
 					player.getInterfaceManager().closeOverlay();
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 					return true;
 				}
 
@@ -81,7 +86,7 @@ public class RunecraftingPlugin extends OptionHandler {
 		case 553:
 		case 2328:
 		case 844:
-			EssenceTeleport.teleport(((NPC) node), player);
+			teleport(((NPC) node), player);
 			return true;
 		}
 		switch (option) {

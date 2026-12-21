@@ -55,7 +55,7 @@ public final class RovingElvesObstacles extends OptionHandler {
 	private final List<Integer> illegalJumpsY = Arrays.asList(3174);
 
 	private Location nodeCenter(Node node){
-		if(node.asScenery().getRotation() % 2 == 0)
+		if(node.asScenery().getRotation().ordinal() % 2 == 0)
 			return node.getLocation().transform(1,0,0);
 		return node.getLocation().transform(0,1,0);
 	}
@@ -84,10 +84,10 @@ public final class RovingElvesObstacles extends OptionHandler {
 		player.faceLocation(node.asScenery().getLocation());
 		Boolean isNorthOrSouth = true;
 
-		if (node.getId() == 3922 && node.asScenery().getRotation() % 2 == 0){
+		if (node.getId() == 3922 && node.asScenery().getRotation().ordinal() % 2 == 0){
 			//Facing East or West Stick Trap
 			isNorthOrSouth = false;
-		} else if (node.asScenery().getRotation() % 2 != 0) {
+		} else if (node.asScenery().getRotation().ordinal() % 2 != 0) {
 			isNorthOrSouth = false;
 		}
 

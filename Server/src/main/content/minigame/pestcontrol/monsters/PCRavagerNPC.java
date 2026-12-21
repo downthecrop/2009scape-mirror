@@ -110,7 +110,7 @@ public class PCRavagerNPC extends AbstractNPC {
 					boolean destroyed = !isTarget(newId);
 					int type = destroyed ? 22 : target.getType();
 					final Scenery o = target;
-					final Scenery newTarget = o.transform(newId, o.getRotation(), type);
+					final Scenery newTarget = new Scenery(newId, o.getLocation(), type, o.getRotation());
 					GameWorld.getPulser().submit(new Pulse(1, this, o) {
 						@Override
 						public boolean pulse() {

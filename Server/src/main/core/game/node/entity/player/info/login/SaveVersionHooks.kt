@@ -125,7 +125,7 @@ class SaveVersionHooks : LoginListener {
                 }
             }
 
-            if (player.version < 6) {
+            if (player.version < 6) { // GL !2552
                 // Replace inauthentic rings of wealth with their authentic counterpart
                 val inauthenticRings = arrayOf(
                     Items.RING_OF_WEALTH_14638,  Items.RING_OF_WEALTH_14639,

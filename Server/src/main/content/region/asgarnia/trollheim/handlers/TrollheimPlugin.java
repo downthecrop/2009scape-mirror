@@ -30,6 +30,7 @@ import core.game.world.update.flag.context.Animation;
 import core.net.packet.PacketRepository;
 import core.net.packet.context.CameraContext;
 import core.net.packet.context.CameraContext.CameraType;
+import core.net.packet.context.MinimapStateContext;
 import core.net.packet.out.CameraViewPacket;
 import core.plugin.Plugin;
 import core.plugin.Initializable;
@@ -629,8 +630,8 @@ public final class TrollheimPlugin extends OptionHandler {
 		}
 
 		@Override
-		public int getMapState() {
-			return 0;
+		public MinimapStateContext.States getMapState() {
+			return MinimapStateContext.States.BLANK;
 		}
 
 		@Override

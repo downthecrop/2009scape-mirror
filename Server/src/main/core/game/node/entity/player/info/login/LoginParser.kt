@@ -77,7 +77,7 @@ class LoginParser(val details: PlayerDetails) {
         player.initReconnect()
         player.isActive = true
         flag(AuthResponse.Success)
-        player.updateSceneGraph(true)
+        player.updateSceneGraph(true, player.location)
         reinitVarps(player)
         LoginConfiguration.configureGameWorld(player)
     }

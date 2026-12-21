@@ -36,7 +36,7 @@ public class ObjectUpdateFlag extends UpdateFlag<Object> {
 	@Override
 	public void write(IoBuffer buffer) {
 		if (remove) {
-			ClearScenery.write(buffer, object);
+			ClearScenery.write(buffer, object.getType(), object.getRotation().ordinal(), object.getLocation().getChunkOffsetX(), object.getLocation().getChunkOffsetY());
 		} else {
 			ConstructScenery.write(buffer, object);
 		}
@@ -52,4 +52,11 @@ public class ObjectUpdateFlag extends UpdateFlag<Object> {
 		return 0;
 	}
 
+	public Scenery getObject() {
+		return object;
+	}
+
+	public boolean getRemove() {
+		return remove;
+	}
 }

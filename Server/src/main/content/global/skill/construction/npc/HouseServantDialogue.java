@@ -78,7 +78,7 @@ public class HouseServantDialogue extends DialoguePlugin {
 			stage = 100;
 			return true;
 		}
-		if (!manager.hasServant()) {
+		if (manager.getServant() == null) {
 			ServantType type = ServantType.forId(npc.getId());
 			if(player.getSkills().getLevel(Skills.CONSTRUCTION) >= type.getLevel()){
 				interpreter.sendDialogues(npc, npc.getId() == 4243 ? FacialExpression.HALF_GUILTY : null, "You're not aristocracy, but I suppose you'd do. Do you", "want a good cook for " + type.getCost() + " coins?");

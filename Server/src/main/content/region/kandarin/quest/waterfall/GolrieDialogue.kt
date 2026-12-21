@@ -31,7 +31,8 @@ class GolrieDialogueFile(val startLabel: String?) : DialogueLabeller() {
             npc(ChatAnim.OLD_CALM_TALK2, "That's me. I've been stuck in here for weeks, those", "goblins are trying to steal my family's heirlooms. My",
                 "grandad gave me all sorts of old junk.")
             player(ChatAnim.NEUTRAL, "Do you mind if I have a look?")
-            afterClose { player ->
+            npc(ChatAnim.OLD_HAPPY, "No, of course not.")
+            exec { player, npc ->
                 queueScript(player, 0, QueueStrength.NORMAL) { stage ->
                     when (stage) {
                         0 -> {
@@ -49,32 +50,27 @@ class GolrieDialogueFile(val startLabel: String?) : DialogueLabeller() {
                             }
                         }
                         2 -> {
-                            DialogueLabeller.open(player, GolrieDialogueFile("got_pebble"),
-                                findLocalNPC(player, NPCs.GOLRIE_306)?: findNPC(NPCs.GOLRIE_306)!!)
+                            DialogueLabeller.open(player, GolrieDialogueFile("got_pebble"), npc)
                             return@queueScript stopExecuting(player)
                         }
                         else -> return@queueScript stopExecuting(player)
                     }
                 }
-                return@afterClose
             }
-            npc(ChatAnim.OLD_HAPPY, "No, of course not.")
 
         label("got_pebble")
             player(ChatAnim.NEUTRAL, "Could I take this old pebble?")
-            afterClose { player ->
+            npc(ChatAnim.OLD_CALM_TALK1, "Oh that, yes have it, it's just some old elven junk I", "believe.")
+            exec { player, npc ->
                 addItemOrDrop(player, Items.GLARIALS_PEBBLE_294)
                 if (removeItem(player, Items.A_KEY_293)) {
                     sendMessage(player, "You give Golrie the key.")
                     queueScript(player, 2, QueueStrength.NORMAL) {
-                        DialogueLabeller.open(player, GolrieDialogueFile("thanks"),
-                            findLocalNPC(player, NPCs.GOLRIE_306)?: findNPC(NPCs.GOLRIE_306)!!)
+                        DialogueLabeller.open(player, GolrieDialogueFile("thanks"), npc)
                         return@queueScript stopExecuting(player)
                     }
                 }
-                return@afterClose
             }
-            npc(ChatAnim.OLD_CALM_TALK1, "Oh that, yes have it, it's just some old elven junk I", "believe.")
 
         label("thanks")
             npc(ChatAnim.OLD_CALM_TALK1, "Thanks a lot for the key traveller. I think I'll wait in", "here until those goblins get bored and leave.")

@@ -1,14 +1,13 @@
 package content.global.skill.agility.shortcuts.grapple
 
 import core.api.*
+import core.api.sendMinimapState
 import core.game.component.Component
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 
 interface WallGrappleInterface {
     var tab: Component?
@@ -46,7 +45,7 @@ class WallGrappleInterfaceImpl: WallGrappleInterface{
         // todo make this work. Right now the tab is always null
         tab = player.interfaceManager.singleTab
         player.interfaceManager.openOverlay(Component(115))
-        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+        sendMinimapState(player, MinimapStateContext.States.BLANK)
         player.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12)
         if (tab == null){
             println("Panic")
@@ -60,7 +59,7 @@ class WallGrappleInterfaceImpl: WallGrappleInterface{
         if (tab != null) {
             player.interfaceManager.openTab(tab)
         }
-        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+        sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
         closeOverlay(player)
         closeInterface(player)
         return true

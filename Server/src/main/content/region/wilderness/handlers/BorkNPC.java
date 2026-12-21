@@ -22,9 +22,7 @@ import core.game.world.update.flag.context.Graphics;
 import core.net.packet.PacketRepository;
 import core.net.packet.context.CameraContext;
 import core.net.packet.context.CameraContext.CameraType;
-import core.net.packet.context.MinimapStateContext;
 import core.net.packet.out.CameraViewPacket;
-import core.net.packet.out.MinimapState;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.plugin.ClassScanner;
@@ -39,6 +37,10 @@ import org.rs09.consts.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States.BLANK;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Handles the bork npc.
@@ -150,7 +152,7 @@ public class BorkNPC extends AbstractNPC {
 		cutscene.wizard.clear();
 		cutscene.wizard.lock();
 		player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12);
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+		sendMinimapState(player, BLANK);
 		player.getInterfaceManager().open(new Component(693));
 		if (player.getDialogueInterpreter().getDialogue() != null) {
 			player.getDialogueInterpreter().getDialogue().end();
@@ -164,7 +166,7 @@ public class BorkNPC extends AbstractNPC {
 				player.sendMessage("Something is shaking the whole cavern! You should get out of here quick!");
 				PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.SHAKE, 3, 2, 2, 2, 2));
 				player.getInterfaceManager().restoreTabs();
-				PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+				sendMinimapState(player, FULLY_VISIBLE);
 				player.getInterfaceManager().close();
 				return true;
 			}
@@ -202,7 +204,7 @@ public class BorkNPC extends AbstractNPC {
 	 */
 	private void spawnLegion() {
 		player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12);
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+		sendMinimapState(player, BLANK);
 		spawnedLegion = true;
 		player.lock();
 		player.getImpactHandler().setDisabledTicks(14);
@@ -248,7 +250,7 @@ public class BorkNPC extends AbstractNPC {
 						if (player != null) {
 							attack(player);
 							player.getInterfaceManager().restoreTabs();
-							PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+							sendMinimapState(player, FULLY_VISIBLE);
 						}
 						for (NPC n : legions) {
 							n.getProperties().getCombatPulse().attack(player);
@@ -425,7 +427,6 @@ public class BorkNPC extends AbstractNPC {
 	 * @author Vexia
 	 */
 	public class BorkCutscene extends CutscenePlugin {
-
 		/**
 		 * The bork npc.
 		 */
@@ -476,6 +477,7 @@ public class BorkNPC extends AbstractNPC {
 
 		@Override
 		public boolean start(Player player, boolean login, Object... args) {
+			sendMinimapState(player, BLANK);
 			player.lock();
 			bork = new BorkNPC(7133, base.transform(26, 33, 0));
 			bork.init();
@@ -508,7 +510,7 @@ public class BorkNPC extends AbstractNPC {
 			bork.attack(player);
 			wizard.setRespawn(false);
 			player.getInterfaceManager().restoreTabs();
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+			sendMinimapState(player, FULLY_VISIBLE);
 		}
 
 		@Override

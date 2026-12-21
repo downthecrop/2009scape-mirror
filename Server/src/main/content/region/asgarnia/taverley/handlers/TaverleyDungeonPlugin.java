@@ -29,8 +29,8 @@ public final class TaverleyDungeonPlugin extends OptionHandler {
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
-		SceneryDefinition.forId(2143).getHandlers().put("option:open", this);
-		SceneryDefinition.forId(2144).getHandlers().put("option:open", this);
+		SceneryDefinition.forId(31841).getHandlers().put("option:open", this);
+		SceneryDefinition.forId(31844).getHandlers().put("option:open", this);
 		return this;
 	}
 
@@ -38,9 +38,9 @@ public final class TaverleyDungeonPlugin extends OptionHandler {
 	public boolean handle(Player player, Node node, String option) {
 		final int id = ((Scenery) node).getId();
 		switch (id) {
-		case 2143:
-		case 2144:
-			if (player.getLocation().getX() < node.getLocation().getX() && !player.getAttribute("spawned_suits", false)) {
+		case 31841:
+		case 31844:
+			if (player.getLocation().getX() == 2888 && !player.getAttribute("spawned_suits", false)) {
 				boolean alive = true;
 				for (int i = 0; i < ARMOUR_SUITS.length; i++) {
 					NPC npc = ARMOUR_SUITS[i];
@@ -72,8 +72,8 @@ public final class TaverleyDungeonPlugin extends OptionHandler {
 	@Override
 	public Location getDestination(Node node, Node n) {
 		switch (n.getId()) {
-			case 2143:
-			case 2144:
+			case 31841:
+			case 31844:
 				return DoorHelper.getDestination((Entity) node, (Scenery) n);
 		}
 		return null;

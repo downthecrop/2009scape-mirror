@@ -2,6 +2,7 @@ package content.global.travel.canoe
 
 import content.data.skill.SkillingTool
 import core.api.*
+import core.api.sendMinimapState
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -11,10 +12,9 @@ import core.game.node.entity.skill.Skills
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Animation
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import core.tools.RandomFunction
 import org.rs09.consts.Components
 import org.rs09.consts.Scenery
@@ -339,7 +339,7 @@ class CanoeListener : InteractionListener, InterfaceListener {
                             openInterface(player, CANOE_TRAVEL_INTERFACE)
                             openOverlay(player, 333) // Only call openOverlay(player, 333) after openInterface
                             animateInterface(player, CANOE_TRAVEL_INTERFACE, 3, interfaceAnimationId)
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                            sendMinimapState(player, MinimapStateContext.States.BLANK)
                             player.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12)
                         }
                         Animation(interfaceAnimationId).duration + 1 -> {
@@ -351,8 +351,8 @@ class CanoeListener : InteractionListener, InterfaceListener {
                         Animation(interfaceAnimationId).duration + 1 + Animation(Components.FADE_FROM_BLACK_170).duration -> {
                             unlock(player)
                             player.interfaceManager.restoreTabs()
-                            PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
-                            val sinkingScenery = SceneryBuilder.add(core.game.node.scenery.Scenery(Scenery.A_SINKING_CANOE_12159, destination.canoeSinkLocation, 1), 3) as core.game.node.scenery.Scenery
+                            sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
+                            val sinkingScenery = SceneryBuilder.add(core.game.node.scenery.Scenery(Scenery.A_SINKING_CANOE_12159, destination.canoeSinkLocation, 10, Rotation.EAST), 3)
                             animateScenery(sinkingScenery, CANOE_SINKING_ANIMATION.id)
                             sendMessage(player, "You arrive at $arrivalMessage.")
                             sendMessage(player, "Your canoe sinks from the long journey.")

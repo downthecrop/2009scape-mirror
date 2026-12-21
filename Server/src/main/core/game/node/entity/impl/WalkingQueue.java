@@ -7,6 +7,7 @@ import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.node.item.GroundItem;
 import core.game.world.map.*;
+import core.game.world.map.build.DynamicRegion;
 import core.tools.Log;
 
 import java.util.Deque;
@@ -226,6 +227,40 @@ public final class WalkingQueue {
 	}
 
 	/**
+	 * Helper function to check if we need a scenegraph update
+	 * @param location The location to check for
+	 */
+	private void checkScenegraphUpdate(Location location) {
+		if (entity instanceof Player) {
+			Player p = (Player) entity;
+			Location last = p.getPlayerFlags().getLastSceneGraph();
+			Region region = location.getRegion();
+			boolean hasManualScenegraph = false;
+			if (last == null) {
+				last = location;
+			} else {
+				if (region instanceof DynamicRegion) {
+					Location anchor = ((DynamicRegion) region).getSceneAnchor();
+					if (anchor != null) {
+						int lastX = last.getRegionX();
+						int lastY = last.getRegionY();
+						int anchorX = anchor.getRegionX();
+						int anchorY = anchor.getRegionY();
+						hasManualScenegraph = lastX == anchorX && lastY == anchorY;
+					}
+				}
+			}
+			if (!hasManualScenegraph) {
+				int rx = last.getRegionX(), ry = last.getRegionY();
+				int cx = location.getRegionX(), cy = p.getLocation().getRegionY();
+				if (Math.abs(rx - cx) >= 4 || Math.abs(ry - cy) >= 4) {
+					p.getPlayerFlags().setUpdateSceneGraph(true);
+				}
+			}
+		}
+	}
+
+	/**
 	 * Checks if the player is teleporting, if so does the teleporting and
 	 * returns true.
 	 * @return {@code True} if the player is teleporting, {@code false} if not.
@@ -236,18 +271,7 @@ public final class WalkingQueue {
 			Location prevLocation = entity.getLocation();
 			entity.setLocation(entity.getProperties().getTeleportLocation());
 			entity.getProperties().setTeleportLocation(null);
-			if (entity instanceof Player) {
-				Player p = (Player) entity;
-				Location last = p.getPlayerFlags().getLastSceneGraph();
-				if (last == null) {
-					last = p.getLocation();
-				}
-				int rx = last.getRegionX(), ry = last.getRegionY();
-				int cx = p.getLocation().getRegionX(), cy = p.getLocation().getRegionY();
-				if (Math.abs(rx - cx) >= 4 || Math.abs(ry - cy) >= 4) {
-					p.getPlayerFlags().setUpdateSceneGraph(true);
-				}
-			}
+			checkScenegraphUpdate(entity.getLocation());
 			RegionManager.move(entity, prevLocation, entity.getLocation());
 			footPrint = entity.getLocation();
 			entity.getProperties().setTeleporting(true);
@@ -262,17 +286,8 @@ public final class WalkingQueue {
 	 * @return {@code True} if the region updated, {@code false} if not.
 	 */
 	public boolean updateRegion(Location prevLocation, Location location, boolean move) {
-		Player p = (Player) entity;
-		Location lastRegion = p.getPlayerFlags().getLastSceneGraph();
-		if (lastRegion == null) {
-			lastRegion = location;
-		}
-		int rx = lastRegion.getRegionX(), ry = lastRegion.getRegionY();
-		int cx = location.getRegionX(), cy = location.getRegionY();
-		if (Math.abs(rx - cx) >= 4 || Math.abs(ry - cy) >= 4) {
-			p.getPlayerFlags().setUpdateSceneGraph(true);
-		}
-		if (move && p.getPlayerFlags().isUpdateSceneGraph()) {
+		checkScenegraphUpdate(location);
+		if (move && entity.asPlayer().getPlayerFlags().isUpdateSceneGraph()) {
 			RegionManager.move(entity, prevLocation, location);
 			return true;
 		}

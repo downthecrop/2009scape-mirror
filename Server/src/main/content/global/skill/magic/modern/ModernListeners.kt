@@ -12,11 +12,11 @@ import content.global.skill.smithing.smelting.SmeltingPulse
 import content.region.kandarin.ardougne.quest.plaguecity.PlagueCityListeners
 import core.ServerConstants
 import core.api.*
-import core.game.diary.DiaryLevel
 import core.game.event.ItemAlchemizationEvent
 import core.game.event.ResourceProducedEvent
 import core.game.event.TeleportEvent
 import core.game.interaction.MovementPulse
+import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.spell.MagicStaff
@@ -286,22 +286,23 @@ class ModernListeners : SpellListener("modern"){
     }
 
     private fun attemptHouseTeleport(player: Player){
-        if(player.isTeleBlocked){
+        if (player.isTeleBlocked) {
             player.removeAttribute("spell:runes")
             player.sendMessage("A magical force prevents you from teleporting.")
             return
         }
         val hasHouse = player.houseManager.location.exitLocation != null
-        if(!hasHouse){
+        if (!hasHouse) {
             player.sendMessage("You do not have a house you can teleport to.")
             return
         }
-
-        player.houseManager.preEnter(player, false)
-        val teleType = TeleportManager.TeleportType.NORMAL
+        player.houseManager.constructInstance(false)
         val loc = player.houseManager.getEnterLocation()
-        player.teleporter.send(loc, teleType)
-        player.houseManager.postEnter(player, false) //this actually runs when the teleport is SUBMITTED rather than EXECUTED, but this is fine
+        player.teleporter.send(loc, TeleportManager.TeleportType.NORMAL)
+        queueScript(player, 3, QueueStrength.SOFT) {
+            player.houseManager.enter(player, false)
+            return@queueScript stopExecuting(player)
+        }
         removeRunes(player)
         addXP(player,30.0)
         setDelay(player,true)

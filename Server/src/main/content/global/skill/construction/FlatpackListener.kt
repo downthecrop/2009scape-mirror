@@ -15,7 +15,7 @@ import org.rs09.consts.Items
  */
 
 class FlatpackListener : InteractionListener {
-    val flatpacks = Decoration.values().map { it.flatpackItemID }.filter { it != -1 }.toIntArray()
+    val flatpacks = Decoration.values().map { it.flatpackId }.filter { it != -1 }.toIntArray()
     val hotspots = BuildHotspot.values().map { it.objectId }.toIntArray()
 
     override fun defineListeners() {
@@ -28,9 +28,9 @@ class FlatpackListener : InteractionListener {
 
     private fun buildFlatpackOnHotspot(player: Player, used: Item, with: Scenery): Boolean {
         val hotspotUsed = player.houseManager.getHotspot(with)
-        val decorationUsed = Decoration.forFlatpackItemId(used.id)
+        val decorationUsed = Decoration.forFlatpack(used.id)
 
-        if (!hotspotUsed.hotspot.decorations.contains(decorationUsed)) {
+        if (hotspotUsed?.hotspot?.decorations?.contains(decorationUsed) != true) {
             sendMessage(player, "You can't build that here.")
             return false
         }
@@ -39,7 +39,7 @@ class FlatpackListener : InteractionListener {
             return false
         }
         if (removeItem(player, used)) {
-            BuildingUtils.buildDecoration(player, hotspotUsed, decorationUsed, with.asScenery(), true, true)
+            BuildingUtils.buildDecoration(player, hotspotUsed, decorationUsed!!, with.asScenery(), true, true)
             return true
         } else {
             return false

@@ -3,11 +3,14 @@ package content.global.skill.construction
 import content.global.skill.construction.decoration.workshop.WorkbenchListeners
 import core.api.*
 import core.cache.def.impl.ItemDefinition
+import core.game.dialogue.DialogueLabeller
 import core.game.interaction.InterfaceListener
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.tools.Log
 import org.rs09.consts.Components
+import org.rs09.consts.Items
 import org.rs09.consts.Scenery as SceneryObj
 
 /**
@@ -79,7 +82,7 @@ class ConstructionInterface : InterfaceListener {
                             return@on true
                         }
                         for (tool in deco.tools) {
-                            if (tool == BuildingUtils.WATERING_CAN) {
+                            if (tool == Items.WATERING_CAN8_5340) {
                                 var hasWaterInCan = false
                                 for (i in 0..8) {
                                     if (inInventory(player, tool - i)) {
@@ -108,7 +111,7 @@ class ConstructionInterface : InterfaceListener {
                     if (flatpackMode) {
                         WorkbenchListeners.produceFlatpack(player, deco)
                     } else {
-                        BuildingUtils.buildDecoration(player, hotspot, deco, hotspotObj)
+                        BuildingUtils.buildDecoration(player, hotspot!!, deco, hotspotObj!!)
                     }
                     return@on true
                 }
@@ -151,7 +154,9 @@ class ConstructionInterface : InterfaceListener {
         on(Components.POH_ROOMS_402) { player, _, _, buttonID, _, _ ->
             val index = buttonID - 160
             if (index > -1 && index < RoomProperties.values().size) {
-                player.dialogueInterpreter.open("con:room", RoomProperties.values()[index]) // ContentAPI impl won't work for this
+                closeInterface(player)
+                val props = RoomProperties.values()[index]
+                DialogueLabeller.open(player, BuildRoomDialog(props), null)
             }
             return@on true
         }

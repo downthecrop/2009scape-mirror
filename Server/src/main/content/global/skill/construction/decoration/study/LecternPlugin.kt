@@ -91,7 +91,7 @@ class LecternPlugin : OptionHandler() {
 
             }
             var found = false
-            for (d in requiredDecorations) if (d.objectId == objectId) found = true
+            for (d in requiredDecorations) if (d.objectIds[0] == objectId) found = true
             if (!found) {
                 player.sendMessage("You're unable to make this tab on this specific lectern.")
                 return false
@@ -198,8 +198,8 @@ class LecternPlugin : OptionHandler() {
                                         addItemOrDrop(player, ttb.tabItem.id)
                                         player.skills.addExperience(Skills.MAGIC, ttb.xp, true)
                                         if (ttb == TeleTabButton.VARROCK
-                                                && (player.getAttribute("ttb:objectid", 0) == Decoration.MAHOGANY_EAGLE_LECTERN.objectId
-                                                        || player.getAttribute("ttb:objectid", 0) == Decoration.MAHOGANY_DEMON_LECTERN.objectId)) {
+                                                && (player.getAttribute("ttb:objectid", 0) == Decoration.MAHOGANY_EAGLE_LECTERN.objectIds[0]
+                                                        || player.getAttribute("ttb:objectid", 0) == Decoration.MAHOGANY_DEMON_LECTERN.objectIds[0])) {
                                             player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 2, 8)
                                         }
                                     } else {

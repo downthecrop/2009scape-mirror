@@ -51,8 +51,8 @@ object TestUtils {
         val p = MockPlayer(name, isBot)
         p.ironmanManager.mode = ironman
         p.details.accountInfo.uid = uidCounter++
-        p.setPlaying(true)
-        p.playerFlags.lastSceneGraph = p.location ?: ServerConstants.HOME_LOCATION
+        p.isPlaying = true
+        p.playerFlags.lastSceneGraph = p.location ?: ServerConstants.HOME_LOCATION ?: Location(3222, 3218, 0)
         Repository.addPlayer(p)
         //Update sequence has a separate list of players for some reason...
         UpdateSequence.renderablePlayers.add(p)
@@ -160,6 +160,7 @@ class MockPlayer(name: String, val isBot: Boolean) : Player(PlayerDetails(name))
         }
         super.setLocation(loc)
         loc.chunk.addPlayer(this)
+        location.region.incrementViewAmount(name)
         loc.region.flagActive()
         playerFlags.lastSceneGraph = loc
         zoneMonitor.updateLocation(walkingQueue.footPrint)

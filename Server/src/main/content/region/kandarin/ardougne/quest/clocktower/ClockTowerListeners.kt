@@ -7,8 +7,10 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.GroundItem
 import core.game.node.item.Item
+import core.game.node.scenery.Layer
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import org.rs09.consts.Items
@@ -126,18 +128,18 @@ class ClockTowerListener : InteractionListener {
             // This one opens the first and only gate
             if (leverScenery.location.equals(2591, 9661, 0)) {
                 if (leverScenery.id == Scenery.LEVER_33) {
-                    val metalGate = getScenery(2595, 9657, 0)!!
+                    val metalGate = getScenery(2595, 9657, 0, Layer.WALL)!!
                     val location = metalGate.location.transform(1, 0, 0)
                     face(player, Location.create(2591, 9660, 0))
                     animate(player, UP_ANIMATION)
-                    replaceScenery(metalGate, Scenery.GATE_37, -1, Direction.WEST, location)
+                    replaceScenery(metalGate, Scenery.GATE_37, -1, Rotation.WEST, location)
                     replaceScenery(leverScenery, Scenery.LEVER_34, -1)
                 } else if (leverScenery.id == Scenery.LEVER_34) {
-                    val metalGateOpen = getScenery(2596, 9657, 0)!!
+                    val metalGateOpen = getScenery(2596, 9657, 0, Layer.WALL)!!
                     val location = metalGateOpen.location.transform(-1, 0, 0)
                     face(player, Location.create(2591, 9660, 0))
                     animate(player, DOWN_ANIMATION)
-                    replaceScenery(metalGateOpen, Scenery.GATE_37, -1, Direction.SOUTH, location)
+                    replaceScenery(metalGateOpen, Scenery.GATE_37, -1, Rotation.SOUTH, location)
                     replaceScenery(leverScenery, Scenery.LEVER_33, -1)
                 }
             }

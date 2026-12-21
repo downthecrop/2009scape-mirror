@@ -36,6 +36,8 @@ import core.plugin.ClassScanner;
 import java.util.stream.IntStream;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Handles the barrows activity plugin.
@@ -153,7 +155,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 	public boolean enter(Entity e) {
 		if (e instanceof Player) {
 			Player player = (Player) e;
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+			sendMinimapState(player, MinimapStateContext.States.BLANK);
 			player.getInterfaceManager().openOverlay(OVERLAY);
 			if (getVarp(player, 452) == 0) {
 				shuffleCatacombs(player);
@@ -186,7 +188,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 	public boolean leave(Entity e, boolean logout) {
 		if (e instanceof Player) {
 			Player player = (Player) e;
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+			sendMinimapState(player, FULLY_VISIBLE);
 			player.getInterfaceManager().closeOverlay();
 			NPC npc = player.getAttribute("barrow:npc");
 			if (npc != null && !DeathTask.isDead(npc)) {

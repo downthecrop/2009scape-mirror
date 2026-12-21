@@ -27,13 +27,14 @@ import core.game.world.update.flag.context.Graphics;
 import core.net.packet.PacketRepository;
 import core.net.packet.context.CameraContext;
 import core.net.packet.context.CameraContext.CameraType;
-import core.net.packet.context.MinimapStateContext;
 import core.net.packet.out.CameraViewPacket;
-import core.net.packet.out.MinimapState;
 import core.plugin.Plugin;
 import core.plugin.ClassScanner;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States.BLANK;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 import content.data.Quests;
 
 /**
@@ -44,7 +45,6 @@ import content.data.Quests;
  */
 @Initializable
 public final class SummoningTrainingRoom extends OptionHandler {
-
 	/**
 	 * Represents the wolf bones item.
 	 */
@@ -86,7 +86,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
 		int questVal = quest.getStage(player) == 0 ? 0 : quest.getStage(player) > 0 && quest.getStage(player) < 100 ? 5 : 28893;
 		switch (option) {
 		case "close":
-                        setVarp(player, 1178, questVal == 28893 ? 32989 : (1 << 11) + questVal);
+			setVarp(player, 1178, questVal == 28893 ? 32989 : (1 << 11) + questVal);
 			return true;
 		case "open":
 			if (quest.getStage(player) < 40) {
@@ -95,13 +95,13 @@ public final class SummoningTrainingRoom extends OptionHandler {
 			} else if (quest.getStage(player) == 40) {
 				if (player.getAttribute("has-key", false) || player.getInventory().remove(TRAPDOOR_KEY)) {
 					player.setAttribute("has-key", true);
-                                        setVarp(player, 1178, (2 << 11) + questVal, true);
+					setVarp(player, 1178, (2 << 11) + questVal, true);
 				} else {
 					player.getPacketDispatch().sendMessage("The trapdoor is locked.");
 					return true;
 				}
 			}
-                        setVarp(player, 1178, questVal == 28893 ? 28893 : (2 << 11) + questVal);
+			setVarp(player, 1178, questVal == 28893 ? 28893 : (2 << 11) + questVal);
 			return true;
 		case "climb-down":
 			if (object.getId() == 28653) {
@@ -182,7 +182,6 @@ public final class SummoningTrainingRoom extends OptionHandler {
 	 * @version 1.0
 	 */
 	public static final class FluffyCutscene extends CutscenePlugin {
-
 		/**
 		 * Constructs a new {@code FluffyCutscene} {@code Object}.
 		 */
@@ -206,6 +205,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
 
 		@Override
 		public void open() {
+			sendMinimapState(player, BLANK);
 			player.getDialogueInterpreter().open(392932, this);
 			player.setAttribute("wolf-dial", player.getDialogueInterpreter().getDialogue());
 			player.setAttribute("in-cutscene", this);
@@ -488,7 +488,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
 						break;
 					case 5:
 						PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.RESET, 0 + 1000, 0 + 13, 0, 1, 100));
-						PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+						sendMinimapState(player, FULLY_VISIBLE);
 						player.unlock();
 						player.getLocks().lockMovement(10000000);
 						player.getInterfaceManager().openTab(new Component(149));

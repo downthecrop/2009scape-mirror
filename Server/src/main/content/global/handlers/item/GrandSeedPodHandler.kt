@@ -2,14 +2,13 @@ package content.global.handlers.item
 
 import content.global.travel.glider.Gliders
 import core.api.*
+import core.api.sendMinimapState
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import org.rs09.consts.Items
 
 private const val SQUASH_GRAPHICS_BEGIN = 767
@@ -40,7 +39,7 @@ class GrandSeedPodHandler : InteractionListener {
                     }
 
                     if (stage == 1) {
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                        sendMinimapState(player, MinimapStateContext.States.BLANK)
                         return@queueScript delayScript(player, 3)
                     }
 
@@ -51,7 +50,7 @@ class GrandSeedPodHandler : InteractionListener {
 
                     if (stage == 3) {
                         closeOverlay(player)
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                        sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                     }
 
                     return@queueScript stopExecuting(player)

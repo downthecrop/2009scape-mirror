@@ -11,6 +11,7 @@ import core.game.node.scenery.SceneryBuilder;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
+import core.game.world.map.Rotation;
 import core.game.world.update.flag.context.Animation;
 import content.data.Quests;
 
@@ -196,7 +197,7 @@ public class TraibornDialogue extends DialoguePlugin {
 				stage = 386;
 				break;
 			case 386:
-				final Scenery object = new Scenery(17434, Location.create(3113, 3161, 1), 11, 1);
+				final Scenery object = new Scenery(17434, Location.create(3113, 3161, 1), 11, Rotation.EAST);
 				SceneryBuilder.add(object);
 				npc.faceLocation(object.getLocation());
 				npc.animate(ANIMATION);

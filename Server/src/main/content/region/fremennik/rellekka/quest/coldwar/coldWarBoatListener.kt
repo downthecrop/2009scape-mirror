@@ -10,6 +10,7 @@ import core.api.lock
 import core.api.openInterface
 import core.api.openOverlay
 import core.api.queueScript
+import core.api.sendMinimapState
 import core.api.stopExecuting
 import core.api.teleport
 import core.api.unlock
@@ -19,9 +20,7 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import org.rs09.consts.Components
 import org.rs09.consts.Scenery
 
@@ -73,7 +72,7 @@ class ColdWarBoatListener : InteractionListener {
                     // hide minimap, open and animate iface
                     1 -> {
                         openInterface(player, TRAVEL_IFACE)
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                        sendMinimapState(player, MinimapStateContext.States.BLANK)
                         if (toBerg) {
                             animateInterface(player, TRAVEL_IFACE, BOAT, TRAVEL_NORTH)
                             return@queueScript delayScript(player, Animation(TRAVEL_NORTH).duration)
@@ -97,7 +96,7 @@ class ColdWarBoatListener : InteractionListener {
                     // fade back and unhide map
                     3 -> {
                         openOverlay(player, Components.FADE_FROM_BLACK_170)
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                        sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                         unlock(player)
                         return@queueScript delayScript(player, 3)
                     }

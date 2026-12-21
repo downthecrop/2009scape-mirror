@@ -17,6 +17,7 @@ import core.game.world.GameWorld;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.Rotation;
 import core.game.world.map.zone.MapZone;
 import core.game.world.map.zone.ZoneBuilder;
 import core.game.world.map.zone.ZoneType;
@@ -33,6 +34,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.BLANK;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Handles the puro puro activity.
@@ -90,7 +94,7 @@ public final class PuroPuroPlugin extends MapZone implements Plugin<Object> {
     public boolean enter(Entity e) {
         if (e instanceof Player) {
             Player p = e.asPlayer();
-            PacketRepository.send(MinimapState.class, new MinimapStateContext(p, 2));
+            sendMinimapState(p, BLANK);
         }
         if (!PULSE.isRunning()) {
             spawnWheat();
@@ -108,7 +112,7 @@ public final class PuroPuroPlugin extends MapZone implements Plugin<Object> {
             if (!logout) {
                 p.getInterfaceManager().close();
                 p.getInterfaceManager().closeOverlay();
-                PacketRepository.send(MinimapState.class, new MinimapStateContext(p, 0));
+                sendMinimapState(p, FULLY_VISIBLE);
             }
         }
         return super.leave(e, logout);
@@ -402,7 +406,7 @@ public final class PuroPuroPlugin extends MapZone implements Plugin<Object> {
         public void init() {
             int index = 0;
             for (Location location : locations) {
-                Scenery object = new Scenery(25021, location, 22, rot);
+                Scenery object = new Scenery(25021, location, 22, Rotation.values()[rot]);
                 SceneryBuilder.add(object);
                 objects[index] = object;
                 index++;

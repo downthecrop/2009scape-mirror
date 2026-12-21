@@ -12,6 +12,7 @@ import core.game.system.command.CommandPlugin
 import core.game.system.command.Privilege
 import core.game.world.map.RegionManager.getObject
 import core.game.world.map.RegionManager.getRegionChunk
+import core.game.world.map.Rotation
 import core.plugin.Initializable
 import core.tools.Log
 import java.awt.Toolkit
@@ -119,7 +120,13 @@ class SpawnCommandSet : CommandSet(Privilege.ADMIN) {
                 reject(player,"syntax error: id (optional) type rotation or rotation")
                 return@define
             }
-            val `object` = if (args.size > 3) Scenery(CommandPlugin.toInteger(args[1]!!), player!!.location, CommandPlugin.toInteger(args[2]!!), CommandPlugin.toInteger(args[3]!!)) else if (args.size == 3) Scenery(CommandPlugin.toInteger(args[1]!!), player!!.location, CommandPlugin.toInteger(args[2]!!)) else Scenery(CommandPlugin.toInteger(args[1]!!), player!!.location)
+            val `object` = if (args.size > 3) {
+                Scenery(CommandPlugin.toInteger(args[1]), player.location, CommandPlugin.toInteger(args[2]), Rotation.values()[CommandPlugin.toInteger(args[3])])
+            } else if (args.size == 3) {
+                Scenery(CommandPlugin.toInteger(args[1]), player.location, CommandPlugin.toInteger(args[2]))
+            } else {
+                Scenery(CommandPlugin.toInteger(args[1]), player.location)
+            }
             SceneryBuilder.add(`object`)
             log(this::class.java, Log.FINE,  "object = $`object`")
         }
@@ -138,7 +145,7 @@ class SpawnCommandSet : CommandSet(Privilege.ADMIN) {
             }
             for(i in beginId..endId) {
                 val j = i - beginId
-                val scenery = Scenery(i, player.location.transform(j % 10, j / 10, 0), type, rotation)
+                val scenery = Scenery(i, player.location.transform(j % 10, j / 10, 0), type, Rotation.values()[rotation])
                 SceneryBuilder.add(scenery)
                 if(j % 10 == 0) {
                     SceneryBuilder.add(Scenery(29447 + (j / 10) % 10, player.location.transform(-1, j/10, 0)))
@@ -171,40 +178,27 @@ class SpawnCommandSet : CommandSet(Privilege.ADMIN) {
                     return "$o"
                 }
                 sendMessage(player, "--- $label ---")
-                val nulls = ArrayList<Int>(4)
                 for ((i, o) in objects.withIndex()) {
                     if (o == null) {
-                        nulls.add(i)
-                    } else {
-                        sendMessage(player, "    $i: ${string(o)}")
-                        if (o.wrapper != o) {
-                            sendMessage(player, "    $i is a wrapper for ${string(o.wrapper)}")
-                        }
-                        val children = getChildren(o.id)
-                        if (children?.isNotEmpty() == true) {
-                            sendMessage(player, "    $i has children. All children: ${children.joinToString()}")
-                            sendMessage(player, "    The one child for this player: ${string(o.getChild(player))}")
-                        }
+                        sendMessage(player, "    $i: null")
+                        continue
+                    }
+                    if (o.location.x != player.location.x || o.location.y != player.location.y) {
+                        continue
+                    }
+                    sendMessage(player, "    $i: ${string(o)}")
+                    if (o.wrapper != o) {
+                        sendMessage(player, "    $i is a wrapper for ${string(o.wrapper)}")
+                    }
+                    val children = getChildren(o.id)
+                    if (children?.isNotEmpty() == true) {
+                        sendMessage(player, "    $i has children. All children: ${children.joinToString()}")
+                        sendMessage(player, "    The one child for this player: ${string(o.getChild(player))}")
                     }
                 }
-                if (nulls.isNotEmpty()) {
-                    sendMessage(player, "    ${nulls.joinToString()}: null")
-                }
             }
-            val stat = ArrayList<Scenery>(4)
-            val dyn = ArrayList<Scenery>(4)
-            for (i in 0 until 4) {
-                val sObj = chunk.statObjects[player.location.chunkOffsetX][player.location.chunkOffsetY][i]
-                if (sObj != null) {
-                    stat.add(sObj)
-                }
-                val dObj = chunk.objects[player.location.chunkOffsetX][player.location.chunkOffsetY][i]
-                if (dObj != null) {
-                    dyn.add(dObj)
-                }
-            }
-            dump("Chunk static objects", stat)
-            dump("Chunk dynamic objects", dyn)
+            dump("Chunk static objects", chunk.referenceObjects.map { it.toScenery(player.location.chunk!!.currentBase) })
+            dump("Chunk dynamic objects", chunk.objects)
             dump("RegionManager", listOf(getObject(player.location))) // getObject can only get one
             sendMessage(player, "--- That's all, folks! ---")
         }

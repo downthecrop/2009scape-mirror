@@ -5,6 +5,7 @@ import core.game.dialogue.DialoguePlugin;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
 import core.plugin.Initializable;
@@ -63,10 +64,10 @@ public final class BorderGuardDialogue extends DialoguePlugin {
 			door = ((Scenery) args[1]);
 		}
 		if (player.getLocation().equals(LOCATIONS[0]) || player.getLocation().equals(LOCATIONS[1]) || player.getLocation().equals(LOCATIONS[2])) {
-			door = RegionManager.getObject(LOCATIONS[3]);
+			door = RegionManager.getObject(LOCATIONS[3], Layer.WALL);
 		}
 		if (player.getLocation().equals(LOCATIONS[4]) || player.getLocation().equals(LOCATIONS[5])) {
-			door = RegionManager.getObject(LOCATIONS[6]);
+			door = RegionManager.getObject(LOCATIONS[6], Layer.WALL);
 		}
 		if (door == null) {
 			end();

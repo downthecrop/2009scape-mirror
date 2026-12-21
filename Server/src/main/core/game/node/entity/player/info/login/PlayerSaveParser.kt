@@ -64,14 +64,12 @@ class PlayerSaveParser(val player: Player) {
         parseAutocastSpell()
         parseFarming()
         parseConfigs()
-        parseMonitor()
         parseMusic()
         parseFamiliars()
         parseBankPin()
         parseHouse()
         parseIronman()
         parseEmoteManager()
-        parseStatistics()
         parseAchievements()
         parsePouches()
         parsePOHStorable()
@@ -131,17 +129,6 @@ class PlayerSaveParser(val player: Player) {
         }
     }
 
-    fun parseStatistics() {
-        if (saveFile!!.containsKey("statistics")) {
-            val stats: JSONArray = saveFile!!["statistics"] as JSONArray
-            for (stat in stats) {
-                val s = stat as JSONObject
-                val index = (s.get("index") as String).toInt()
-                val value = (s.get("value") as String).toInt()
-            }
-        }
-    }
-
     fun parseEmoteManager() {
         if (saveFile!!.containsKey("emoteData")) {
             val emoteData: JSONArray = saveFile!!["emoteData"] as JSONArray
@@ -172,7 +159,7 @@ class PlayerSaveParser(val player: Player) {
 
     fun parseHouse() {
         val houseData = saveFile!!["houseData"] as JSONObject
-        player.houseManager.parse(houseData)
+        player.houseManager.parse(houseData, player.version)
     }
 
     fun parseBankPin() {
@@ -192,9 +179,6 @@ class PlayerSaveParser(val player: Player) {
             val entry = MusicEntry.forId(s)
             player.musicPlayer.unlocked.put(entry.index, entry)
         }
-    }
-
-    fun parseMonitor() {
     }
 
     fun parseConfigs() {

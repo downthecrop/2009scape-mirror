@@ -6,20 +6,20 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
-import core.net.packet.out.ClearScenery
 import core.net.packet.out.ConstructScenery
 import core.net.packet.out.UpdateAreaPosition
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
 import content.data.Quests
+import core.game.world.map.Rotation
+import core.net.packet.out.ClearScenery.write
 
 fun doDoor(player: Player, scenery: Scenery) {
-    val d = if(scenery.rotation == 0 || scenery.rotation == 3) { -1 } else { 0 }
-    var direction = Direction.NORTH
-    if(scenery.rotation % 2 == 0) {
-        direction = if(player.location.x <= scenery.location.x + d) { Direction.EAST } else { Direction.WEST }
+    val d = if (scenery.rotation == Rotation.NORTH || scenery.rotation == Rotation.WEST) { -1 } else { 0 }
+    val direction = if (scenery.rotation.ordinal % 2 == 0) {
+        if (player.location.x <= scenery.location.x + d) { Direction.EAST } else { Direction.WEST }
     } else {
-        direction = if(player.location.y <= scenery.location.y + d) { Direction.NORTH } else { Direction.SOUTH }
+        if (player.location.y <= scenery.location.y + d) { Direction.NORTH } else { Direction.SOUTH }
     }
     ForceMovement.run(player,
         player.location,
@@ -66,11 +66,23 @@ class WitchavenLeverInteraction : InteractionListener {
             val buffer = UpdateAreaPosition.getChunkUpdateBuffer(player, RegionManager.getRegionChunk(player.location).currentBase)
             if(old) {
                 // TODO: This doesn't seem to properly make the lever return to the "down" position visually.
-                ClearScenery.write(buffer, upLever)
+                write(
+                    buffer,
+                    upLever.type,
+                    upLever.rotation.ordinal,
+                    upLever.getLocation().chunkOffsetX,
+                    upLever.getLocation().chunkOffsetY
+                )
                 ConstructScenery.write(buffer, downLever)
                 //PacketRepository.send(ClearScenery::class.java, BuildSceneryContext(player, downLever))
             } else {
-                ClearScenery.write(buffer, downLever)
+                write(
+                    buffer,
+                    downLever.type,
+                    downLever.rotation.ordinal,
+                    downLever.getLocation().chunkOffsetX,
+                    downLever.getLocation().chunkOffsetY
+                )
                 ConstructScenery.write(buffer, upLever)
                 //PacketRepository.send(ConstructScenery::class.java, BuildSceneryContext(player, upLever))
             }

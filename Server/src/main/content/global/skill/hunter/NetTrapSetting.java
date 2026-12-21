@@ -7,6 +7,7 @@ import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Location;
+import core.game.world.map.Rotation;
 import core.game.world.update.flag.context.Animation;
 
 import java.util.ArrayList;
@@ -67,7 +68,7 @@ public final class NetTrapSetting extends TrapSetting {
 		rotation = (int) netInfo[0];
 		increment = (int) netInfo[1];
 		x = (boolean) netInfo[2];
-		Scenery secondary = new Scenery(wrapper.getNetType().getNet(), object.getLocation().transform(x ? increment : 0, !x ? increment : 0, 0), rotation);
+		Scenery secondary = new Scenery(wrapper.getNetType().getNet(), object.getLocation().transform(x ? increment : 0, !x ? increment : 0, 0), 10, Rotation.values()[rotation]);
 		secondary = SceneryBuilder.add(secondary);
 		wrapper.setSecondary(secondary);
 		player.moveStep();

@@ -120,23 +120,23 @@ public final class ClimbActionHandler {
     public static Location getDestination(Scenery object) {
         int sizeX = object.getDefinition().sizeX;
         int sizeY = object.getDefinition().sizeY;
-        if (object.getRotation() % 2 != 0) {
+        if (object.getRotation().ordinal() % 2 != 0) {
             int switcher = sizeX;
             sizeX = sizeY;
             sizeY = switcher;
         }
-        Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation());
+        Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation().ordinal());
         if (dir != null) {
             return getDestination(object, sizeX, sizeY, dir, 0);
         }
-        switch (object.getRotation()) {
-            case 0:
+        switch (object.getRotation()) { // TODO: this is suspicious --- why are two of them swapped but not the other two?
+            case NORTH:
                 return getDestination(object, sizeX, sizeY, Direction.SOUTH, 0);
-            case 1:
+            case EAST:
                 return getDestination(object, sizeX, sizeY, Direction.EAST, 0);
-            case 2:
+            case SOUTH:
                 return getDestination(object, sizeX, sizeY, Direction.NORTH, 0);
-            case 3:
+            case WEST:
                 return getDestination(object, sizeX, sizeY, Direction.WEST, 0);
         }
         return null;

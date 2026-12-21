@@ -1,4 +1,5 @@
 import core.game.world.map.Region
+import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import org.junit.jupiter.api.Assertions
@@ -12,7 +13,7 @@ class RegionTests {
     @Test fun testRegionLoad() {
         val region = RegionManager.forId(12850)
         Region.load(region)
-        Assertions.assertNotEquals(0, region.objectCount, "Region has no objects! (Failed to parse?)")
+        Assertions.assertNotEquals(0, region.countObjects(), "Region has no objects! (Failed to parse?)")
     }
 
     @Test fun shouldHaveDifferentIdForDynamicCopy() {
@@ -33,7 +34,7 @@ class RegionTests {
         val dynamic = DynamicRegion.create(12850)
         Region.load(dynamic)
 
-        Assertions.assertEquals(true, dynamic.objectCount > 0, "Dynamic and standard have differing object counts!")
+        Assertions.assertEquals(true, dynamic.countObjects() > 0, "Dynamic and standard have differing object counts!")
     }
 
     @Test fun testObjectExistsInStandardRegion() {
@@ -61,8 +62,8 @@ class RegionTests {
         Region.load(dynamic)
         val targetLoc = dynamic.baseLocation.transform(23, 17, 0)
         Assertions.assertEquals(null, RegionManager.getObject(targetLoc), "Object exists pre-copy?")
-        val replacement = base.getChunks()[2][2][0]
-        dynamic.replaceChunk(0, 2, 2, replacement.copy(), base)
+        val source = base.chunks[2][2][0]!!
+        dynamic.replaceChunk(0, 2, 2, RegionChunk(source.base, source.rotation), source)
         Assertions.assertEquals(36782, RegionManager.getObject(targetLoc)?.id ?: -1, "Object does not exist at expected location!")
     }
 
@@ -73,33 +74,33 @@ class RegionTests {
         Region.load(dynamic, true)
         val targetLoc = dynamic.baseLocation.transform(23, 17, 0)
         Assertions.assertEquals(null, RegionManager.getObject(targetLoc), "Object exists pre-copy?")
-        val replacement = base.getChunks()[2][2][0]
-        dynamic.replaceChunk(0, 2, 2, replacement.copy(), base)
+        val source = base.chunks[2][2][0]!!
+        dynamic.replaceChunk(0, 2, 2, RegionChunk(source.base, source.rotation), source)
         Assertions.assertEquals(36782, RegionManager.getObject(targetLoc)?.id ?: -1, "Object does not exist at expected location!")
     }
 
     @Test fun testObjectExistsInCopiedChunkCopiedIntoBlankRegion() {
         val base = RegionManager.forId(12850)
-        val borders = DynamicRegion.reserveArea(8,8)
+        val borders = DynamicRegion.reserveArea(RegionChunk.SIZE, RegionChunk.SIZE)
         val dynamic = DynamicRegion(-1, borders.southWestX shr 6, borders.southWestY shr 6)
         dynamic.borders = borders
         RegionManager.addRegion(dynamic.id, dynamic)
         val targetLoc = dynamic.baseLocation.transform(23, 17, 0)
-        val replacement = base.getChunks()[2][2][0]
-        dynamic.replaceChunk(0, 2, 2, replacement.copy(), base)
+        val source = base.chunks[2][2][0]!!
+        dynamic.replaceChunk(0, 2, 2, RegionChunk(source.base, source.rotation), source)
         Assertions.assertEquals(36782, RegionManager.getObject(targetLoc)?.id ?: -1, "Object does not exist at expected location!")
     }
 
     @Test fun testObjectExistsInCopiedChunkInLinkedRegion() {
         val base = DynamicRegion.create(12850)
-        val borders = DynamicRegion.reserveArea(8,8)
+        val borders = DynamicRegion.reserveArea(RegionChunk.SIZE, RegionChunk.SIZE)
         val dynamic = DynamicRegion(-1, borders.southWestX shr 6, borders.southWestY shr 6)
         dynamic.borders = borders
         RegionManager.addRegion(dynamic.id, dynamic)
         val targetLoc = dynamic.baseLocation.transform(23, 17, 0)
-        val replacement = base.getChunks()[2][2][0]
-        dynamic.replaceChunk(0, 2, 2, replacement.copy(), base)
-        base.link(dynamic)
+        val source = base.chunks[2][2][0]!!
+        dynamic.replaceChunk(0, 2, 2, RegionChunk(source.base, source.rotation), source)
+        base.link(listOf(dynamic))
         Assertions.assertEquals(36782, RegionManager.getObject(targetLoc)?.id ?: -1, "Object does not exist at expected location!")
     }
 }

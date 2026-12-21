@@ -16,7 +16,7 @@ import core.game.world.GameWorld
 
 object BrimhavenUtils {
     fun getVineDestination(player: Player, node: Scenery): Location {
-        if (node.rotation % 2 != 0) {
+        if (node.rotation.ordinal % 2 != 0) {
             return if (player.location.x > node.location.x) {
                 node.location.transform(-1, 0, 0)
             } else node.location.transform(1, 0, 0)

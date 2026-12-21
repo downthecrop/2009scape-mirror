@@ -116,7 +116,9 @@ public final class PortalOptionPlugin extends OptionHandler {
 						player.sendMessage("<col=FF0000>Speak with an estate agent to change your house location.");
 						break;
 					}
-					player.getHouseManager().enter(player, buttonId == 2);
+					boolean buildingMode = buttonId == 2;
+					player.getHouseManager().constructInstance(buildingMode);
+					player.getHouseManager().enter(player, buildingMode);
 					break;
 				case 3:
 					if(player.getIronmanManager().isIronman()){

@@ -10,6 +10,7 @@ import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Location
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -38,7 +39,7 @@ class DoorGuardDialogue(player: Player? = null) : DialoguePlugin(player) {
             4 -> playerl(FacialExpression.NEUTRAL, "Okay, thanks.").also { stage++ }
             5 -> {
                 end()
-                handleMuseumDoor(player, getScenery(3264, 3441, 0))
+                handleMuseumDoor(player, getScenery(3264, 3441, 0, Layer.WALL))
             }
         }
         return true
@@ -75,7 +76,7 @@ class GateGuardDialogue(player: Player? = null) : DialoguePlugin(player) {
             )
             1 -> {
                 end()
-                handleMuseumDoor(player, getScenery(3261, 3446, 0))
+                handleMuseumDoor(player, getScenery(3261, 3446, 0, Layer.WALL))
             }
         }
         return true

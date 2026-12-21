@@ -6,6 +6,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Layer
+import core.game.node.scenery.MiniScenery
 import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
 import core.tools.Log
@@ -138,10 +139,7 @@ object RegionManager {
         if (!region.isHasFlags) {
             return false
         }
-        if (loc.chunk.flags.landscape == null) {
-            return false
-        }
-        return loc.chunk.flags.landscape[loc.chunkOffsetX][loc.chunkOffsetY]
+        return loc.chunk.clippingFlags.landscape[loc.chunkOffsetX][loc.chunkOffsetY]
     }
 
     /**
@@ -173,7 +171,7 @@ object RegionManager {
         if (projectile) {
             loc.chunk.projectileFlags.flag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
         } else {
-            loc.chunk.flags.flag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
+            loc.chunk.clippingFlags.flag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
         }
     }
 
@@ -206,7 +204,7 @@ object RegionManager {
         if (projectile) {
             loc.chunk.projectileFlags.unflag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
         } else {
-            loc.chunk.flags.unflag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
+            loc.chunk.clippingFlags.unflag(loc.chunkOffsetX, loc.chunkOffsetY, flag)
         }
     }
 
@@ -297,11 +295,13 @@ object RegionManager {
     /**
      * Gets the scenery on the current location.
      * @param l The location.
+     * @param layer The layer.
      * @return The scenery, or `null` if no object was found.
      */
     @JvmStatic
-    fun getObject(l: Location): Scenery? {
-        return getObject(l.x, l.y, l.z)
+    @JvmOverloads
+    fun getObject(l: Location, layer: Layer? = Layer.GROUND): Scenery? {
+        return getObject(l.x, l.y, l.z, layer)
     }
 
     /**
@@ -312,8 +312,9 @@ object RegionManager {
      * @return The scenery, or `null` if no object was found.
      */
     @JvmStatic
-    fun getObject(x: Int, y: Int, z: Int): Scenery? {
-        return getObject(x, y, z, -1, null)
+    @JvmOverloads
+    fun getObject(x: Int, y: Int, z: Int, layer: Layer? = Layer.GROUND): Scenery? {
+        return getObject(x, y, z, -1, layer)
     }
 
     /**
@@ -330,21 +331,18 @@ object RegionManager {
         val loc = Location(x, y, z)
         val region = forId(loc.regionId)
         Region.load(region)
-        val chunk = region.chunks[loc.chunkX][loc.chunkY][loc.z]
-        for (i in 0 until RegionChunk.ARRAY_SIZE) {
-            val obj = chunk.objects[loc.chunkOffsetX][loc.chunkOffsetY][i] ?: continue
-            if (objectId != -1 && obj.id != objectId) {
-                continue
-            }
-            if (layer != null && Layer.getLayer(obj.type) != layer) {
-                continue
-            }
-            if (!obj.isRenderable) {
-                continue
-            }
-            return obj
-        }
-        return null
+        val chunk = region.chunks[loc.chunkX][loc.chunkY][loc.z]!!
+        fun matches(x: Int, y: Int, id: Int, lr: Layer?, renderable: Boolean): Boolean =
+            x == loc.chunkOffsetX &&
+            y == loc.chunkOffsetY &&
+            (objectId == -1 || id == objectId) &&
+            (layer == null || lr == layer) &&
+            renderable
+        return chunk.objects.firstOrNull {
+            matches(it.location.chunkOffsetX, it.location.chunkOffsetY, it.id, it.layer, it.isRenderable)
+        } ?: chunk.staticObjects.firstOrNull {
+            matches(it.chunkOffsetX, it.chunkOffsetY, it.id, it.layer, true)
+        }?.toScenery(loc.chunkBase)
     }
 
     /**
@@ -355,7 +353,7 @@ object RegionManager {
     @JvmStatic
     fun getRegionChunk(l: Location): RegionChunk {
         val regionId = ((l.x shr 6) shl 8) or (l.y shr 6)
-        return forId(regionId).chunks[l.chunkX][l.chunkY][l.z]
+        return forId(regionId).chunks[l.chunkX][l.chunkY][l.z]!!
     }
 
     /**
@@ -494,24 +492,6 @@ object RegionManager {
             LOCK.unlock()
         }
     }
-
-    @JvmStatic
-    fun removeRegion(id: Int) {
-        if (lock.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
-            val r = REGION_CACHE.remove(id)
-            r?.flagInactive(true)
-            LOCK.unlock()
-        }
-    }
-
-    /**
-     * Gets the regionCache.
-     * @return The regionCache.
-     */
-    val regionCache: Map<Int, Region>
-       @JvmStatic get(){
-            return REGION_CACHE
-       }
 
     val lock: ReentrantLock
         @JvmStatic get() = LOCK

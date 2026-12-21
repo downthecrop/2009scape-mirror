@@ -6,9 +6,6 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionChunk;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.chunk.ItemUpdateFlag;
-import core.net.packet.PacketRepository;
-import core.net.packet.context.BuildItemContext;
-import core.net.packet.out.UpdateGroundItemAmount;
 import core.game.bots.AIRepository;
 
 import java.util.ArrayList;
@@ -33,7 +30,7 @@ public final class GroundItemManager {
 		return create(new GroundItem(item, location, null));
 	}
 
-	public static GroundItem create (Item item, Location location, int playerUid, int ticks) {
+	public static GroundItem create(Item item, Location location, int playerUid, int ticks) {
 		return create(new GroundItem(item, location, playerUid, ticks));
 	}
 
@@ -144,7 +141,8 @@ public final class GroundItemManager {
 		}
 		int oldAmount = g.getAmount();
 		g.setAmount(oldAmount + item.getAmount());
-		PacketRepository.send(UpdateGroundItemAmount.class, new BuildItemContext(p, g, oldAmount));
+		ItemUpdateFlag flag = new ItemUpdateFlag(g, ItemUpdateFlag.UPDATE_AMOUNT_TYPE, oldAmount);
+		g.getLocation().getChunk().flagUpdate(flag);
 		return g;
 	}
 
@@ -153,15 +151,14 @@ public final class GroundItemManager {
 	 */
 	public static void pulse() {
 		Object[] giArray = GROUND_ITEMS.toArray();
-		int size = giArray.length;
-		for (int i = 0; i < size; i++) {
-			GroundItem item = (GroundItem) giArray[i];
+		for (Object o : giArray) {
+			GroundItem item = (GroundItem) o;
 			if (item.isAutoSpawn()) {
 				continue;
 			}
 			if (!item.isActive()) {
 				GROUND_ITEMS.remove(item);
-				if(item.getDropper() != null) {
+				if (item.getDropper() != null) {
 					if (item.getDropper().isArtificial()) {
 						ArrayList<GroundItem> val = AIRepository.getItems(item.getDropper());
 						if (val != null)
@@ -169,10 +166,11 @@ public final class GroundItemManager {
 					}
 				}
 				if (!item.isRemoved()) {
-					RegionManager.getRegionChunk(item.getLocation()).remove(item);
+					item.getLocation().getChunk().remove(item);
 				}
 			} else if (!item.isRemainPrivate() && item.getDecayTime() - GameWorld.getTicks() == 100) {
-				RegionManager.getRegionChunk(item.getLocation()).flag(new ItemUpdateFlag(item, ItemUpdateFlag.CONSTRUCT_TYPE));
+				ItemUpdateFlag flag = new ItemUpdateFlag(item, ItemUpdateFlag.PUBLICIZE_TYPE);
+				item.getLocation().getChunk().flagUpdate(flag);
 			}
 		}
 	}

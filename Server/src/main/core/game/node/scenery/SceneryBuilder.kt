@@ -6,6 +6,7 @@ import core.api.queueWorldScript
 import core.api.stopExecutingWorldScript
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
+import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager.getRegionChunk
 import core.game.world.map.build.LandscapeParser
 import core.game.world.update.flag.chunk.ObjectUpdateFlag
@@ -27,15 +28,26 @@ object SceneryBuilder {
     }
 
     /**
-     * Replaces the object client sided alone.
+     * A very basic internal function to permanently replace MiniScenery.
+     * @param remove the miniscenery
+     * @param construct the replacement
+     * @chunk the chunk
+     */
+    fun replace(remove: MiniScenery, construct: MiniScenery, chunk: RegionChunk) {
+        LandscapeParser.removeScenery(remove, chunk) ?: return
+        LandscapeParser.addScenery(construct, chunk)
+    }
+
+    /**
+     * Replaces the object client-side only.
      * @param remove The object to remove.
      * @param construct The object to replace with.
      * @param restoreTicks The restoration ticks.
      * @return `True` if successful.
      */
     private fun replaceClientSide(remove: Scenery, construct: Scenery, restoreTicks: Int): Boolean {
-        getRegionChunk(remove.getLocation()).flag(ObjectUpdateFlag(remove, true))
-        getRegionChunk(construct.getLocation()).flag(ObjectUpdateFlag(construct, false))
+        getRegionChunk(remove.location).flagUpdate(ObjectUpdateFlag(remove, true))
+        getRegionChunk(construct.location).flagUpdate(ObjectUpdateFlag(construct, false))
         if (restoreTicks > 0) {
             queueWorldScript(restoreTicks) { _ ->
                 replaceClientSide(construct, remove, -1)
@@ -50,11 +62,13 @@ object SceneryBuilder {
      * @param remove The object to remove.
      * @param construct The object to add.
      * @param restoreTicks The amount of ticks before the object gets restored.
+     * @param clip If clipping should be adjusted.
+     * @param restoreTo The object to restore it to when the timer has run out.
      * @return `True` if successful.
      */
     @JvmStatic
     @JvmOverloads
-    fun replace(remove: Scenery, construct: Scenery, restoreTicks: Int, clip: Boolean = true): Boolean {
+    fun replace(remove: Scenery, construct: Scenery, restoreTicks: Int, clip: Boolean = true, restoreTo: Scenery = remove): Boolean {
         if (!clip) {
             return replaceClientSide(remove, construct, restoreTicks)
         }
@@ -67,7 +81,7 @@ object SceneryBuilder {
             return true
         }
         val restoreAt = getWorldTicks() + restoreTicks
-        SceneryRestoreTimer.replacementMap[construct] = current to restoreAt
+        SceneryRestoreTimer.replacementMap[construct] = restoreTo to restoreAt
         val timer = getOrStartWorldTimer("SceneryRestoreTimer")
         if (timer.nextExecution > restoreAt) {
             timer.nextExecution = restoreAt
@@ -149,7 +163,7 @@ object SceneryBuilder {
             if (o == null) {
                 continue
             }
-            getRegionChunk(o.location).flag(ObjectUpdateFlag(o, !o.isActive))
+            getRegionChunk(o.location).flagUpdate(ObjectUpdateFlag(o, !o.isActive))
         }
     }
 }

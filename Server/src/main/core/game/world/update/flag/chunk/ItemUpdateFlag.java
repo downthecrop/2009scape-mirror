@@ -14,7 +14,6 @@ import core.net.packet.out.UpdateGroundItemAmount;
  * @author Emperor
  */
 public final class ItemUpdateFlag extends UpdateFlag<Object> {
-
 	/**
 	 * The construct update type.
 	 */
@@ -31,6 +30,11 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 	public static final int UPDATE_AMOUNT_TYPE = 2;
 
 	/**
+	 * The publicize type.
+	 */
+	public static final int PUBLICIZE_TYPE = 3;
+
+	/**
 	 * The ground item to update.
 	 */
 	private final GroundItem item;
@@ -43,7 +47,7 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 	/**
 	 * The old amount.
 	 */
-	private int oldAmount;
+	private final int oldAmount;
 
 	/**
 	 * Constructs a new {@code ItemContext} {@code Object}.
@@ -68,45 +72,28 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 
 	@Override
 	public void writeDynamic(IoBuffer buffer, Entity e) {
-		if (!isRemove() && item.droppedBy((Player) e)) {
-			return;
+		boolean mine = item.droppedBy((Player) e);
+		if (item.isPrivate() && !mine) {
+			return; // nobody but the dropper sees private items (construct, remove or amount)
+		}
+		if (type == PUBLICIZE_TYPE && mine) {
+			return; // dropper has had it all along
 		}
 		write(buffer);
 	}
 
 	@Override
 	public void write(IoBuffer buffer) {
-		if (isRemove()) {
-			ClearGroundItem.write(buffer, item);
-		} else if (isConstruct()) {
-			ConstructGroundItem.write(buffer, item);
-		} else {
-			UpdateGroundItemAmount.write(buffer, item, oldAmount);
+		switch (type) {
+			case REMOVE_TYPE:
+				ClearGroundItem.write(buffer, item);
+				return;
+			case UPDATE_AMOUNT_TYPE:
+				UpdateGroundItemAmount.write(buffer, item, oldAmount);
+				return;
+			default:
+				ConstructGroundItem.write(buffer, item);
 		}
-	}
-
-	/**
-	 * Checks if we're removing the ground item.
-	 * @return {@code True} if so.
-	 */
-	public boolean isRemove() {
-		return type == REMOVE_TYPE;
-	}
-
-	/**
-	 * Checks if we're constructing the ground item.
-	 * @return {@code True} if so.
-	 */
-	public boolean isConstruct() {
-		return type == CONSTRUCT_TYPE;
-	}
-
-	/**
-	 * Checks if we're removing the ground item.
-	 * @return {@code True} if so.
-	 */
-	public boolean isAmountUpdate() {
-		return type == UPDATE_AMOUNT_TYPE;
 	}
 
 	@Override
@@ -118,5 +105,4 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 	public int ordinal() {
 		return 1;
 	}
-
 }

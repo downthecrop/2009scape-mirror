@@ -24,7 +24,7 @@ class MuddyChestHandler : InteractionListener {
             if(player.inventory.containsItem(key)){
                 player.inventory.remove(key)
                 player.animator.animate(Animation(536))
-                SceneryBuilder.replace(node.asScenery(), Scenery(171, node.location, node.asScenery().rotation),3)
+                SceneryBuilder.replace(node.asScenery(), node.asScenery().transform(171),3)
                 for(item in chestLoot){
                     if(!player.inventory.add(item)) GroundItemManager.create(item,player)
                 }

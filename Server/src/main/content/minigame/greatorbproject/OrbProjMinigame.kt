@@ -14,6 +14,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.RegionManager
+import core.game.world.map.Rotation
 import core.game.world.map.zone.ZoneBorders
 import core.tools.RandomFunction
 import org.rs09.consts.*
@@ -177,7 +178,7 @@ class OrbProjMinigame : InteractionListener, TickListener, LogoutListener, MapAr
                 Scenery.BARRIER_38378
             }
 
-            val newBarrier = addScenery(barrierId, player.location, 0, 10)
+            val newBarrier = addScenery(barrierId, player.location, Rotation.NORTH, 10)
 
             animate(player, BARRIER_UP)
             setAttribute(player, ATTR_ACTIVE_BARRIER, newBarrier)

@@ -1,6 +1,7 @@
 package core.net.packet.context;
 
 import core.game.node.entity.player.Player;
+import core.game.world.map.Location;
 import core.net.packet.Context;
 
 /**
@@ -8,7 +9,6 @@ import core.net.packet.Context;
  * @author Emperor
  */
 public class SceneGraphContext implements Context {
-
 	/**
 	 * The player.
 	 */
@@ -20,13 +20,20 @@ public class SceneGraphContext implements Context {
 	private final boolean login;
 
 	/**
+	 * The chunk around which the scene graph is to be centered.
+	 */
+	private final Location center;
+
+	/**
 	 * Constructs a new {@code SceneGraphContext} {@code Object}.
 	 * @param player The player.
 	 * @param login If we are logging in.
+	 * @param center The chunk around which the scene graph is to be centered
 	 */
-	public SceneGraphContext(Player player, boolean login) {
+	public SceneGraphContext(Player player, boolean login, Location center) {
 		this.player = player;
 		this.login = login;
+		this.center = center;
 	}
 
 	@Override
@@ -42,4 +49,11 @@ public class SceneGraphContext implements Context {
 		return login;
 	}
 
+	/**
+	 * Gets the center.
+	 * @return The center.
+	 */
+	public Location getCenter() {
+		return center;
+	}
 }

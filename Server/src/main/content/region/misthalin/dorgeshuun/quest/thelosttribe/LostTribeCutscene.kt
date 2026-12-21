@@ -10,6 +10,7 @@ import core.game.node.entity.player.link.emote.Emotes
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.dialogue.FacialExpression
+import core.game.node.scenery.Layer
 
 class LostTribeCutscene(player: Player) : Cutscene(player) {
     override fun setup() {
@@ -42,7 +43,7 @@ class LostTribeCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(6)
             }
             3 -> {
-                handleDoor(player, getObject(7, 17)!!)
+                handleDoor(player, getObject(7, 17, 0, Layer.WALL)!!)
                 timedUpdate(3)
             }
             4 -> {

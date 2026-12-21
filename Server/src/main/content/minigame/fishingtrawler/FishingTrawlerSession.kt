@@ -9,6 +9,7 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.node.scenery.Layer
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
@@ -22,6 +23,8 @@ import org.rs09.consts.Items
 import core.game.system.command.sets.FISHING_TRAWLER_GAMES_WON
 import core.game.system.command.sets.FISHING_TRAWLER_SHIPS_SANK
 import core.game.system.command.sets.STATS_BASE
+import core.game.world.map.RegionManager
+import core.game.world.map.Rotation
 import core.tools.secondsToTicks
 import core.tools.ticksToSeconds
 import java.util.concurrent.TimeUnit
@@ -89,7 +92,7 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
 
     fun swapBoatType(fromRegion: Int){
         val newRegion = DynamicRegion.create(fromRegion)
-        GameWorld.Pulser.submit(SwapBoatPulse(players,newRegion))
+        GameWorld.Pulser.submit(SwapBoatPulse(players, newRegion))
     }
 
     class SwapBoatPulse(val playerList: ArrayList<Player>,val newRegion: DynamicRegion) : Pulse(3){
@@ -251,8 +254,11 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
     fun spawnHole(){
         if(hole_locations.isEmpty() && used_locations.isEmpty()) return
         val holeLocation = hole_locations.random().also { hole_locations.remove(it) }
-        if(!SceneryBuilder.replace(Scenery(PATCHED_ID, holeLocation), Scenery(LEAKING_ID, holeLocation, if (holeLocation.y == HOLE_NORTH_Y) 1 else 3)) && !SceneryBuilder.replace(Scenery(2177, holeLocation), Scenery(LEAKING_ID, holeLocation, if (holeLocation.y == HOLE_NORTH_Y) 1 else 3))) {
+        val current = RegionManager.getObject(holeLocation, Layer.GROUND)
+        if (current == null) {
             maxHoles -= 1
+        } else {
+            replaceScenery(current, LEAKING_ID, -1)
         }
     }
 
@@ -262,7 +268,7 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
 
     fun repairHole(player: Player,obj: Scenery){
         if(player.inventory.remove(Item(Items.SWAMP_PASTE_1941))){
-            SceneryBuilder.replace(obj, Scenery(PATCHED_ID, obj.location, obj.rotation))
+            SceneryBuilder.replace(obj, obj.transform(PATCHED_ID))
             hole_locations.add(obj.location)
             if(RandomFunction.random(100) <= 30){
                 murphy?.sendChat("That's the stuff! Fill those holes!")

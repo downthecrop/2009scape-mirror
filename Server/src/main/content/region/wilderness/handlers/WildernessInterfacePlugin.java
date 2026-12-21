@@ -56,7 +56,7 @@ public final class WildernessInterfacePlugin extends ComponentPlugin {
 		Location l = ditch.getLocation();
 		int x = player.getLocation().getX();
 		int y = player.getLocation().getY();
-		if (ditch.getRotation() % 2 == 0) {
+		if (ditch.getRotation().ordinal() % 2 == 0) {
 			if (y <= l.getY()) {
 				ForceMovement.run(player, Location.create(x, l.getY() - 1, 0), Location.create(x, l.getY() + 2, 0), ANIMATION, 20).setEndAnimation(null);
 			} else {
@@ -81,7 +81,7 @@ public final class WildernessInterfacePlugin extends ComponentPlugin {
 		Location l = ditch.getLocation();
 		int x = player.getLocation().getX();
 		int y = player.getLocation().getY();
-		if (ditch.getRotation() % 2 == 0) {
+		if (ditch.getRotation().ordinal() % 2 == 0) {
 			if (y <= l.getY()) {
 				ForceMovement.run(player, Location.create(x, l.getY() - 1, 0), Location.create(x, l.getY() + 2, 0), ANIMATION, 20).setEndAnimation(null);
 			} else {

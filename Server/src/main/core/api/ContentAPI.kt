@@ -71,6 +71,7 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
+import core.game.world.map.Rotation
 import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
@@ -81,8 +82,10 @@ import core.game.world.update.flag.chunk.AnimateObjectUpdateFlag
 import core.game.world.update.flag.context.*
 import core.net.packet.PacketRepository
 import core.net.packet.context.DefaultContext
+import core.net.packet.context.MinimapStateContext
 import core.net.packet.context.MusicContext
 import core.net.packet.out.AudioPacket
+import core.net.packet.out.MinimapState
 import core.net.packet.out.MusicPacket
 import core.tools.*
 import org.rs09.consts.Items
@@ -151,12 +154,21 @@ fun hasLevelStat(player: Player, skill: Int, level: Int): Boolean {
  * @param loc The tile's location.
  */
 fun isFreeTile(loc: Location): Boolean {
-    for (objList in arrayOf(loc.chunk.statObjects, loc.chunk.objects)) {
-        val ground = objList[loc.chunkOffsetX][loc.chunkOffsetY][Layer.GROUND.ordinal]
+    for (dynamic in arrayOf(false, true)) {
+        val ground: Any?
+        val wall: Scenery?
+        if (dynamic) {
+            val objs = loc.chunk.referenceObjects.filter { it.chunkOffsetX == loc.chunkOffsetX && it.chunkOffsetY == loc.chunkOffsetY }
+            ground = objs.firstOrNull { it.layer == Layer.GROUND }
+            wall   = objs.firstOrNull { it.layer == Layer.WALL   }?.toScenery(loc.chunkBase)
+        } else {
+            val objs = loc.chunk.objects.filter { it.location.chunkOffsetX == loc.chunkOffsetX && it.location.chunkOffsetY == loc.chunkOffsetY }
+            ground = objs.firstOrNull { it.layer == Layer.GROUND }
+            wall   = objs.firstOrNull { it.layer == Layer.WALL   }
+        }
         if (ground != null) {
             return false
         }
-        val wall = objList[loc.chunkOffsetX][loc.chunkOffsetY][Layer.WALL.ordinal]
         if (wall?.definition?.hasOptions(false) == true) {
             return false
         }
@@ -737,13 +749,13 @@ fun replaceScenery(toReplace: Scenery, with: Int, forTicks: Int, loc: Location? 
  * @param type the type of the scenery (default 22)
  * @return the created scenery
 */
-fun addScenery (sceneryId: Int, location: Location, rotation: Int = 0, type: Int = 22) : Scenery {
+fun addScenery(sceneryId: Int, location: Location, rotation: Rotation = Rotation.NORTH, type: Int = 22) : Scenery {
     val scenery = Scenery(sceneryId, location, type, rotation)
     SceneryBuilder.add(scenery)
     return scenery
 }
 
-fun addScenery (scenery: Scenery) {
+fun addScenery(scenery: Scenery) {
     SceneryBuilder.add(scenery)
 }
 
@@ -763,27 +775,16 @@ fun removeScenery(scenery: Scenery) {
  * @Param rotation the Direction of the rotation it should use. Direction.NORTH, Direction.SOUTH, etc
  * @param loc the location to move the new object to if necessary. Defaults to null.
  * @param clip whether to replace only client-side; defaults no, which means the door will clip. Ignored for permanent replacements.
+ * @param restoreTo the Scenery to restore the scenery to when the temporary replacement timer has run out. Should be, and is by default, the same as `toReplace`. Ignored if `forTicks` < 1.
  * @return The replaced object, or null if the replacement failed.
- * TODO: rotation is wrong: rotation in SceneryBuilder uses an Int 4 cardinals 0,1,2,3, and not Direction 8 cardinals.
  */
-fun replaceScenery(toReplace: Scenery, with: Int, forTicks: Int, rotation: Direction, loc: Location? = null, clip: Boolean = true): Scenery? {
+fun replaceScenery(toReplace: Scenery, with: Int, forTicks: Int, rotation: Rotation, loc: Location? = null, clip: Boolean = true, restoreTo: Scenery = toReplace): Scenery? {
     val newLoc = loc ?: toReplace.location
-    val rot = when (rotation) {
-        // TODO: MAPPING IS COMPLETELY WRONG BUT SHIT DEPENDS ON IT
-        Direction.NORTH_WEST -> 0
-        Direction.NORTH -> 1
-        Direction.NORTH_EAST -> 2
-        Direction.EAST -> 4
-        Direction.SOUTH_EAST -> 7
-        Direction.SOUTH -> 6
-        Direction.SOUTH_WEST -> 5
-        Direction.WEST -> 3
-    }
-    val replacement = toReplace.transform(with, rot, newLoc)
+    val replacement = toReplace.transform(with, rotation, newLoc)
     val success = if (forTicks == -1) {
         SceneryBuilder.replace(toReplace, replacement)
     } else {
-        SceneryBuilder.replace(toReplace, replacement, forTicks, clip)
+        SceneryBuilder.replace(toReplace, replacement, forTicks, clip, restoreTo)
     }
     return if (success) replacement else null
 }
@@ -909,7 +910,7 @@ fun animateScenery(player: Player, obj: Scenery, animationId: Int, global: Boole
 fun animateScenery(obj: Scenery, animationId: Int) {
     val animation = Animation(animationId)
     animation.setObject(obj)
-    getRegionChunk(obj.location).flag(AnimateObjectUpdateFlag(animation))
+    getRegionChunk(obj.location).flagUpdate(AnimateObjectUpdateFlag(animation))
 }
 
 /**
@@ -1172,7 +1173,7 @@ fun playHurtAudio(player: Player, delay: Int = 0) {
  * @param dialogue either the dialogue key or an instance of a DialogueFile
  * @param args various args to pass to the opened dialogue
  */
-fun openDialogue(player: Player, dialogue: Any, vararg args: Any) {
+fun openDialogue(player: Player, dialogue: Any, vararg args: Any?) {
     player.dialogueInterpreter.close()
     when (dialogue) {
         is Int -> player.dialogueInterpreter.open(dialogue, *args)
@@ -1208,17 +1209,20 @@ fun findNPC(id: Int): NPC? {
  * @param x the X coordinate to use
  * @param y the Y coordinate to use
  * @param z the Z coordinate to use
+ * @param layer the layer to use
  */
-fun getScenery(x: Int, y: Int, z: Int): Scenery? {
-    return RegionManager.getObject(x, y, z)
+@JvmOverloads
+fun getScenery(x: Int, y: Int, z: Int, layer: Layer = Layer.GROUND): Scenery? {
+    return RegionManager.getObject(x, y, z, layer)
 }
 
 /**
  * Gets the spawned scenery from the world map using the given Location object.
  * @param loc the Location object to use.
  */
-fun getScenery(loc: Location): Scenery? {
-    return RegionManager.getObject(loc)
+@JvmOverloads
+fun getScenery(loc: Location, layer: Layer = Layer.GROUND): Scenery? {
+    return RegionManager.getObject(loc, layer)
 }
 
 /**
@@ -2129,6 +2133,15 @@ fun sendPlayerDialogue(player: Player, msg: String, expr: core.game.dialogue.Fac
 }
 
 /**
+ * Sends a minimap state.
+ * @param player the player to send the packet to
+ * @param state A member of the MinimapStateContext.States enum (FULLY_VISIBLE, ONLY_DOTS, BLANK)
+ */
+fun sendMinimapState(player: Player, state: MinimapStateContext.States) {
+    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, state))
+}
+
+/**
  * Sends a player model to a specific interface child
  * @param player the player to send the packet to and whose model to use
  * @param iface the ID of the interface to send it to
@@ -2139,15 +2152,14 @@ fun sendPlayerOnInterface(player: Player, iface: Int, child: Int) {
 }
 
 /**
- * Sends a dialogue that uses the npc's chathead.
+ * Sends a dialogue that uses the NPC's chathead.
  * @param player the player to send the dialogue to
  * @param npc the ID of the NPC to use for the chathead
  * @param msg the message to send.
  * @param expr the FacialExpression to use. An enum exists for these called FacialExpression. Defaults to FacialExpression.NEUTRAL
  * @param hide should the continue button be hidden?
  */
-fun sendNPCDialogue(player: Player, npc: Int, msg: String, expr: core.game.dialogue.FacialExpression = core.game.dialogue.FacialExpression.NEUTRAL,
-                    hide: Boolean = false) {
+fun sendNPCDialogue(player: Player, npc: Int, msg: String, expr: core.game.dialogue.FacialExpression = core.game.dialogue.FacialExpression.NEUTRAL, hide: Boolean = false) {
     player.dialogueInterpreter.sendDialogues(npc, expr, hide,  *splitLines(msg))
 }
 
@@ -3153,7 +3165,6 @@ fun getBankAccountName(player: Player, invert: Boolean = false): String {
 
 /**
  * Opens a shop for the given NPC in the provided player's context.
- *
  * @author vddCore
  * @param player The player serving as the shop context.
  * @param npc The NPC ID whose shop to open.
@@ -3366,7 +3377,7 @@ fun logWithStack(origin: Class<*>, type: Log, message: String) {
  * @param e The exception you wish to convert.
  * @return a string with the full stack trace of the exception
 **/
-fun exceptionToString (e: Exception) : String {
+fun exceptionToString (e: Throwable) : String {
     val sw = StringWriter()
     val pw = PrintWriter(sw)
     e.printStackTrace(pw)

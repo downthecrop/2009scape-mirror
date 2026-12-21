@@ -32,7 +32,7 @@ class SeaweedNetHandler : InteractionListener {
                             }
                             1 -> {
                                 if (addItem(player, Items.SEAWEED_401)) {
-                                    SceneryBuilder.replace(node.asScenery(), Scenery(EMPTY_NET, node.location, node.asScenery().rotation),5)  // osrs wiki says 3 second respawn timer
+                                    SceneryBuilder.replace(node.asScenery(), node.asScenery().transform(EMPTY_NET), 5) // osrs wiki says 3 second respawn timer
                                 }
                                 return true
                             }

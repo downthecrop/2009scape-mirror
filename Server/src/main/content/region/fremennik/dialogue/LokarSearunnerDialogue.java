@@ -7,11 +7,12 @@ import core.game.node.entity.player.Player;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
-import core.net.packet.PacketRepository;
 import core.net.packet.context.MinimapStateContext;
 import core.plugin.Initializable;
-import core.net.packet.out.MinimapState;
 import static core.api.ContentAPIKt.hasRequirement;
+import static core.api.ContentAPIKt.sendMinimapState;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 import content.data.Quests;
 
 /**
@@ -125,13 +126,13 @@ public class LokarSearunnerDialogue extends DialoguePlugin {
 					player.getInterfaceManager().openOverlay(new Component(115));
 					break;
 				case 3:
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+					sendMinimapState(player, MinimapStateContext.States.BLANK);
 					break;
 				case 4:
 					player.getProperties().setTeleportLocation(location);
 					break;
 				case 5:
-					PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+					sendMinimapState(player, FULLY_VISIBLE);
 					player.getInterfaceManager().close();
 					player.getInterfaceManager().closeOverlay();
 					player.unlock();

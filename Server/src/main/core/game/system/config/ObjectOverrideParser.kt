@@ -6,6 +6,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.Rotation
 import core.tools.Log
 import org.json.simple.JSONArray
 import org.json.simple.JSONObject
@@ -30,15 +31,11 @@ class ObjectOverrideParser {
 
                 // Now create a Scenery object and assign it to its region
                 val rotation = when (direction) {
-                    "ne" -> Direction.NORTH_EAST
-                    "nw" -> Direction.NORTH_WEST
-                    "w"  -> Direction.WEST
-                    "e"  -> Direction.EAST
-                    "sw" -> Direction.SOUTH_WEST
-                    "se" -> Direction.SOUTH_EAST
-                    "s"  -> Direction.SOUTH
-                    else -> Direction.NORTH
-                }.ordinal
+                    "w"  -> Rotation.WEST
+                    "e"  -> Rotation.EAST
+                    "s"  -> Rotation.SOUTH
+                    else -> Rotation.NORTH
+                }
                 val obj = Scenery(id, loc, type, rotation)
                 val region = RegionManager.forId(loc.regionId)
                 when (mode) {

@@ -7,6 +7,7 @@ import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.world.GameWorld.ticks
 import core.game.world.map.RegionManager.getObject
+import core.game.world.map.Rotation
 import core.tools.RandomFunction
 import org.rs09.consts.Animations
 import org.rs09.consts.Items
@@ -53,7 +54,7 @@ class MithrilSeedsListener : InteractionListener {
                     in 998..999 -> SceneryObj.FLOWERS_2988 // black flowers, 2/1001
                     else        -> SceneryObj.FLOWERS_2987 // white flowers, 1/1001
                 }
-                val thisFlower = addScenery(flowerObj, flowerLoc, 0, 10)
+                val thisFlower = addScenery(flowerObj, flowerLoc, Rotation.NORTH, 10)
                 sendMessage(player, "You open the small mithril case and drop a seed by your feet.")
                 setAttribute(player, ATTRIBUTE_DELAY, ticks + 3)
                 animate(player, Animations.HUMAN_BURYING_BONES_827)

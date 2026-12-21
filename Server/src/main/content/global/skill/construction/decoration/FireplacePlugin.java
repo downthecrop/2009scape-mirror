@@ -54,7 +54,7 @@ public final class FireplacePlugin extends OptionHandler {
 				}
 				player.getInventory().remove(new Item(Items.LOGS_1511));
 				player.getSkills().addExperience(Skills.FIREMAKING, 80);
-				SceneryBuilder.replace(new Scenery(obj.getId(), obj.getLocation()), new Scenery(obj.getId() + 1, obj.getLocation(), obj.getRotation()), 1000);
+				SceneryBuilder.replace(new Scenery(obj.getId(), obj.getLocation()), new Scenery(obj.getId() + 1, obj.getLocation(), obj.getType(), obj.getRotation()), 1000);
 				player.sendMessage("You light the fireplace.");
 				return true;
 			}

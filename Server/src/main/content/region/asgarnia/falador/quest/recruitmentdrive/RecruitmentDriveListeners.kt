@@ -2,6 +2,7 @@ package content.region.asgarnia.falador.quest.recruitmentdrive
 
 import content.data.Quests
 import core.api.*
+import core.api.sendMinimapState
 import core.game.activity.Cutscene
 import core.game.dialogue.FacialExpression
 import core.game.interaction.IntType
@@ -13,9 +14,7 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
-import core.net.packet.PacketRepository
 import core.net.packet.context.MinimapStateContext
-import core.net.packet.out.MinimapState
 import org.rs09.consts.*
 
 class RecruitmentDriveListeners : InteractionListener {
@@ -146,7 +145,7 @@ class RecruitmentDriveListeners : InteractionListener {
             when (stage) {
                 0 -> {
                     fadeToBlack()
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                    sendMinimapState(player, MinimapStateContext.States.BLANK)
                     timedUpdate(6)
                 }
                 1 -> {
@@ -164,7 +163,7 @@ class RecruitmentDriveListeners : InteractionListener {
                 4 -> {
                     player.inventory.clear()
                     player.equipment.clear()
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                    sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                     dialogueClose()
                     endWithoutFade {
                         val currentStage = getAttribute(player, RecruitmentDrive.attributeStageArray[0], 0)
@@ -209,7 +208,7 @@ class RecruitmentDriveListeners : InteractionListener {
                 0 -> {
                     closeDialogue(player)
                     fadeToBlack()
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                    sendMinimapState(player, MinimapStateContext.States.BLANK)
                     timedUpdate(6)
                 }
                 1 -> {
@@ -226,7 +225,7 @@ class RecruitmentDriveListeners : InteractionListener {
                                 return@queueScript delayScript(player, 2)
                             }
                             1 -> {
-                                PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                                sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                                 openDialogue(player, SirTiffyCashienFailedDialogueFile(), NPC(NPCs.SIR_TIFFY_CASHIEN_2290))
                                 return@queueScript stopExecuting(player)
                             }
@@ -257,13 +256,13 @@ class RecruitmentDriveListeners : InteractionListener {
                     }
                     closeDialogue(player)
                     fadeToBlack()
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 2))
+                    sendMinimapState(player, MinimapStateContext.States.BLANK)
                     timedUpdate(6)
                 }
                 1 -> {
                     player.inventory.clear()
                     player.equipment.clear()
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
+                    sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
                     queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
                         when (stage) {
                             0 -> {
@@ -306,7 +305,7 @@ class RecruitmentDriveListeners : InteractionListener {
                 entity.interfaceManager.openDefaultTabs()
                 // Teleport you out if you log out. You should do this in one sitting.
                 if (logout) {
-                    PacketRepository.send(MinimapState::class.java, MinimapStateContext(entity, 0))
+                    sendMinimapState(entity, MinimapStateContext.States.FULLY_VISIBLE)
                     teleport(entity, Location(2996, 3375))
                 }
             }

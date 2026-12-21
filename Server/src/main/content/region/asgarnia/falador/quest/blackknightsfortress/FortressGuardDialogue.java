@@ -8,6 +8,7 @@ import core.game.dialogue.FacialExpression;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.plugin.Initializable;
 import core.game.world.map.RegionManager;
@@ -201,7 +202,7 @@ public class FortressGuardDialogue extends DialoguePlugin {
 			break;
 		case 54:
 			end();
-			final Scenery object = RegionManager.getObject(3020, 3515, 0);
+			final Scenery object = RegionManager.getObject(3020, 3515, 0, Layer.WALL);
 			ContentAPIKt.handleAutowalkDoor(player, object);
 			List<NPC> npcs = RegionManager.getLocalNPCs(player.getLocation());
 			for (NPC npc : npcs) {

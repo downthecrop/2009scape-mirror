@@ -106,7 +106,7 @@ public class GroundItem extends Item {
 
 	@Override
 	public boolean isActive() {
-		return removed || GameWorld.getTicks() < decayTime;
+		return !removed && GameWorld.getTicks() < decayTime;
 	}
 
 	/**

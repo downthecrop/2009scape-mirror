@@ -21,7 +21,10 @@ import static core.api.ContentAPIKt.*;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.plugin.ClassScanner;
+import org.rs09.consts.Animations;
 import org.rs09.consts.Items;
+
+import static core.api.ContentAPIKt.animate;
 
 /**
  * Handles the clockmakers bench in the workshop
@@ -40,12 +43,12 @@ public class ClockmakersBenchPlugin extends OptionHandler {
 	 */
 	private enum Craftable {
 		
-		TOY_HORSEY(2520, 10, BuildingUtils.PLANK),
+		TOY_HORSEY(2520, 10, new Item(Items.PLANK_960)),
 		CLOCKWORK(8792, 8, new Item(Items.STEEL_BAR_2353)),
-		TOY_SOLDIER(7759, 13, BuildingUtils.PLANK, new Item(Items.CLOCKWORK_8792)),
-		TOY_DOLL(7763, 18, BuildingUtils.PLANK, new Item(Items.CLOCKWORK_8792)),
-		TOY_MOUSE(7767, 33, BuildingUtils.PLANK, new Item(Items.CLOCKWORK_8792)),
-		TOY_CAT(7771, 85, BuildingUtils.PLANK, new Item(Items.CLOCKWORK_8792)),
+		TOY_SOLDIER(7759, 13, new Item(Items.PLANK_960), new Item(Items.CLOCKWORK_8792)),
+		TOY_DOLL(7763, 18, new Item(Items.PLANK_960), new Item(Items.CLOCKWORK_8792)),
+		TOY_MOUSE(7767, 33, new Item(Items.PLANK_960), new Item(Items.CLOCKWORK_8792)),
+		TOY_CAT(7771, 85, new Item(Items.PLANK_960), new Item(Items.CLOCKWORK_8792)),
 		WATCH(2575, 28, new Item(Items.CLOCKWORK_8792), new Item(Items.STEEL_BAR_2353)),
 		SEXTANT(2574, 23, new Item(Items.STEEL_BAR_2353));
 		
@@ -236,7 +239,7 @@ public class ClockmakersBenchPlugin extends OptionHandler {
 				}
 				player.getSkills().addExperience(Skills.CRAFTING, 15);
 				player.getInventory().add(new Item(c.itemId, 1));
-				player.animate(BuildingUtils.BUILD_MID_ANIM);
+				animate(player, Animations.HUMAN_BUILD_DECORATION_MID_3676, false);
 				interpreter.sendDialogue("You made a " + ItemDefinition.forId(c.itemId).getName() + "!");
 			}
 		}

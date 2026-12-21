@@ -13,6 +13,7 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.npc.NPC
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.ticksToCycles
@@ -143,7 +144,7 @@ class WaterfallListeners : InteractionListener {
                         replaceScenery(getScenery(locRock)!!, SceneryObj.ROCK_1997, -1)
                         for (y in ropeYSpan[0]..ropeYSpan[6]) {
                             if (getScenery(Location(locRock.x, y))?.id != SceneryObj.ROPE_1998) {
-                                addScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, y), 10, 0))
+                                addScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, y), 10, Rotation.NORTH))
                             }
                         }
                         face(player, locRock)
@@ -154,7 +155,7 @@ class WaterfallListeners : InteractionListener {
                         return@queueScript keepRunning(player)
                     }
                     in 1..6 -> {
-                        removeScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, ropeYSpan[7 - stage]), 10, 0))
+                        removeScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, ropeYSpan[7 - stage]), 10, Rotation.NORTH))
                         if (stage == 1 && getScenery(locRock.x, ropeYSpan[6], 0) == null) {
                             addScenery(SceneryObj.RIVER_10283, Location(locRock.x, ropeYSpan[6]))
                         }
@@ -165,7 +166,7 @@ class WaterfallListeners : InteractionListener {
                             player, -1, player.location, locInFrontOfRock.transform(1, -1, 0), null, 0.0, null
                         )
                         replaceScenery(getScenery(locRock)!!, SceneryObj.ROCK_1996, -1)
-                        removeScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, ropeYSpan[0]), 10, 0))
+                        removeScenery(Scenery(SceneryObj.ROPE_1998, Location(locRock.x, ropeYSpan[0]), 10, Rotation.NORTH))
                         return@queueScript keepRunning(player)
                     }
                     8 -> {

@@ -4,6 +4,7 @@ import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.Location;
@@ -53,7 +54,7 @@ public final class JulietCutscenePlugin extends CutscenePlugin {
 		npcs.add(juliet);
 		npcs.add(NPC.create(3325, base.transform(29, 38, 1)));
 		npcs.add(NPC.create(3324, base.transform(26, 41, 1)));
-		final Scenery door = RegionManager.getObject(getBase().transform(29, 41, 1));
+		final Scenery door = RegionManager.getObject(getBase().transform(29, 41, 1), Layer.WALL);
 		SceneryBuilder.remove(door);
 		for (NPC npc : npcs) {
 			npc.init();

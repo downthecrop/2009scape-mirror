@@ -13,9 +13,12 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
+import core.game.node.scenery.Layer
+import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.Rotation
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.net.packet.PacketRepository
@@ -211,7 +214,8 @@ class DBRCutscene(player: Player) : Cutscene(player) {
             }
             14 -> {
                 val wiseOldMan = getNPC(NPCs.WISE_OLD_MAN_2566)!!
-                handleAutowalkDoor(wiseOldMan, getObject(16, 51)!!)
+                val door = getObject(16, 51, 0, Layer.WALL)!!
+                handleAutowalkDoor(wiseOldMan, door)
                 timedUpdate(1)
             }
             15 -> {
@@ -276,9 +280,9 @@ class DBRCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(2)
             }
             25 -> {
-                val wall = getObject(16, 46)
+                val wall = getObject(16, 46, 0, Layer.WALL)
                 if (wall != null) {
-                    SceneryBuilder.replace(wall, wall.transform(9151, 0, 10))
+                    SceneryBuilder.replace(wall, Scenery(9151, wall.location, 10, Rotation.NORTH))
                 }
                 val wiseOldMan = getNPC(NPCs.WISE_OLD_MAN_2566)
                 if (wiseOldMan != null) {

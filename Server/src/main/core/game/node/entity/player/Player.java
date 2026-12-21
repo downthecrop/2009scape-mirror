@@ -7,6 +7,7 @@ import content.global.skill.construction.decoration.pohstorage.StorageState;
 import content.global.skill.runecrafting.PouchManager;
 import content.global.skill.slayer.SlayerEquipmentFlags;
 import core.api.ContentAPIKt;
+import core.api.LogoutListener;
 import core.game.component.Component;
 import core.game.container.Container;
 import core.game.container.impl.BankContainer;
@@ -362,7 +363,7 @@ public class Player extends Entity {
 		details.save();
 	}
 
-	void decrementViewcountsInViewport() {
+	public void decrementViewcountsInViewport() {
 		RegionChunk[][] viewport = playerFlags.getLastViewport();
 		if (viewport != null) {
 			HashSet<Region> currentRegions = new HashSet<>();
@@ -375,6 +376,9 @@ public class Player extends Entity {
 			}
 			for (Region region : currentRegions) {
 				region.decrementViewAmount(name);
+				if (region.isActive()) {
+					region.checkInactive();
+				}
 			}
 		}
 	}
@@ -383,29 +387,58 @@ public class Player extends Entity {
 	 * Clears the player from the game.
 	 * You should NEVER call this manually. This can only be called by the DisconnectionQueue doing its job.
 	 * If you think you need to call this manually, you're wrong. Stop. Turn around. Go back. Here be monsters.
+	 * Every step runs even if an earlier one fails, so that a broken logout listener cannot leave the player half-
+	 * removed from the world (still in their chunk, still viewing their regions). Failures are logged.
+	 *
+	 * @return {@code true} if the logout cleanup completed, {@code false} if any step that could affect the player's
+	 * saved state failed, in which case the player should not be saved.
 	 */
-	public void finishClear() {
+	public boolean finishClear() {
+		boolean clean = true;
 		if (!isArtificial()) {
-			GameWorld.getLogoutListeners().forEach((it) -> it.logout(this));
+			// Step 1: inform logout listeners that the player would like to log out
+			for (LogoutListener listener : new ArrayList<>(GameWorld.getLogoutListeners())) {
+				clean &= runLogoutStep("logout listener " + listener.getClass().getName(), () -> listener.logout(this));
+			}
 		}
 		setPlaying(false);
 		getWalkingQueue().reset();
-		if (!logoutListeners.isEmpty()) {
-			new ArrayList<>(logoutListeners.values()).forEach(method -> method.invoke(this)); // avoids CME
-			logoutListeners.clear();
+		// Iterate over a copy, as a listener may add or remove listeners
+		for (Map.Entry<String, Function1<Player, Unit>> listener : new ArrayList<>(logoutListeners.entrySet())) {
+			clean &= runLogoutStep("logout listener \"" + listener.getKey() + "\"", () -> listener.getValue().invoke(this));
 		}
 		if (familiarManager.hasFamiliar()) {
-			familiarManager.getFamiliar().clear();
+			clean &= runLogoutStep("familiar removal", () -> familiarManager.getFamiliar().clear());
 		}
-		interfaceManager.close();
-		interfaceManager.closeSingleTab();
-		super.clear();
-		getZoneMonitor().clear();
-		HouseManager.leave(this);
+		clean &= runLogoutStep("interface closing", () -> {
+			interfaceManager.close();
+			interfaceManager.closeSingleTab();
+		});
+		clean &= runLogoutStep("world removal", () -> super.clear());
+		clean &= runLogoutStep("zone removal", () -> getZoneMonitor().clear());
+		clean &= runLogoutStep("house removal", () -> HouseManager.leave(this));
+		// These only report the logout, so a failure here does not affect the player's saved state
 		decrementViewcountsInViewport();
 		UpdateSequence.getRenderablePlayers().remove(this);
 		sendLogoutEvents();
 		checkForWealthUpdate(true);
+		return clean;
+	}
+
+	/**
+	 * Runs a single step of {@link #finishClear()}, logging rather than propagating any failure.
+	 * @param step A description of the step, for the log.
+	 * @param action The step.
+	 * @return {@code true} if the step completed, {@code false} if it failed.
+	 */
+	private boolean runLogoutStep(String step, Runnable action) {
+		try {
+			action.run();
+			return true;
+		} catch (Throwable t) {
+			log(this.getClass(), Log.ERR, "Error in " + step + " while logging out " + getName() + ":\n" + exceptionToString(t));
+			return false;
+		}
 	}
 
 	private void sendLogoutEvents() {
@@ -563,12 +596,24 @@ public class Player extends Entity {
 	@Override
 	public void update() {
 		super.update();
-		if (playerFlags.isUpdateSceneGraph()) {
-			updateSceneGraph(false);
-		}
-		PlayerRenderer.render(this);
+		minimalPositionUpdate(false);
 		NPCRenderer.render(this);
 		MapChunkRenderer.render(this);
+	}
+
+	public void minimalPositionUpdate(boolean selfOnly) {
+		if (playerFlags.isUpdateSceneGraph()) {
+			Location sceneAnchor = location.getLocation();
+			Region region = location.getRegion();
+			if (region instanceof DynamicRegion) {
+				DynamicRegion dyn = (DynamicRegion) region;
+				if (dyn.getSceneAnchor() != null) {
+					sceneAnchor = dyn.getSceneAnchor();
+				}
+			}
+			updateSceneGraph(false, sceneAnchor);
+		}
+		PlayerRenderer.render(this, selfOnly);
 	}
 
 	@Override
@@ -903,13 +948,14 @@ public class Player extends Entity {
 	/**
 	 * Updates the player's scene graph.
 	 * @param login If the player is logging in.
+	 * @param center The chunk around which the scene graph is to be centered
 	 */
-	public void updateSceneGraph(boolean login) {
+	public void updateSceneGraph(boolean login, Location center) {
 		Region region = getLocation().getRegion();
 		if (region instanceof DynamicRegion) {
-			PacketRepository.send(BuildDynamicScene.class, new DynamicSceneContext(this, login));
+			PacketRepository.send(BuildDynamicScene.class, new DynamicSceneContext(this, login, center));
 		} else {
-			PacketRepository.send(UpdateSceneGraph.class, new SceneGraphContext(this, login));
+			PacketRepository.send(UpdateSceneGraph.class, new SceneGraphContext(this, login, center));
 		}
 	}
 

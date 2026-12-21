@@ -1,7 +1,6 @@
 package content.global.skill.construction;
 
 
-import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.Region;
 import core.game.world.map.RegionChunk;
@@ -16,7 +15,8 @@ public enum RoomProperties {
 	/**
 	 * The parlour.
 	 */
-	PARLOUR(1000, 1, 0, 0, 7, Room.CHAMBER, new Hotspot(BuildHotspot.BOOKCASE, 0, 1),
+	PARLOUR(1000, 1, 0, 0, 7, Room.CHAMBER,
+			new Hotspot(BuildHotspot.BOOKCASE, 0, 1),
 			new Hotspot(BuildHotspot.WINDOW, 0, 2),
 			new Hotspot(BuildHotspot.WINDOW, 0, 5),
 			new Hotspot(BuildHotspot.WINDOW, 2, 0),
@@ -58,7 +58,8 @@ public enum RoomProperties {
 	/**
 	 * The garden. (centrepiece has to be first!)
 	 */
-	GARDEN(1000, 1, 0, 0, 1, Room.LAND, new Hotspot(BuildHotspot.CENTREPIECE_1, 3, 3, 4, 4),
+	GARDEN(1000, 1, 0, 0, 1, Room.LAND,
+			new Hotspot(BuildHotspot.CENTREPIECE_1, 3, 3, 4, 4),
 			new Hotspot(BuildHotspot.BIG_PLANT_2, 0, 0, 1, 1),
 			new Hotspot(BuildHotspot.BIG_TREE_1, 1, 5, 2, 6),
 			new Hotspot(BuildHotspot.SMALL_PLANT_1, 3, 1),
@@ -69,7 +70,8 @@ public enum RoomProperties {
 	/**
 	 * The kitchen.
 	 */
-	KITCHEN(5000, 5, 0, 2, 7, Room.CHAMBER, new Hotspot(BuildHotspot.CAT_BLANKET, 0, 0),
+	KITCHEN(5000, 5, 0, 2, 7, Room.CHAMBER,
+			new Hotspot(BuildHotspot.CAT_BLANKET, 0, 0),
 			new Hotspot(BuildHotspot.WINDOW, 0, 2),
 			new Hotspot(BuildHotspot.WINDOW, 0, 5),
 			new Hotspot(BuildHotspot.WINDOW, 2, 0),
@@ -90,7 +92,8 @@ public enum RoomProperties {
 	/**
 	 * Dining room.
 	 */
-	DINING_ROOM(5000, 10, 0, 4, 7, Room.CHAMBER, new Hotspot(BuildHotspot.FIREPLACE_DINING, 3, 7, 4, 7),
+	DINING_ROOM(5000, 10, 0, 4, 7, Room.CHAMBER,
+			new Hotspot(BuildHotspot.FIREPLACE_DINING, 3, 7, 4, 7),
 			new Hotspot(BuildHotspot.WINDOW, 0, 2),
 			new Hotspot(BuildHotspot.WINDOW, 0, 5),
 			new Hotspot(BuildHotspot.WINDOW, 2, 0),
@@ -119,7 +122,8 @@ public enum RoomProperties {
 	/**
 	 * Workshop.
 	 */
-	WORKSHOP(10000, 15, 0, 0, 5, Room.CHAMBER, new Hotspot(BuildHotspot.WORKBENCH, 3, 4, 4, 4),
+	WORKSHOP(10000, 15, 0, 0, 5, Room.CHAMBER,
+			new Hotspot(BuildHotspot.WORKBENCH, 3, 4, 4, 4),
 			new Hotspot(BuildHotspot.WINDOW, 0, 2),
 			new Hotspot(BuildHotspot.WINDOW, 0, 5),
 			new Hotspot(BuildHotspot.WINDOW, 2, 0),
@@ -143,7 +147,8 @@ public enum RoomProperties {
 	/**
 	 * Bedroom.
 	 */
-	BEDROOM(10000, 20, 0, 6, 7, Room.CHAMBER, new Hotspot(BuildHotspot.BED, 3, 6, 4, 7),
+	BEDROOM(10000, 20, 0, 6, 7, Room.CHAMBER,
+			new Hotspot(BuildHotspot.BED, 3, 6, 4, 7),
 			new Hotspot(BuildHotspot.FIREPLACE2, 7, 3, 7, 4),
 			new Hotspot(BuildHotspot.CLOCK, 7, 0),
 			new Hotspot(BuildHotspot.DRESSER, 0, 7, 1, 7),
@@ -196,7 +201,8 @@ public enum RoomProperties {
 	/**
 	 * Skill hall.
 	 */
-	SKILL_HALL(15000, 25, 0, 1, 6, Room.CHAMBER, new Hotspot(BuildHotspot.STAIRWAYS, 3, 3, 4, 4),
+	SKILL_HALL(15000, 25, 0, 1, 6, Room.CHAMBER,
+			new Hotspot(BuildHotspot.STAIRWAYS, 3, 3, 4, 4),
 			new Hotspot(BuildHotspot.ARMOUR_SPACE, 2, 3),
 			new Hotspot(BuildHotspot.ARMOUR_SPACE2, 5, 3),
 			new Hotspot(BuildHotspot.HEAD_TROPHY, 6, 7),
@@ -268,7 +274,8 @@ public enum RoomProperties {
 	/**
 	 * Combat room.
 	 */
-	COMBAT_ROOM(25000, 32, 0, 3, 4, Room.CHAMBER, new Hotspot(BuildHotspot.STORAGE_SPACE, 3, 7),
+	COMBAT_ROOM(25000, 32, 0, 3, 4, Room.CHAMBER,
+			new Hotspot(BuildHotspot.STORAGE_SPACE, 3, 7),
 			new Hotspot(BuildHotspot.WALL_DECORATION2, 1, 7),
 			new Hotspot(BuildHotspot.WALL_DECORATION2, 6, 7),
 			new Hotspot(BuildHotspot.WINDOW, 0, 2),
@@ -323,7 +330,8 @@ public enum RoomProperties {
 	/**
 	 * Quest trophy hall.
 	 */
-	QUEST_HALL(25000, 35, 0, 5, 6, Room.CHAMBER, new Hotspot(BuildHotspot.QUEST_STAIRWAYS, 3, 3, 4, 4),
+	QUEST_HALL(25000, 35, 0, 5, 6, Room.CHAMBER,
+			new Hotspot(BuildHotspot.QUEST_STAIRWAYS, 3, 3, 4, 4),
 			new Hotspot(BuildHotspot.MAP, 7, 1),
 			new Hotspot(BuildHotspot.SWORD, 7, 6),
 			new Hotspot(BuildHotspot.LANDSCAPE, 6, 7),
@@ -378,7 +386,8 @@ public enum RoomProperties {
 	/**
 	 * Study.
 	 */
-	STUDY_ROOM(50000, 40, 0, 4, 5, Room.CHAMBER, new Hotspot(BuildHotspot.GLOBE, 1, 4, 3, 6),
+	STUDY_ROOM(50000, 40, 0, 4, 5, Room.CHAMBER,
+			new Hotspot(BuildHotspot.GLOBE, 1, 4, 3, 6),
 			new Hotspot(BuildHotspot.LECTERN, 2, 2),
 			new Hotspot(BuildHotspot.CRYSTAL_BALL, 5, 2),
 			new Hotspot(BuildHotspot.BOOKCASE3, 3, 7, 3, 7),
@@ -400,7 +409,8 @@ public enum RoomProperties {
 	/**
 	 * Costume room.
 	 */
-	COSTUME_ROOM(50000, 42, 0, 6, 1, Room.CHAMBER, new Hotspot(BuildHotspot.WINDOW, 0, 2),
+	COSTUME_ROOM(50000, 42, 0, 6, 1, Room.CHAMBER,
+			new Hotspot(BuildHotspot.WINDOW, 0, 2),
 			new Hotspot(BuildHotspot.WINDOW, 0, 5),
 			new Hotspot(BuildHotspot.WINDOW, 2, 0),
 			new Hotspot(BuildHotspot.WINDOW, 5, 0),
@@ -444,7 +454,8 @@ public enum RoomProperties {
 	/**
 	 * Portal chamber.
 	 */
-	PORTAL_CHAMBER(100000, 50, 0, 1, 4, Room.CHAMBER, new Hotspot(BuildHotspot.TELEPORT_FOCUS, 3, 3, 4, 4),
+	PORTAL_CHAMBER(100000, 50, 0, 1, 4, Room.CHAMBER,
+			new Hotspot(BuildHotspot.TELEPORT_FOCUS, 3, 3, 4, 4),
 			new Hotspot(BuildHotspot.PORTAL1, 0, 3, 0, 4),
 			new Hotspot(BuildHotspot.PORTAL2, 3, 7, 4, 7),
 			new Hotspot(BuildHotspot.PORTAL3, 7, 3, 7, 4),
@@ -461,7 +472,8 @@ public enum RoomProperties {
 	 * The formal garden.
 	 * Centrepiece should be first!
 	 */
-	FORMAL_GARDEN(75000, 55, 0, 2, 1, Room.LAND, new Hotspot(BuildHotspot.CENTREPIECE_2, 3, 3, 4, 4),
+	FORMAL_GARDEN(75000, 55, 0, 2, 1, Room.LAND,
+			new Hotspot(BuildHotspot.CENTREPIECE_2, 3, 3, 4, 4),
 			new Hotspot(BuildHotspot.FENCING, 0, 0),
 			new Hotspot(BuildHotspot.FENCING, 1, 0),
 			new Hotspot(BuildHotspot.FENCING, 2, 0),
@@ -502,23 +514,18 @@ public enum RoomProperties {
 			new Hotspot(BuildHotspot.HEDGE1, 0, 5),
 			new Hotspot(BuildHotspot.HEDGE1, 0, 2),
 			new Hotspot(BuildHotspot.HEDGE2, 0, 1),
+			new Hotspot(BuildHotspot.BIG_PLANT2, 1, 1),
 			new Hotspot(BuildHotspot.SMALL_PLANT2, 2, 1),
+			new Hotspot(BuildHotspot.SMALL_PLANT, 5, 1),
+			new Hotspot(BuildHotspot.BIG_PLANT, 6, 1),
 			new Hotspot(BuildHotspot.SMALL_PLANT2, 1, 2),
+			new Hotspot(BuildHotspot.SMALL_PLANT, 6, 2),
+			new Hotspot(BuildHotspot.SMALL_PLANT, 1, 5),
 			new Hotspot(BuildHotspot.SMALL_PLANT2, 5, 6),
 			new Hotspot(BuildHotspot.SMALL_PLANT2, 6, 5),
-			new Hotspot(BuildHotspot.SMALL_PLANT2, 2, 6),
-			new Hotspot(BuildHotspot.SMALL_PLANT2, 1, 5),
-			new Hotspot(BuildHotspot.BIG_PLANT2, 1, 1),
-			new Hotspot(BuildHotspot.BIG_PLANT2, 6, 6),
-			new Hotspot(BuildHotspot.BIG_PLANT2, 1, 6),
-			new Hotspot(BuildHotspot.SMALL_PLANT1, 5, 1),
-			new Hotspot(BuildHotspot.SMALL_PLANT1, 6, 2),
-			new Hotspot(BuildHotspot.SMALL_PLANT1, 1, 5),
-			new Hotspot(BuildHotspot.SMALL_PLANT1, 2, 1),
-			new Hotspot(BuildHotspot.SMALL_PLANT1, 2, 6),
-			new Hotspot(BuildHotspot.BIG_PLANT1, 1, 6),
-			new Hotspot(BuildHotspot.BIG_PLANT1, 1, 1),
-			new Hotspot(BuildHotspot.BIG_PLANT1, 6, 1)),
+			new Hotspot(BuildHotspot.BIG_PLANT, 1, 6),
+			new Hotspot(BuildHotspot.SMALL_PLANT, 2, 6),
+			new Hotspot(BuildHotspot.BIG_PLANT2, 6, 6)),
 
 	/**
 	 * Throne room.
@@ -558,7 +565,7 @@ public enum RoomProperties {
 	/**
 	 * Oubliette (dungeon).
 	 */
-	OUBILETTE(150000, 65, 0, 6, 3, Room.DUNGEON,
+	OUBLIETTE(150000, 65, 0, 6, 3, Room.DUNGEON,
 			new Hotspot(BuildHotspot.FLOOR_CORNER, 2, 2),
 			new Hotspot(BuildHotspot.FLOOR_CORNER, 5, 2),
 			new Hotspot(BuildHotspot.FLOOR_CORNER, 5, 5),
@@ -730,24 +737,28 @@ public enum RoomProperties {
 			new Hotspot(BuildHotspot.WALL_DECORATION1, 4, 6)),
 
 	/**
-	 * The roof top with 2 exits.
+	 * The rooftop with 2 exits.
 	 */
 	ROOF_2_EXIT(0, 0, 0, 1, 2, Room.ROOF),
 
 	/**
-	 * The roof top with 3 exits.
+	 * The rooftop with 3 exits.
 	 */
 	ROOF_3_EXIT(0, 0, 0, 3, 2, Room.ROOF),
 
 	/**
-	 * The roof top with 4 exits.
+	 * The rooftop with 4 exits.
 	 */
 	ROOF_4_EXIT(0, 0, 0, 5, 2, Room.ROOF),
 
 	/**
 	 * Skill hall (upstairs) room.
+	 * This room was designed by the finest spaghetti chefs. Its floor hole is defunct. This means that we need to
+	 * actually copy over the QUEST hall, which has the same terrain but does have a working hole, and then need to swap
+	 * out all the hotspots. Delightful.
 	 */
-	SKILL_HALL_2(0, 25, 0, 3, 6, Room.CHAMBER, new Hotspot(BuildHotspot.STAIRS_DOWN, 3, 3),
+	SKILL_HALL_2(15000, 25, 0, 3, 6, 7, 6, Room.CHAMBER,
+			new Hotspot(BuildHotspot.STAIRS_DOWN, 3, 3),
 			new Hotspot(BuildHotspot.ARMOUR_SPACE, 2, 3),
 			new Hotspot(BuildHotspot.ARMOUR_SPACE2, 5, 3),
 			new Hotspot(BuildHotspot.HEAD_TROPHY, 6, 7),
@@ -801,7 +812,8 @@ public enum RoomProperties {
 	/**
 	 * Quest trophy hall (upstairs).
 	 */
-	QUEST_HALL_2(25000, 35, 0, 7, 6, Room.CHAMBER, new Hotspot(BuildHotspot.STAIRS_DOWN2, 3, 3),
+	QUEST_HALL_2(25000, 35, 0, 7, 6, Room.CHAMBER,
+			new Hotspot(BuildHotspot.STAIRS_DOWN2, 3, 3),
 			new Hotspot(BuildHotspot.MAP, 7, 1),
 			new Hotspot(BuildHotspot.SWORD, 7, 6),
 			new Hotspot(BuildHotspot.LANDSCAPE, 6, 7),
@@ -880,6 +892,16 @@ public enum RoomProperties {
 	private final int chunkY;
 
 	/**
+	 * The terrain chunk x-offset.
+	 */
+	private final int terrainChunkX;
+
+	/**
+	 * The terrain chunk y-offset.
+	 */
+	private final int terrainChunkY;
+
+	/**
 	 * If doors should be placed.
 	 */
 	private final int configuration;
@@ -898,12 +920,35 @@ public enum RoomProperties {
 	 * @param chunkY The chunk y-offset.
 	 * @param hotspots The hotspots.
 	 */
-	private RoomProperties(int cost, int level, int z, int chunkX, int chunkY, int configuration, Hotspot...hotspots) {
+	RoomProperties(int cost, int level, int z, int chunkX, int chunkY, int terrainChunkX, int terrainChunkY, int configuration, Hotspot... hotspots) {
 		this.cost = cost;
 		this.level = level;
 		this.z = z;
 		this.chunkX = chunkX;
 		this.chunkY = chunkY;
+		this.terrainChunkX = terrainChunkX;
+		this.terrainChunkY = terrainChunkY;
+		this.configuration = configuration;
+		this.hotspots = hotspots;
+	}
+
+	/**
+	 * Constructs a new {@code RoomProperties} {@code Object} without divorcing furniture from terrain.
+	 * @param cost The cost of building this room.
+	 * @param level The construction level required.
+	 * @param z The chunk plane.
+	 * @param chunkX The chunk x-offset.
+	 * @param chunkY The chunk y-offset.
+	 * @param hotspots The hotspots.
+	 */
+	RoomProperties(int cost, int level, int z, int chunkX, int chunkY, int configuration, Hotspot... hotspots) {
+		this.cost = cost;
+		this.level = level;
+		this.z = z;
+		this.chunkX = chunkX;
+		this.chunkY = chunkY;
+		this.terrainChunkX = chunkX;
+		this.terrainChunkY = chunkY;
 		this.configuration = configuration;
 		this.hotspots = hotspots;
 	}
@@ -932,9 +977,12 @@ public enum RoomProperties {
 	 * @return {@code True} if so.
 	 */
 	private boolean isExit(RegionChunk chunk, int x, int y) {
-		int index = Layer.WALL.ordinal();
-		Scenery object = chunk.getObjects()[x][y][index];
-		return object != null && (object.getId() == 15313 || object.getId() == 15314 || object.getId() == 15317);
+		for (Scenery object : chunk.getObjects()) {
+			if (object.getLocation().getChunkOffsetX() == x && object.getLocation().getChunkOffsetY() == y && (object.getId() == 15313 || object.getId() == 15314 || object.getId() == 15317)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -978,19 +1026,35 @@ public enum RoomProperties {
 	}
 
 	/**
-	 * Gets the chunkX.
-	 * @return The chunkX.
+	 * Gets the chunk X.
+	 * @return The chunk X.
 	 */
 	public int getChunkX() {
 		return chunkX;
 	}
 
 	/**
-	 * Gets the chunkY.
-	 * @return The chunkY.
+	 * Gets the chunk Y.
+	 * @return The chunk Y.
 	 */
 	public int getChunkY() {
 		return chunkY;
+	}
+
+	/**
+	 * Gets the terrain chunk X.
+	 * @return The terrain chunk X.
+	 */
+	public int getTerrainChunkX() {
+		return terrainChunkX;
+	}
+
+	/**
+	 * Gets the terrain chunk Y.
+	 * @return The terrain chunk Y.
+	 */
+	public int getTerrainChunkY() {
+		return terrainChunkY;
 	}
 
 	/**

@@ -1,8 +1,10 @@
 package content.global.handlers.iface
 
+import content.data.Quests
 import content.global.travel.glider.Gliders
 import content.region.karamja.diary.KaramjaAchievementDiary
 import core.api.*
+import core.api.sendMinimapState
 import core.game.diary.DiaryLevel
 import core.game.interaction.InterfaceListener
 import core.game.interaction.QueueStrength
@@ -12,22 +14,25 @@ import core.net.packet.context.CameraContext
 import core.net.packet.context.CameraContext.CameraType
 import core.net.packet.context.MinimapStateContext
 import core.net.packet.out.CameraViewPacket
-import core.net.packet.out.MinimapState
 import org.rs09.consts.Components
+import org.rs09.consts.Vars
 
-class GliderInterface : InterfaceListener {
+class GliderInterface: InterfaceListener {
     override fun defineInterfaceListeners() {
         on(Components.GLIDERMAP_138) { player, _, _, button, _, _ ->
-            val GLIDER_TRAVEL_DESTINATION_VARP = 153
-            val GLIDER_OVERLAY = 115
-            val BLANK_MINIMAP = 2
             val glider = Gliders.forId(button) ?: return@on true
+            //if (glider == Gliders.LEMANTOLLY_UNDRI && !isQuestComplete(player, Quests.ONE_SMALL_FAVOUR)) {
+            //    sendMessage(player, "You need to complete the One Small Favour quest to travel there.")
+            if (glider == Gliders.LEMANTOLLY_UNDRI && !hasRequirement(player, Quests.ONE_SMALL_FAVOUR)) {
+                return@on true
+            }
+
             lock(player, 10)
             queueScript(player, 1, QueueStrength.SOFT) { stage ->
                 when (stage) {
                     0 -> {
-                        setVarp(player, GLIDER_TRAVEL_DESTINATION_VARP, glider.config)
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, BLANK_MINIMAP))
+                        setVarp(player, Vars.VARP_GLIDER_TRAVEL_DESTINATION_153, glider.config)
+                        sendMinimapState(player, MinimapStateContext.States.BLANK)
                         return@queueScript keepRunning(player)
                     }
                     1 -> {
@@ -38,7 +43,7 @@ class GliderInterface : InterfaceListener {
                         }
                         return@queueScript delayScript(player, 1)
                     }
-                    2 -> openOverlay(player, GLIDER_OVERLAY)
+                    2 -> openOverlay(player, Components.FADE_TO_BLACK_115)
                     3 -> {
                         unlock(player)
                         teleport(player, glider.location)
@@ -50,8 +55,8 @@ class GliderInterface : InterfaceListener {
                         }
                         closeOverlay(player)
                         closeInterface(player)
-                        PacketRepository.send(MinimapState::class.java, MinimapStateContext(player, 0))
-                        setVarp(player, GLIDER_TRAVEL_DESTINATION_VARP, 0)
+                        sendMinimapState(player, MinimapStateContext.States.FULLY_VISIBLE)
+                        setVarp(player, Vars.VARP_GLIDER_TRAVEL_DESTINATION_153, 0)
                         // Use the gnome glider to travel to Karamja
                         if (glider == Gliders.GANDIUS) {
                             finishTask(player, DiaryType.KARAMJA, DiaryLevel.MEDIUM, KaramjaAchievementDiary.Companion.MediumTasks.GNOME_GLIDE_TO_KARAMJA)

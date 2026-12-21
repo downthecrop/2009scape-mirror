@@ -30,6 +30,10 @@ import core.net.packet.out.CameraViewPacket;
 import core.net.packet.out.MinimapState;
 
 import static core.api.ContentAPIKt.*;
+import static core.net.packet.context.MinimapStateContext.States;
+import static core.net.packet.context.MinimapStateContext.States.BLANK;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
+
 import content.data.Quests;
 
 /**
@@ -38,7 +42,6 @@ import content.data.Quests;
  * 
  */
 public final class DemonSlayerCutscene extends CutscenePlugin {
-
 	/**
 	 * Represents the id of delrith.
 	 */
@@ -99,6 +102,7 @@ public final class DemonSlayerCutscene extends CutscenePlugin {
 
 	@Override
 	public void open() {
+		sendMinimapState(player, BLANK);
 		player.setAttribute("cutscene:original-loc", Location.create(3221, 3373, 0));
 		player.setAttribute("real-end", Location.create(3221, 3373, 0));
 		for (NPC n : npcs) {
@@ -561,7 +565,7 @@ public final class DemonSlayerCutscene extends CutscenePlugin {
 				player.unlock();
 				player.getInterfaceManager().restoreTabs();
 				player.getInterfaceManager().close();
-				PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+				sendMinimapState(player, FULLY_VISIBLE);
 				PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.RESET, player.getLocation().getX(), player.getLocation().getY(), 390, 1, 100));
 				for (NPC n : cutscene.getNPCS()) {
 					n.clear();

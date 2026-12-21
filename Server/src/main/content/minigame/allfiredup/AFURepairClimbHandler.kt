@@ -121,13 +121,13 @@ class AFURepairClimbHandler : InteractionListener {
                 return
             }
         } else {
-            if(inInventory(player, Items.HAMMER_2347) && inInventory(player, requiredItems.id, requiredItems.amount)) {
+            if (inInventory(player, Items.HAMMER_2347) && inInventory(player, requiredItems.id, requiredItems.amount)) {
                 val nails = NailType.get(player,4)
-                if(nails == null && rco == RepairClimbObject.DEATH_PLATEAU){
+                if (nails == null && rco == RepairClimbObject.DEATH_PLATEAU) {
                     sendDialogue(player, "You need 4 nails for this.")
                     return
-                } else if (rco == RepairClimbObject.DEATH_PLATEAU){
-                    removeItem(player, Item(nails.itemId,4))
+                } else if (rco == RepairClimbObject.DEATH_PLATEAU) {
+                    removeItem(player, Item(nails!!.itemId,4))
                 }
                 removeItem(player, requiredItems)
             } else {

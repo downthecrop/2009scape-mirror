@@ -79,7 +79,7 @@ public class Graphics {
 	 * @param l The location.
 	 */
 	public static void send(Graphics graphic, Location l) {
-		RegionManager.getRegionChunk(l).flag(new GraphicUpdateFlag(graphic, l));
+		RegionManager.getRegionChunk(l).flagUpdate(new GraphicUpdateFlag(graphic, l));
 	}
 
 	/**

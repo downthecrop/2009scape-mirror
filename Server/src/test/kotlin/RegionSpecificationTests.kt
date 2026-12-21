@@ -32,7 +32,7 @@ class RegionSpecificationTests {
     fun shouldAllowFillingRegionWithGivenChunk() {
         val base = RegionManager.forId(12850)
         Region.load(base)
-        val chunk = base.getChunks()[2][2][0]
+        val chunk = base.chunks[2][2][0]
         val specification = RegionSpecification(fillWith(chunk).from(base).onPlanes(0))
         val region = specification.build()
         Assertions.assertEquals(36782, RegionManager.getObject(region.baseLocation.transform(23, 17, 0))?.id)
@@ -42,7 +42,7 @@ class RegionSpecificationTests {
     fun shouldAllowCustomRulesForFillingChunks() {
         val base = RegionManager.forId(12850)
         Region.load(base)
-        val chunk = base.getChunks()[2][2][0]
+        val chunk = base.chunks[2][2][0]
         val specification = RegionSpecification(
             fillWith(chunk)
                 .from(base)
@@ -58,7 +58,7 @@ class RegionSpecificationTests {
     fun shouldAllowMultipleRulesForFillingChunks() {
         val base = RegionManager.forId(12850)
         Region.load(base)
-        val chunk = base.getChunks()[2][2][0]
+        val chunk = base.chunks[2][2][0]
         val specification = RegionSpecification(
             fillWith(chunk)
                 .from(base)
@@ -93,7 +93,7 @@ class RegionSpecificationTests {
     @Test fun shouldAllowUseExistingDynamicRegion() {
         val base = RegionManager.forId(12850)
         Region.load(base)
-        val chunk = base.getChunks()[2][2][0]
+        val chunk = base.chunks[2][2][0]
         val dyn = DynamicRegion.create(12850)
         val specification = RegionSpecification (
             using(dyn),
@@ -114,7 +114,7 @@ class RegionSpecificationTests {
         }
         val base = RegionManager.forId(12850)
         Region.load(base)
-        val chunk = base.getChunks()[2][2][0]
+        val chunk = base.chunks[2][2][0]!!
         val dyn = DynamicRegion.create(12850)
         val fillTemporary = TemporaryFillContract(chunk)
         val specification = RegionSpecification (

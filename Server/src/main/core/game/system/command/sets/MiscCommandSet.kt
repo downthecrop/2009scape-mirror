@@ -125,9 +125,13 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             notify(player, "Jagex: ${l.z}_${l.regionId shr 8}_${l.regionId and 0xFF}_${l.localX}_${l.localY}")
             notify(player,"Object: " + RegionManager.getObject(l).also{obj = it} + ".")
             notify(player,"Object Varp: " + obj?.definition?.configFile?.varpId + " offset: " + obj?.definition?.configFile?.startBit + " size: " + (obj?.definition?.configFile?.startBit?.minus(obj?.definition?.configFile?.startBit!!)))
-            log(this::class.java, Log.FINE,  "Viewport: " + l.getSceneX(player.playerFlags.lastSceneGraph) + "," + l.getSceneY(player.playerFlags.lastSceneGraph))
+            if (player.playerFlags.lastSceneGraph == null) {
+                log(this::class.java, Log.FINE, "No viewport")
+            } else {
+                log(this::class.java, Log.FINE, "Viewport: " + l.getSceneX(player.playerFlags.lastSceneGraph!!) + "," + l.getSceneY(player.playerFlags.lastSceneGraph!!))
+            }
             val loc = "Location(" + l.x + ", " + l.y + ", " + l.z + ")"
-            log(this::class.java, Log.FINE,  loc + "; " + player.playerFlags.lastSceneGraph + ", " + l.localX + ", " + l.localY)
+            log(this::class.java, Log.FINE, loc + "; " + player.playerFlags.lastSceneGraph + ", " + l.localX + ", " + l.localY)
             try {
                 val stringSelection = StringSelection(loc)
                 val clpbrd = Toolkit.getDefaultToolkit().systemClipboard
@@ -136,6 +140,16 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             } catch (e: HeadlessException) {
                 reject(player, "NOTE: Paste will not be available due to remote server.")
             }
+        }
+
+        define("clipping", Privilege.STANDARD, "::objects", "Prints the clipping flags at your current coordinates") { player, args ->
+            if (args.size != 1) reject(player, "::objects doesn't support arguments")
+            val chunk = player.location.chunk
+            val x = player.location.chunkOffsetX
+            val y = player.location.chunkOffsetY
+            val clip = chunk.clippingFlags.getFlag(x, y)
+            val proj = chunk.projectileFlags.getFlag(x, y)
+            sendMessage(player, "Clipping $clip, projectile $proj")
         }
 
         /**

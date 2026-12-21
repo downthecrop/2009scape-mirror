@@ -2,6 +2,7 @@ package content.region.asgarnia.burthorpe.handlers.wguild.dummy;
 
 import core.cache.def.impl.SceneryDefinition;
 import core.game.component.Component;
+import core.game.world.map.Rotation;
 import core.plugin.Initializable;
 import core.game.node.entity.skill.Skills;
 import core.game.interaction.OptionHandler;
@@ -31,8 +32,15 @@ public final class DummyRoom extends OptionHandler {
 	 * Represents a dummy.
 	 * @author Emperor
 	 */
-	private static enum Dummy {
-		STAB(new Scenery(15629, 2857, 3549, 0, 10, 2), -1, WeaponInterface.BONUS_STAB), SLASH(new Scenery(15625, 2858, 3554, 0), -1, WeaponInterface.BONUS_SLASH), CRUSH(new Scenery(15628, 2859, 3549, 0, 10, 2), -1, WeaponInterface.BONUS_CRUSH), CONTROLLED(new Scenery(15627, 2855, 3552, 0, 10, 3), WeaponInterface.STYLE_CONTROLLED, -1), DEFENCE(new Scenery(15630, 2855, 3550, 0, 10, 3), WeaponInterface.STYLE_DEFENSIVE, -1), AGGRESSIVE(new Scenery(15626, 2860, 3553, 0, 10, 1), WeaponInterface.STYLE_AGGRESSIVE, -1), ACCURATE(new Scenery(15624, 2856, 3554, 0), WeaponInterface.STYLE_ACCURATE, -1), ;
+	private enum Dummy {
+		STAB(new Scenery(15629, Location.create(2857, 3549, 0), 10, Rotation.SOUTH), -1, WeaponInterface.BONUS_STAB),
+		SLASH(new Scenery(15625, Location.create(2858, 3554, 0)), -1, WeaponInterface.BONUS_SLASH),
+		CRUSH(new Scenery(15628, Location.create(2859, 3549, 0), 10, Rotation.SOUTH), -1, WeaponInterface.BONUS_CRUSH),
+		CONTROLLED(new Scenery(15627, Location.create(2855, 3552, 0), 10, Rotation.WEST), WeaponInterface.STYLE_CONTROLLED, -1),
+		DEFENCE(new Scenery(15630, Location.create(2855, 3550, 0), 10, Rotation.WEST), WeaponInterface.STYLE_DEFENSIVE, -1),
+		AGGRESSIVE(new Scenery(15626, Location.create(2860, 3553, 0), 10, Rotation.EAST), WeaponInterface.STYLE_AGGRESSIVE, -1),
+		ACCURATE(new Scenery(15624, Location.create(2856, 3554, 0)), WeaponInterface.STYLE_ACCURATE, -1),
+		;
 
 		/**
 		 * The object.
@@ -118,7 +126,7 @@ public final class DummyRoom extends OptionHandler {
 					activeDummy = true;
 					if (dummy == Dummy.CONTROLLED && controlled == null) {
 						Location l = Location.create(2860, 3551, 0);
-						controlled = new Scenery(dummy.getObject().getId(), l, 10, 1);
+						controlled = new Scenery(dummy.getObject().getId(), l, 10, Rotation.EAST);
 						Scenery controlledObject = RegionManager.getObject(l);
 						if (controlledObject != null) {
 							SceneryBuilder.replace(controlledObject, controlled, 11);
@@ -129,12 +137,12 @@ public final class DummyRoom extends OptionHandler {
 				setDelay(4);
 				Animation animation = Animation.create(4164);
 				animation.setObject(dummy.getObject());
-				RegionManager.getRegionChunk(dummy.getObject().getLocation()).flag(new AnimateObjectUpdateFlag(animation));
+				RegionManager.getRegionChunk(dummy.getObject().getLocation()).flagUpdate(new AnimateObjectUpdateFlag(animation));
 				activeDummy = false;
 				if (controlled != null) {
 					animation = Animation.create(4164);
 					animation.setObject(controlled);
-					RegionManager.getRegionChunk(controlled.getLocation()).flag(new AnimateObjectUpdateFlag(animation));
+					RegionManager.getRegionChunk(controlled.getLocation()).flagUpdate(new AnimateObjectUpdateFlag(animation));
 					controlled = null;
 				}
 				return false;

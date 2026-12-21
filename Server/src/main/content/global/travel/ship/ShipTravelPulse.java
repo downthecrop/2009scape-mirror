@@ -4,11 +4,11 @@ import core.game.component.Component;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.diary.DiaryType;
 import core.game.system.task.Pulse;
-import core.net.packet.PacketRepository;
 import core.net.packet.context.MinimapStateContext;
-import core.net.packet.out.MinimapState;
 
+import static core.api.ContentAPIKt.sendMinimapState;
 import static core.api.ContentAPIKt.setVarp;
+import static core.net.packet.context.MinimapStateContext.States.FULLY_VISIBLE;
 
 /**
  * Represents a pulse used to travel a player to a location.
@@ -69,13 +69,13 @@ public final class ShipTravelPulse extends Pulse {
 		player.unlock();
                 setVarp(player, 75, 0);
 		player.getInterfaceManager().close();
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 0));
+		sendMinimapState(player, FULLY_VISIBLE);
 		if (!ship.getName().equals("Crandor")) {
 			player.getDialogueInterpreter().sendDialogue("The ship arrives at " + ship.getName() + ".");
 			player.getInterfaceManager().close();
 		} else {
 			player.getInterfaceManager().open(new Component(317));
-			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+			sendMinimapState(player, MinimapStateContext.States.BLANK);
 			player.getInterfaceManager().openOverlay(new Component(544));
 			player.getInterfaceManager().open(new Component(317));
 		}
@@ -97,7 +97,7 @@ public final class ShipTravelPulse extends Pulse {
 	private void prepare() {
 		player.lock(ship.getDelay() + 1);
 		player.getInterfaceManager().open(new Component(299));
-		PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
+		sendMinimapState(player, MinimapStateContext.States.BLANK);
                 setVarp(player, 75, ship.getConfig());
 	}
 }

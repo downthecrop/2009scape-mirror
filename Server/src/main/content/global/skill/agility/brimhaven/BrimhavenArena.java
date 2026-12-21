@@ -11,6 +11,7 @@ import core.game.node.entity.player.link.diary.DiaryType;
 import core.game.node.item.GroundItem;
 import core.game.node.item.GroundItemManager;
 import core.game.node.item.Item;
+import core.game.node.scenery.Layer;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.system.task.MovementHook;
@@ -250,19 +251,19 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
                 if (GameWorld.getTicks() % ticks == 0) {
                     sawBladeActive = !sawBladeActive;
                     if (sawBladeActive) {
-                        Scenery object = RegionManager.getObject(2788, 9579, 3);
-                        SceneryBuilder.replace(object, object.transform(3567, object.getRotation(), 10), ticks);
-                        object = RegionManager.getObject(2789, 9579, 3);
+                        Scenery object = RegionManager.getObject(2788, 9579, 3, Layer.GROUND_DECOR);
+                        SceneryBuilder.replace(object, new Scenery(3567, object.getLocation(), 10, object.getRotation()), ticks);
+                        object = RegionManager.getObject(2789, 9579, 3, Layer.GROUND_DECOR);
                         SceneryBuilder.replace(object, object.transform(0), ticks);
 
-                        object = RegionManager.getObject(2783, 9551, 3);
-                        SceneryBuilder.replace(object, object.transform(3567, object.getRotation(), 10), ticks);
-                        object = RegionManager.getObject(2783, 9552, 3);
+                        object = RegionManager.getObject(2783, 9551, 3, Layer.GROUND_DECOR);
+                        SceneryBuilder.replace(object, new Scenery(3567, object.getLocation(), 10, object.getRotation()), ticks);
+                        object = RegionManager.getObject(2783, 9552, 3, Layer.GROUND_DECOR);
                         SceneryBuilder.replace(object, object.transform(0), ticks);
 
-                        object = RegionManager.getObject(2761, 9584, 3);
-                        SceneryBuilder.replace(object, object.transform(3567, object.getRotation(), 10), ticks);
-                        object = RegionManager.getObject(2761, 9585, 3);
+                        object = RegionManager.getObject(2761, 9584, 3, Layer.GROUND_DECOR);
+                        SceneryBuilder.replace(object, new Scenery(3567, object.getLocation(), 10, object.getRotation()), ticks);
+                        object = RegionManager.getObject(2761, 9585, 3, Layer.GROUND_DECOR);
                         SceneryBuilder.replace(object, object.transform(0), ticks);
                     }
                 }
@@ -284,12 +285,12 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
             for (PlankSet set : PlankSet.values()) {
                 Location l = set.entrance[i];
                 for (int x = 1; x < set.exit[i].getX() - l.getX(); x++) {
-                    Scenery object = RegionManager.getObject(l.transform(x, 0, 0));
+                    Scenery object = RegionManager.getObject(l.transform(x, 0, 0), Layer.GROUND_DECOR);
                     if(object != null)
                         SceneryBuilder.replace(object, object.transform(avail ? 3573 : 3576));
                 }
-                RegionManager.getObject(set.entrance[i]).setCharge(avail ? 1000 : 500);
-                RegionManager.getObject(set.exit[i]).setCharge(avail ? 1000 : 500);
+                RegionManager.getObject(set.entrance[i], Layer.GROUND_DECOR).setCharge(avail ? 1000 : 500);
+                RegionManager.getObject(set.exit[i], Layer.GROUND_DECOR).setCharge(avail ? 1000 : 500);
             }
         }
     }
