@@ -9,13 +9,10 @@ import core.game.global.action.DoorHelper
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
 import org.rs09.consts.*
 
 class HorrorFromTheDeepListeners : InteractionListener {
@@ -417,37 +414,95 @@ class HorrorFromTheDeepListeners : InteractionListener {
             return@onUseWith true
         }
 
-        // cross the bridge. This movement shit could use improving, but I'm not smart enough to link the anims together at the right speed.
+        // crossing the bridge
         on(brokenBridge, IntType.SCENERY, "Cross") { player, bridge ->
             val fromWest = bridge.id == Scenery.BROKEN_BRIDGE_4615
-            val baseLocationX = if (fromWest) 2595 else 2598
-            val locations = (0..3).map { Location(baseLocationX + it * (if (fromWest) 1 else -1), 3608, 0) }
+            val allFixed = getQuestStage(player, Quests.HORROR_FROM_THE_DEEP) > 1
+            val westFixed = getVarbit(player, HorrorFromTheDeep.HFTD_BRIDGE_W) == 1
+            val eastFixed = getVarbit(player, HorrorFromTheDeep.HFTD_BRIDGE_E) == 1
 
-            val animations = if (fromWest) {
-                listOf(Animation(753), Animation(756), Animation(757), Animation(759))
-            } else {
-                listOf(Animation(752), Animation(754), Animation(755), Animation(758))
-            }
+            // The three tiles of the bridge. The start and end are both interactable and walkable.
+            val locs = arrayOf(Location(2596, 3608, 0), Location(2597, 3608, 0), Location(2598, 3608, 0))
 
-            val direction = if (fromWest) Direction.EAST else Direction.WEST
+            if (allFixed || (eastFixed && westFixed)) {
+                // after bridge is fixed
+                queueScript(player, 0, QueueStrength.SOFT) { stage ->
+                    when (stage) {
+                        0 -> {
+                            if (fromWest) forceWalk(player, locs[0], ForceWalkType.DUMB)
+                            else forceWalk(player, locs[2], ForceWalkType.DUMB)
+                            return@queueScript delayScript(player, 2)
+                        }
 
-            queueScript(player, 0, QueueStrength.SOFT) { counter ->
-                if (counter in 0..2) {
-                    ForceMovement.run(
-                        player,
-                        locations[counter],
-                        locations[counter + 1],
-                        animations[counter],
-                        animations.getOrElse(counter + 1) { animations.last() },
-                        direction
-                    )
-                    delayScript(player, 0)
-                    return@queueScript false
+                        1 -> {
+                            if (fromWest) {
+                                renderAnimation(player, Animations.HUMAN_HUG_WALL_RIGHT_R_157)
+                                animate(player, Animations.HUMAN_HUG_WALL_START_RIGHT_753)
+                            }
+                            else {
+                                renderAnimation(player, Animations.HUMAN_HUG_WALL_LEFT_R_156)
+                                animate(player, Animations.HUMAN_HUG_WALL_START_LEFT_752)
+                            }
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        2 -> {
+                            forceWalk(player, locs[1], ForceWalkType.NOCLIP)
+                            return@queueScript delayScript(player, 2)
+                        }
+
+                        3 -> {
+                            if (fromWest) forceWalk(player, locs[2], ForceWalkType.DUMB)
+                            else forceWalk(player, locs[0], ForceWalkType.DUMB)
+                            return@queueScript delayScript(player, 2)
+                        }
+
+                        4 -> {
+                            if (fromWest) animate(player, Animations.HUMAN_HUG_WALL_END_RIGHT_759)
+                            else animate(player, Animations.HUMAN_HUG_WALL_END_LEFT_758)
+                            resetRenderAnimation(player)
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        5 -> {
+                            if (fromWest) forceWalk(player, Location(2599, 3608, 0), ForceWalkType.DUMB)
+                            else forceWalk(player, Location(2595, 3608, 0), ForceWalkType.DUMB)
+                            return@queueScript stopExecuting(player)
+                        }
+                    }
+                    return@queueScript stopExecuting(player)
                 }
-                stopExecuting(player)
-                return@queueScript true
-            }
+            } else {
+                // before the bridge is fixed
+                queueScript(player, 0, QueueStrength.SOFT) { stage ->
+                    when (stage) {
+                        0 -> {
+                            if (fromWest) forceWalk(player, locs[0], ForceWalkType.DUMB)
+                            else forceWalk(player, locs[2], ForceWalkType.DUMB)
+                            return@queueScript delayScript(player, 2)
+                        }
 
+                        1 -> {
+                            val anim = Animations.HUMAN_JUMP_769
+                            if (fromWest) {
+                                face(player, locs[2])
+                                forceMove(player, locs[0], locs[2], 30, 38, anim = anim)
+                            } else {
+                                face(player, locs[0])
+                                forceMove(player, locs[2], locs[0], 30, 38, anim = anim)
+                            }
+                            return@queueScript delayScript(player, 5)
+                        }
+
+                        2 -> {
+                            if (fromWest) forceWalk(player, Location(2599, 3608, 0), ForceWalkType.DUMB)
+                            else forceWalk(player, Location(2595, 3608, 0), ForceWalkType.DUMB)
+                            return@queueScript stopExecuting(player)
+                        }
+                    }
+                    return@queueScript stopExecuting(player)
+                }
+            }
             return@on true
         }
     }
