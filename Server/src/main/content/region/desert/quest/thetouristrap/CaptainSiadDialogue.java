@@ -2,6 +2,7 @@ package content.region.desert.quest.thetouristrap;
 
 import content.data.Quests;
 import core.game.dialogue.DialoguePlugin;
+import core.game.dialogue.FacialExpression;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
@@ -47,7 +48,7 @@ public final class CaptainSiadDialogue extends DialoguePlugin {
 		switch (quest.getStage(player)) {
 		default:
 			player.getPacketDispatch().sendMessage("The captain looks up from his work as you address him.");
-			npc("What are you doing in here?");
+			npc(FacialExpression.NEUTRAL,"What are you doing in here?");
 			break;
 		}
 		return true;
@@ -56,26 +57,27 @@ public final class CaptainSiadDialogue extends DialoguePlugin {
 	@Override
 	public boolean handle(int interfaceId, int buttonId) {
 		switch (quest.getStage(player)) {
-		case 52:
+		case 42: //42 43 needed dialog
+		case 43:
 			switch (stage) {
 			case 0:
-				player("I wanted to have a chat?");
+				player(FacialExpression.NEUTRAL,"I wanted to have a chat?");
 				stage++;
 				break;
 			case 1:
-				npc("You don't belong in here, get out!");
+				npc(FacialExpression.NEUTRAL,"You don't belong in here, get out!");
 				stage++;
 				break;
 			case 2:
-				player("You seem to have a lot of books!");
+				player(FacialExpression.NEUTRAL,"You seem to have a lot of books!");
 				stage++;
 				break;
 			case 3:
-				npc("Yes, I do. Now please get to the point?");
+				npc(FacialExpression.NEUTRAL,"Yes, I do. Now please get to the point?");
 				stage++;
 				break;
 			case 4:
-				player("So, you're interested in sailing?");
+				player(FacialExpression.NEUTRAL,"So, you're interested in sailing?");
 				stage++;
 				break;
 			case 5:
@@ -83,19 +85,19 @@ public final class CaptainSiadDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 6:
-				npc("Well, yes actually... It's been a passion of mine for", "some years...");
+				npc(FacialExpression.NEUTRAL,"Well, yes actually... It's been a passion of mine for", "some years...");
 				stage++;
 				break;
 			case 7:
-				player("I could tell by the cut of your jib.");
+				player(FacialExpression.NEUTRAL,"I could tell by the cut of your jib.");
 				stage++;
 				break;
 			case 8:
-				npc("Oh yes? Really?");
+				npc(FacialExpression.NEUTRAL,"Oh yes? Really?");
 				stage++;
 				break;
 			case 9:
-				npc("Well, I was quite a catch in my day you know!");
+				npc(FacialExpression.NEUTRAL,"Well, I was quite a catch in my day you know!");
 				stage++;
 				break;
 			case 10:
@@ -104,18 +106,18 @@ public final class CaptainSiadDialogue extends DialoguePlugin {
 				break;
 			case 11:
 				end();
-				quest.setStage(player, 53);
+				quest.setStage(player, 43);
 				break;
 			}
 			break;
 		default:
 			switch (stage) {
 			case 0:
-				player("I wanted to have a chat?");
+				player(FacialExpression.NEUTRAL,"I wanted to have a chat?");
 				stage++;
 				break;
 			case 1:
-				npc("You don't belong in here, get out!");
+				npc(FacialExpression.ANGRY,"You don't belong in here, get out!");
 				stage++;
 				break;
 			case 2:

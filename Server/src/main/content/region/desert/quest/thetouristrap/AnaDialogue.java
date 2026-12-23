@@ -2,6 +2,7 @@ package content.region.desert.quest.thetouristrap;
 
 import content.data.Quests;
 import core.game.dialogue.DialoguePlugin;
+import core.game.dialogue.FacialExpression;
 import core.game.interaction.NodeUsageEvent;
 import core.game.interaction.UseWithHandler;
 import core.game.node.entity.npc.AbstractNPC;
@@ -68,21 +69,21 @@ public final class AnaDialogue extends DialoguePlugin {
 		case 98:
 			switch (stage) {
 			case 0:
-				npc("Great! Thanks for getting me out of that mine! And", "that barrel wasn't too bad anyway! Pop by again", "sometime, I'm sure we'll have a barrel of laughs!");
+				npc(FacialExpression.HAPPY,"Great! Thanks for getting me out of that mine! And", "that barrel wasn't too bad anyway! Pop by again", "sometime, I'm sure we'll have a barrel of laughs!");
 				stage++;
 				break;
 			}
 			break;
 		case 60:
-			player("Hello!");
+			player(FacialExpression.ASKING,"Hello!");
 			break;
 		case 61:
 			if (args.length > 1) {
-				npc("Hey, what do you think you're doing?");
+				npc(FacialExpression.ANGRY,"Hey, what do you think you're doing?");
 				stage = 20;
 				return true;
 			}
-			player("Hello again!");
+			player(FacialExpression.ASKING,"Hello again!");
 			break;
 		default:
 			player.getPacketDispatch().sendMessage("This slave does not appear interested in talking to you.");
@@ -98,7 +99,7 @@ public final class AnaDialogue extends DialoguePlugin {
 		case 98:
 			switch (stage) {
 			case 1:
-				npc("Oh! I nearly forgot! Here's a key I found in the", "tunnels. It might be some use to you, not sure what", "it opens. Sorry, but I have to go now.");
+				npc(FacialExpression.HAPPY,"Oh! I nearly forgot! Here's a key I found in the", "tunnels. It might be some use to you, not sure what", "it opens. Sorry, but I have to go now.");
 				stage++;
 				break;
 			case 2:
@@ -119,7 +120,7 @@ public final class AnaDialogue extends DialoguePlugin {
 		case 71:
 			switch (stage) {
 			case 400:
-				interpreter.sendDialogues(823, null, "Get me OUT OF HERE!");
+				interpreter.sendDialogues(823, FacialExpression.ANGRY, "Get me OUT OF HERE!");
 				stage++;
 				break;
 			case 401:
@@ -131,63 +132,64 @@ public final class AnaDialogue extends DialoguePlugin {
 		case 61:
 			switch (stage) {
 			case 0:
-				npc("Hello there, how's it going? Do you have a plan to get", "out of here yet?");
+				npc(FacialExpression.ASKING,"Hello there, how's it going? Do you have a plan to get", "out of here yet?");
 				stage++;
 				break;
 			case 1:
-				player("Well, I'm working on it, have you got any suggestions?");
+				player(FacialExpression.NEUTRAL,"Well, I'm working on it, have you got any suggestions?");
 				stage++;
 				break;
 			case 2:
-				npc("Hmmm.");
+				npc(FacialExpression.ASKING,"Hmmm. Let me think...");
 				stage++;
 				break;
 			case 3:
-				npc("No, sorry...");
+				npc(FacialExpression.SAD,"No, sorry...");
 				stage++;
 				break;
 			case 4:
-				npc("The only thing that gets out of here is the rock that we", "mine.");
+				npc(FacialExpression.ASKING,"The only thing that gets out of here is the rock that we", "mine.");
 				stage++;
 				break;
 			case 5:
-				npc("Not even the dead get a decent funeral. Bodies are", "just thrown down disused mine holes. It's very", "disrespectful...");
+				npc(FacialExpression.NEUTRAL,"Not even the dead get a decent funeral. Bodies are", "just thrown down disused mine holes. It's very", "disrespectful...");
 				stage++;
 				break;
 			case 6:
-				player("How does the rock get out?");
+				player(FacialExpression.NEUTRAL,"How does the rock get out?");
 				stage++;
 				break;
 			case 7:
-				npc("Well, we mine it in this section, then someone scoops it", "into a barrel. The barrels are loaded onto a mine cart.", "Then they're deposited near the surface lift.");
+				npc(FacialExpression.NEUTRAL,"Well, we mine it in this section, then someone scoops it", "into a barrel. The barrels are loaded onto a mine cart.", "Then they're deposited near the surface lift.");
 				stage++;
 				break;
 			case 8:
-				npc("I have no idea where they go from there. But that's", "not going to help us, is it?");
+				npc(FacialExpression.NEUTRAL,"I have no idea where they go from there. But that's", "not going to help us, is it?");
 				stage++;
 				break;
 			case 9:
-				player("Where would I get one of those barrels from?");
+				player(FacialExpression.NEUTRAL,"Where would I get one of those barrels from?");
 				stage++;
 				break;
 			case 10:
-				npc("Well, you would get one from around by the life area.", "But why would you want one of those?");
+				npc(FacialExpression.NEUTRAL,"Well, you would get one from around by the lift area.", "But why would you want one of those?");
 				stage++;
 				break;
 			case 11:
-				player("I could try to sneak you out if you were in a barrel!");
+				player(FacialExpression.HAPPY,"I could try to sneak you out if you were in a barrel!");
 				stage++;
 				break;
 			case 12:
-				npc("There is no way you are getting me into a barrel. No", "WAY! Do you understand?");
+				npc(FacialExpression.AMAZED,"There is no way you are getting me into a barrel. No", "WAY! DO you understand?");
 				stage++;
 				break;
 			case 13:
-				player("Well, we'll see, it might be the only way.");
+				player(FacialExpression.ASKING,"Well, we'll see, it might be the only way.");
 				stage++;
 				break;
 			case 14:
-				end();
+				npc(FacialExpression.ASKING,"No there has to be a better way! Anyway, I have to","get back to work. The guards will come along soon and", "give us some trouble else");
+				stage = 21;
 				break;
 			case 20:// barrel dialogue.
 				if (player.getInventory().remove(TouristTrap.BARREL)) {
@@ -198,7 +200,7 @@ public final class AnaDialogue extends DialoguePlugin {
 					GameWorld.getPulser().submit(new Pulse(3, player) {
 						@Override
 						public boolean pulse() {
-							interpreter.sendDialogues(823, null, "<col=08088A>-- You manage to squeeze Ana into the barrel, --", "<col=08088A>-- despite her many complaints. --", "I djont fit in dis bawwel... Wet me out!!");
+							interpreter.sendDialogues(823, FacialExpression.ANGRY, "<col=08088A>-- You manage to squeeze Ana into the barrel, --", "<col=08088A>-- despite her many complaints. --", "I djont fit in dis bawwel... Wet me out!!");
 							stage++;
 							return true;
 						}
@@ -213,31 +215,31 @@ public final class AnaDialogue extends DialoguePlugin {
 		case 60:
 			switch (stage) {
 			case 0:
-				npc("Hello there, I don't think I've seen you before.");
+				npc(FacialExpression.ASKING,"Hello there, I don't think I've seen you before.");
 				stage++;
 				break;
 			case 1:
-				player("What's your name?");
+				player(FacialExpression.NEUTRAL,"What's your name?");
 				stage++;
 				break;
 			case 2:
-				npc("My name? Oh, how sweet, my name is Ana. I come from", "Al-Kharid though we've only recently moved there. I was", "born, and did most of my growing up, in Varrock. I", "thought the desert might be interesting. What a surprise");
+				npc(FacialExpression.HALF_ASKING,"My name? Oh, how sweet, my name is Ana. I come", "from Al-Kharid though we've only recently moved there.", "I was born, and did most of my growing up, in", "Varrock. I thought the desert might be interesting. ");
 				stage++;
 				break;
 			case 3:
-				npc("I got!");
+				npc(FacialExpression.HALF_ASKING,"What a surprise I got!");
 				stage++;
 				break;
 			case 4:
-				player("Do you want to go back to Al-Kharid?");
+				player(FacialExpression.NEUTRAL,"Do you want to go back to Al-Kharid?");
 				stage++;
 				break;
 			case 5:
-				npc("Sure, I miss my Mum, her name is Irena and she is", "probably waiting for me. How do you propose we get out", "of here though?");
+				npc(FacialExpression.HAPPY,"Sure, I miss my Mum, her name is Irena and she is", "probably waiting for me. How do you propose we get", " out of here though?");
 				stage++;
 				break;
 			case 6:
-				npc("I'm sure you've noticed the many square jawed guards", "around here. You look like you can handle yourself", "but I have my doubts that you can take them all on!");
+				npc(FacialExpression.NEUTRAL,"I'm sure you've noticed the many square jawed guards", "around here. You look like you can handle yourself, but", "I have my doubts that you can take them all on!");
 				stage++;
 				break;
 			case 7:

@@ -10,8 +10,10 @@ import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
 import core.game.dialogue.DialogueInterpreter;
 import core.game.dialogue.DialoguePlugin;
+import core.game.dialogue.FacialExpression;
 import core.game.global.action.ClimbActionHandler;
 import core.game.global.action.DoorHelper;
+import core.game.interaction.QueueStrength;
 import core.game.node.entity.Entity;
 import core.game.node.entity.skill.SkillPulse;
 import content.global.skill.smithing.smelting.Bar;
@@ -61,8 +63,8 @@ public final class TouristTrapPlugin extends OptionHandler {
 		SceneryDefinition.forId(2687).getHandlers().put("option:open", this);
 		SceneryDefinition.forId(2687).getHandlers().put("option:search", this);
 		SceneryDefinition.forId(2685).getHandlers().put("option:open", this);
-		SceneryDefinition.forId(2685).getHandlers().put("option:open", this);
-		SceneryDefinition.forId(2686).getHandlers().put("option:search", this);
+		SceneryDefinition.forId(2686).getHandlers().put("option:open", this);
+		SceneryDefinition.forId(2685).getHandlers().put("option:search", this);
 		SceneryDefinition.forId(2686).getHandlers().put("option:search", this);
 		SceneryDefinition.forId(18958).getHandlers().put("option:search", this);
 		SceneryDefinition.forId(18958).getHandlers().put("option:look at", this);
@@ -159,11 +161,11 @@ public final class TouristTrapPlugin extends OptionHandler {
 					case 2698:
 					case 2699:
 						if (quest.getStage(player) < 60) {
-							player.getDialogueInterpreter().sendDialogues(5001, null, "Hey you! You're not allowed in there.");
+							player.getDialogueInterpreter().sendDialogues(5001, FacialExpression.ANGRY, "Hey you! You're not allowed in there.");
 							break;
 						}
-						if (!TouristTrap.hasSlaveClothes(player)) {
-							player.getDialogueInterpreter().sendDialogues(5001, null, "Hey you're not a slave!");
+						if (!TouristTrap.isWearingSlaveClothes(player)) {
+							player.getDialogueInterpreter().sendDialogues(5001, FacialExpression.ANGRY, "Hey you're not a slave!");
 							break;
 						}
 						player.getProperties().setTeleportLocation(player.getLocation().transform(player.getLocation().getX() >= 3284 ? -4 : 4, 0, 0));
@@ -172,10 +174,10 @@ public final class TouristTrapPlugin extends OptionHandler {
 				}
 				break;
 			case "look":
-				player.getDialogueInterpreter().sendDialogues(823, null, "Let me out of here, I feel sick!");
+				player.getDialogueInterpreter().sendDialogues(823, FacialExpression.SAD, "Let me out of here, I feel sick!");
 				break;
 			case "drop":
-				player.getDialogueInterpreter().sendDialogues(823, null, "Don't let me out!");
+				player.getDialogueInterpreter().sendDialogues(823, FacialExpression.ANGRY, "Don't let me out!");
 				break;
 			case "open":
 				switch (id) {
@@ -189,14 +191,14 @@ public final class TouristTrapPlugin extends OptionHandler {
 						break;
 					case 2686:
 					case 2685:
-						player.getDialogueInterpreter().sendDialogues(4999, null, "Hey, move away from the gate. There's nothing", "interesting for you here.");
+						player.getDialogueInterpreter().sendDialogues(4999, FacialExpression.NEUTRAL, "Hey, move away from the gate. There's nothing", "interesting for you here.");
 						break;
 					case 2677:
 						if (!player.getInventory().containsItem(TouristTrap.BEDABIN_KEY)) {
 							player.getPacketDispatch().sendMessage("This chest needs a key to unlock it.");
 							break;
 						}
-						if (quest.getStage(player) <= 54 && quest.getStage(player) != 53) {
+						if (quest.getStage(player) <= 42) {
 							player.getPacketDispatch().sendMessage("The captain spots you before you manage to open the chest...");
 							player.lock(3);
 							GameWorld.getPulser().submit(new Pulse(2, player) {
@@ -206,7 +208,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 									return true;
 								}
 							});
-						} else if (quest.getStage(player) == 53) {
+						} else if (quest.getStage(player) == 43) {
 							if (!player.hasItem(TouristTrap.TECHNICAL_PLANS)) {
 								player.getDialogueInterpreter().sendItemMessage(TouristTrap.TECHNICAL_PLANS, "While the Captain's distracted, you quickly unlock the", "chest with the Bedabins' copy of the key. You take out", "the plans.");
 								player.getInventory().add(TouristTrap.TECHNICAL_PLANS, player);
@@ -220,8 +222,8 @@ public final class TouristTrapPlugin extends OptionHandler {
 						break;
 					case 2676:
 					case 2675:
-						if (!TouristTrap.hasSlaveClothes(player)) {
-							player.getDialogueInterpreter().sendDialogues(4997, null, "Watch it! Only slaves can travel into the mine.");
+						if (!TouristTrap.isWearingSlaveClothes(player)) {
+							player.getDialogueInterpreter().sendDialogues(4997, FacialExpression.ANGRY, "Watch it! Only slaves can travel into the mine.");
 							break;
 						}
 						player.setAttribute("ana-delay", GameWorld.getTicks() + 2);
@@ -232,15 +234,15 @@ public final class TouristTrapPlugin extends OptionHandler {
 					case 2673:
 						if (quest.getStage(player) > 60 && quest.getStage(player) < 98 && player.getInventory().containsItem(TouristTrap.ANNA_BARREL)) {
 							player.lock();
-							player.getDialogueInterpreter().sendDialogues(4999, null, true, "Would you like me to take that heavy barrel", "for you?");
+							player.getDialogueInterpreter().sendDialogues(4999, FacialExpression.ASKING, true, "Would you like me to take that heavy barrel", "for you?");
 							GameWorld.getPulser().submit(new Pulse(4, player) {
-								int counter;
+								int counter = 0;
 
 								@Override
 								public boolean pulse() {
 									switch (++counter) {
 										case 1:
-											player.getDialogueInterpreter().sendDialogues(player, null, "No, please don't.");
+											player.getDialogueInterpreter().sendDialogues(player, FacialExpression.SCARED, "No, please don't.");
 											break;
 										case 2:
 											player.getDialogueInterpreter().close();
@@ -253,7 +255,10 @@ public final class TouristTrapPlugin extends OptionHandler {
 											player.unlock();
 											player.getInventory().remove(TouristTrap.ANNA_BARREL);
 											TouristTrap.addConfig(player, (1 << 4));
-											quest.setStage(player, 61);
+											// TODO: this is bad behavior, quests should not decrease in stage.
+											//  Use Ana's wrapper NPC 4984 and control varbit 2805 instead of setting NPC visibility based on quest stage.
+											//  Thank you, Arios.
+											player.questRepository.setStageNonmonotonic(quest, 61); // Sets the stage to after talking to Anna for he first time.
 											player.getProperties().setTeleportLocation(Location.create(3285, 3034, 0));
 											return true;
 									}
@@ -304,7 +309,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 				}
 				break;
 			case "use":
-				if (id == 18951) {
+				if (id == 18951 && player.getInventory().contains(1842, 1) && quest.getStage(player) == 70) {
 					player.getDialogueInterpreter().open("winch dialogue");
 				}
 				break;
@@ -329,11 +334,11 @@ public final class TouristTrapPlugin extends OptionHandler {
 					case 2684:// cart
 						player.getDialogueInterpreter().open("cart dialogue", node);
 						break;
-					case 2678:
-						if (quest.getStage(player) == 51) {
-							quest.setStage(player, 52);
-						}
+					case 2678: // searching the bookcase
 						player.getDialogueInterpreter().sendItemMessage(9904, "You notice several books on the subject of sailing.");
+						if (quest.getStage(player) == 41) {
+							quest.setStage(player, 42);
+						}
 						break;
 					case 2673:
 					case 2674:
@@ -472,17 +477,28 @@ public final class TouristTrapPlugin extends OptionHandler {
 				break;
 			case "climb-down":
 				if (id == 18924) {
-					if (player.getLocation().getX() <= 3273) {
-						return true;
-					}
-					AgilityHandler.forceWalk(player, 0, player.getLocation(), Location.create(3270, 3039, 0), Animation.create(5040), 20, 0, null);
-					GameWorld.getPulser().submit(new Pulse(3, player) {
-						@Override
-						public boolean pulse() {
-							player.getAnimator().reset();
-							return true;
-						}
-					});
+						forceWalk(player, Location.create(3274, 3039, 0), "smart");
+
+						// QueueScript
+						Location walkto_Location = new Location(3274, 3039, 0);
+						Location target_Location = new Location(3270, 3039, 0);
+						queueScript(player, 0, QueueStrength.NORMAL, false, (Integer stage) -> {
+							if (!player.getLocation().equals(walkto_Location) && !player.getLocation().equals(target_Location)) {
+								// if more than 20 ticks, end this script as a failsafe.
+								if (stage > 20) {
+									return stopExecuting(player);
+								}
+								return keepRunning(player);
+							}
+							if (player.getLocation().equals(walkto_Location)) {
+								AgilityHandler.forceWalk(player, 0, player.getLocation(), Location.create(3270, 3039, 0), Animation.create(5040), 20, 0, null);
+								return delayScript(player, 3);
+							}
+							if (player.getLocation().equals(target_Location)){
+								resetAnimator(player);
+							}
+							return stopExecuting(player);
+						});
 				}
 				break;
 			case "inspect":
@@ -568,7 +584,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 				stage = 500;
 				return true;
 			}
-			interpreter.sendDialogues(4999, null, "Hey there, what do you want?");
+			interpreter.sendDialogues(4999, FacialExpression.NEUTRAL, "Hey there, what do you want?");
 			return true;
 		}
 
@@ -576,11 +592,11 @@ public final class TouristTrapPlugin extends OptionHandler {
 		public boolean handle(int interfaceId, int buttonId) {
 			switch (stage) {
 				case 500:// winch
-					interpreter.sendDialogues(5002, null, "Hey, that Barrel looks heavy, do you need a hand?");
+					interpreter.sendDialogues(5002, FacialExpression.ASKING, "Hey, that Barrel looks heavy, do you need a hand?");
 					stage++;
 					break;
 				case 501:
-					player("Yes please.");
+					player(FacialExpression.NEUTRAL,"Yes please.");
 					stage++;
 					break;
 				case 502:
@@ -588,47 +604,47 @@ public final class TouristTrapPlugin extends OptionHandler {
 					stage++;
 					break;
 				case 503:
-					interpreter.sendDialogues(5002, null, "Blimey! This is heavy!");
+					interpreter.sendDialogues(5002, FacialExpression.NEUTRAL, "Blimey! This is heavy!");
 					stage++;
 					break;
 				case 504:
-					interpreter.sendDialogues(823, null, "Why you cheeky....!");
+					interpreter.sendDialogues(823, FacialExpression.ANGRY, "Why you cheeky....!");
 					stage++;
 					break;
 				case 505:
-					interpreter.sendDialogues(5002, null, "<col=08088A>- The guard looks around surprised at Ana's outburst. -", "What was that?");
+					interpreter.sendDialogues(5002, FacialExpression.AMAZED, "<col=08088A>- The guard looks around surprised at Ana's outburst. -", "What was that?");
 					stage++;
 					break;
 				case 506:
-					player("Oh, it was nothing.");
+					player(FacialExpression.SUSPICIOUS,"Oh, it was nothing.");
 					stage++;
 					break;
 				case 507:
-					interpreter.sendDialogues(5002, null, "I could have sworn I heard something!");
+					interpreter.sendDialogues(5002, FacialExpression.HALF_THINKING, "I could have sworn I heard something!");
 					stage++;
 					break;
 				case 508:
-					interpreter.sendDialogues(823, null, "Yes you did you ignoramus.");
+					interpreter.sendDialogues(823, FacialExpression.ANGRY, "Yes you did you ignoramus.");
 					stage++;
 					break;
 				case 509:
-					interpreter.sendDialogues(5002, null, "What was that you said?");
+					interpreter.sendDialogues(5002, FacialExpression.ANGRY, "What was that you said?");
 					stage++;
 					break;
 				case 510:
-					player("I said you were very gregarious!");
+					player(FacialExpression.HAPPY,"I said you were very gregarious!");
 					stage++;
 					break;
 				case 511:
-					interpreter.sendDialogues(823, null, "You creep!");
+					interpreter.sendDialogues(823, FacialExpression.ANGRY, "You creep!");
 					stage++;
 					break;
 				case 512:
-					interpreter.sendDialogues(5002, null, "Oh, right, how very nice of you to say so.", "<col=08088A>-- The guard seems flattered. --");
+					interpreter.sendDialogues(5002, FacialExpression.HAPPY, "Oh, right, how very nice of you to say so.", "<col=08088A>-- The guard seems flattered. --");
 					stage++;
 					break;
 				case 513:
-					interpreter.sendDialogues(5002, null, "Anyway, let's get this barrel up to the surface, plenty", "more work for you to do!");
+					interpreter.sendDialogues(5002, FacialExpression.NEUTRAL, "Anyway, let's get this barrel up to the surface, plenty", "more work for you to do!");
 					stage++;
 					break;
 				case 514:
@@ -636,7 +652,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 					stage++;
 					break;
 				case 515:
-					interpreter.sendDialogues(5002, null, "Oh, there's no one operating the lift up top, hope this", "barrel isn't urgent? You'd better get back to work!");
+					interpreter.sendDialogues(5002, FacialExpression.NEUTRAL, "Oh, there's no one operating the lift up top, hope this", "barrel isn't urgent? You'd better get back to work!");
 					stage = 516;
 					break;
 				case 516:
@@ -720,7 +736,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 							player.getInventory().remove(event.getUsedItem());
 							TouristTrap.addConfig(player, 4096 + (2048 + (1 << 4)));
 							quest.setStage(player, 80);
-							player.getDialogueInterpreter().sendDialogue("You place Ana (In the barrel) carefully on the cart. This  was the last", "barrel to go on the cart, but the cart driver doesn't seem to be", "any rush to get going. And the desert heat will soon get to Ana.");
+							player.getDialogueInterpreter().sendDialogue("You place Ana (In the barrel) carefully on the cart. This was the last", "barrel to go on the cart, but the cart driver doesn't seem to be in any", "rush to get going. And the desert heat will soon get to Ana.");
 							return true;
 						}
 					});
@@ -1323,7 +1339,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 				end();
 				return true;
 			}
-			interpreter.sendItemMessage(TouristTrap.BARREL, "This barrel is quite big. but you may be able to carry one. Would you like to take one?");
+			interpreter.sendItemMessage(TouristTrap.BARREL, "This barrel is quite big, but you may be able to carry one.", "Would you like to take one?");
 			return true;
 		}
 
@@ -1412,7 +1428,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 		public boolean handle(NodeUsageEvent event) {
 			final Player player = event.getPlayer();
 			final Quest quest = player.getQuestRepository().getQuest(Quests.THE_TOURIST_TRAP);
-			if (quest.getStage(player) == 54 && player.getInventory().containsItem(TouristTrap.TECHNICAL_PLANS)) {
+			if (player.getInventory().containsItem(TouristTrap.TECHNICAL_PLANS)) {
 				player.getDialogueInterpreter().open("bedabin-anvil");
 				return true;
 			} else {
@@ -1549,6 +1565,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 						case 3:
 							player.getInventory().remove(FEATHERS, TouristTrap.PROTOTYPE_DART_TIP);
 							player.getInventory().add(TouristTrap.PROTOTYPE_DART);
+							getQuest(player, Quests.THE_TOURIST_TRAP).setStage(player, 46);
 							end();
 							break;
 						case 4:
@@ -1687,6 +1704,7 @@ public final class TouristTrapPlugin extends OptionHandler {
 						player.getInventory().remove(Bar.BRONZE.getProduct());
 						player.getInventory().add(TouristTrap.PROTOTYPE_DART_TIP);
 						player.getDialogueInterpreter().sendItemMessage(TouristTrap.PROTOTYPE_DART_TIP, "You follow the plans carefully, and after some careful", "work, you finally manage to forge a sharp, pointed...", "dart tip.");
+						getQuest(player, Quests.THE_TOURIST_TRAP).setStage(player, 45);
 						return true;
 					}
 					return false;

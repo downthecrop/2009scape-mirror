@@ -54,7 +54,7 @@ public final class RowdySlaveNPC extends AbstractNPC {
 		if (killer instanceof Player) {
 			final Player player = (Player) killer;
 			GroundItemManager.create(new Item(526), getLocation(), player);
-			if (!TouristTrap.hasSlaveClothes(player) && !player.getEquipment().containsItems(TouristTrap.SLAVE_CLOTHES)) {
+			if (!TouristTrap.isWearingSlaveClothes(player) && !player.getEquipment().containsItems(TouristTrap.SLAVE_CLOTHES)) {
 				player.getPacketDispatch().sendMessages("The slave drops his shirt.", "The slave drops his robe.", "The slave drops his boots.");
 				for (Item i : TouristTrap.SLAVE_CLOTHES) {
 					GroundItemManager.create(i, getLocation(), player);

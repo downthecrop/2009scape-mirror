@@ -2,6 +2,7 @@ package content.region.desert.quest.thetouristrap;
 
 import content.data.Quests;
 import core.game.dialogue.DialoguePlugin;
+import core.game.dialogue.FacialExpression;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
@@ -53,14 +54,15 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 		case 834:// guard
 			switch (quest.getStage(player)) {
 			default:
-				npc("Sorry, but you can't use the tent without permission.");
+				npc(FacialExpression.ANGRY,"Sorry, but you can't use the tent without permission.", "Orders of Al Shabim.");
 				break;
-			case 54:
+			case 44:
+			case 45:
 				if (player.getInventory().containsItem(TouristTrap.TECHNICAL_PLANS)) {
-					player("Al Shabim said I could enter, here are the plans!");
+					player(FacialExpression.HAPPY,"Al Shabim said I could enter, here are the plans!");
 					stage++;
 				} else {
-					npc("Sorry, but you can't use the tent without permission.");
+					npc(FacialExpression.ANGRY,"Sorry, but you can't use the tent without permission.", "Orders of Al Shabim.");
 				}
 				break;
 			case 100:
@@ -70,7 +72,7 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 			break;
 		case 833:// nomad
 		case 1239:// fighter
-			npc("Hello Effendi! How can I help you?");
+			npc(FacialExpression.NEUTRAL,"Hello Effendi! How can I help you?");
 			break;
 		}
 		return true;
@@ -84,13 +86,15 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 			default:
 				end();
 				break;
-			case 54:
+			case 44:
+			case 45:
+			case 46:
 				switch (stage) {
 				case 0:
 					end();
 					break;
 				case 1:
-					npc("Okay, go ahead.");
+					npc(FacialExpression.HAPPY,"Okay, go ahead.");
 					stage = 2;
 					break;
 				case 2:
@@ -118,11 +122,11 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 			case 1:
 				switch (buttonId) {
 				case 1:
-					player("What is this place?");
+					player(FacialExpression.NEUTRAL,"What is this place?");
 					stage = 10;
 					break;
 				case 2:
-					player("Where is Shantay pass?");
+					player(FacialExpression.NEUTRAL,"Where is Shantay pass?");
 					stage = 20;
 					break;
 				case 3:
@@ -135,14 +139,14 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 					break;
 				}
 			case 10:
-				npc("This is the camp of Bedabin. Talk to our leader, Al", "Shabim, he'll be happy to chat. We can sell you very", "reasonably priced water...");
+				npc(FacialExpression.NEUTRAL,"This is the camp of Bedabin. Talk to our leader, Al", "Shabim, he'll be happy to chat. We can sell you very", "reasonably priced water...");
 				stage++;
 				break;
 			case 11:
 				end();
 				break;
 			case 20:
-				npc("It is North East of here effendi, across the trackless", "desert. It will be a thirsty trip.");
+				npc(FacialExpression.NEUTRAL,"It is North East of here effendi, across the trackless", "desert. It will be a thirsty trip.");
 				stage = 41;
 				break;
 			case 40:
@@ -160,28 +164,28 @@ public final class BedabinNomadDialogue extends DialoguePlugin {
 			case 1:
 				switch (buttonId) {
 				case 1:
-					player("What is this place?");
+					player(FacialExpression.NEUTRAL,"What is this place?");
 					stage = 10;
 					break;
 				case 2:
-					player("Where is Shantay pass?");
+					player(FacialExpression.NEUTRAL,"Where is Shantay pass?");
 					stage = 20;
 					break;
 				case 3:
-					player("Okay, thanks.");
+					player(FacialExpression.NEUTRAL,"Okay, thanks.");
 					stage = 40;
 					break;
 				}
 				break;
 			case 10:
-				npc("This is the camp of Bedabin. Talk to our leader, Al", "Shabim, he'll be happy to chat. We can sell you very", "reasonably priced water...");
+				npc(FacialExpression.NEUTRAL,"This is the camp of Bedabin. Talk to our leader, Al", "Shabim, he'll be happy to chat. We can sell you very", "reasonably priced water...");
 				stage++;
 				break;
 			case 11:
 				end();
 				break;
 			case 20:
-				npc("It is North East of here effendi, across the trackless", "desert. It will be a thirsty trip.");
+				npc(FacialExpression.NEUTRAL,"It is North East of here effendi, across the trackless", "desert. It will be a thirsty trip.");
 				stage = 41;
 				break;
 			case 40:

@@ -2,6 +2,7 @@ package content.region.desert.quest.thetouristrap;
 
 import content.data.Quests;
 import core.game.dialogue.DialoguePlugin;
+import core.game.dialogue.FacialExpression;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
 import core.game.node.item.Item;
@@ -82,7 +83,7 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 		case 80:
 			switch (stage) {
 			case 0:
-				player("Nice cart.");
+				player(FacialExpression.NEUTRAL,"Nice cart.");
 				stage++;
 				break;
 			case 1:
@@ -90,7 +91,7 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 2:
-				npc("Hmmm.");
+				npc(FacialExpression.HALF_ASKING,"Hmmm.");
 				stage++;
 				break;
 			case 3:
@@ -98,11 +99,11 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 4:
-				player("One wagon wheel says to the other, 'I'll see you", "around'.");
+				player(FacialExpression.HAPPY,"One wagon wheel says to the other, 'I'll see you", "around'.");
 				stage++;
 				break;
 			case 5:
-				npc("<col=08088A>-- The cart driver smirks a little. --");
+				npc(FacialExpression.HAPPY,"<col=08088A>-- The cart driver smirks a little. --");
 				stage++;
 				break;
 			case 6:
@@ -110,7 +111,7 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 7:
-				player("One good turn deserves another.");
+				player(FacialExpression.NEUTRAL,"One good turn deserves another.");
 				stage++;
 				break;
 			case 8:
@@ -118,19 +119,19 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 9:
-				npc("Are you trying to get me fired?");
+				npc(FacialExpression.HAPPY,"Are you trying to get me fired?");
 				stage++;
 				break;
 			case 10:
-				player("Fired.... no, shot perhaps!");
+				player(FacialExpression.HAPPY,"Fired.... no, shot perhaps!");
 				stage++;
 				break;
 			case 11:
-				npc("Ha ha ha! <col=08088A>-- The cart driver checks that", "<col=08088A>guards aren't watching. -- </col>What're you in fer?");
+				npc(FacialExpression.HAPPY,"Ha ha ha! <col=08088A>-- The cart driver checks that", "<col=08088A>guards aren't watching. -- </col>What're you in fer?");
 				stage++;
 				break;
 			case 12:
-				player("In for a penny in for a pound.");
+				player(FacialExpression.HAPPY,"In for a penny in for a pound.");
 				stage++;
 				break;
 			case 13:
@@ -138,7 +139,7 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 14:
-				npc("Ha ha ha, oh stop it!");
+				npc(FacialExpression.HAPPY,"Ha ha ha, oh stop it!");
 				stage++;
 				break;
 			case 15:
@@ -146,31 +147,31 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 16:
-				npc("What can I do for you anyway?");
+				npc(FacialExpression.HAPPY,"What can I do for you anyway?");
 				stage++;
 				break;
 			case 17:
-				player("Well, you see, it's like this...");
+				player(FacialExpression.SUSPICIOUS,"Well, you see, it's like this...");
 				stage++;
 				break;
 			case 18:
-				npc("Yeah!");
+				npc(FacialExpression.ASKING,"Yeah!");
 				stage++;
 				break;
 			case 19:
-				player("There's ten gold in it for you if you leave now no", "questions asked.");
+				player(FacialExpression.HALF_ASKING,"There's ten gold in it for you if you leave now no", "questions asked.");
 				stage++;
 				break;
 			case 20:
-				npc("If you're going to bribe me, at least make it worth my", "while. Now, let's say 100 Gold pieces should we? Ha ha", "ha!");
+				npc(FacialExpression.HALF_THINKING,"If you're going to bribe me, at least make it worth my", "while. Now, let's say 100 Gold pieces should we? Ha ha", "ha!");
 				stage++;
 				break;
 			case 21:
-				player("A hundred it is!");
+				player(FacialExpression.NEUTRAL,"A hundred it is!");
 				stage++;
 				break;
 			case 22:
-				npc("Great!");
+				npc(FacialExpression.HAPPY,"Great!");
 				stage++;
 				break;
 			case 23:
@@ -181,7 +182,7 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 				}
 				if (player.getInventory().remove(COINS)) {
 					quest.setStage(player, 90);
-					npc("Okay, get in the back of the cart then!");
+					npc(FacialExpression.NEUTRAL,"Okay, get in the back of the cart then!");
 					stage++;
 				}
 				break;
@@ -193,11 +194,11 @@ public final class MinecartDriverDialogue extends DialoguePlugin {
 		default:
 			switch (stage) {
 			case 0:
-				npc("Hello, what do you want?");
+				npc(FacialExpression.NEUTRAL,"Hello, what do you want?");
 				stage++;
 				break;
 			case 1:
-				player("Nothing, just passing by.");
+				player(FacialExpression.NEUTRAL,"Nothing, just passing by.");
 				stage++;
 				break;
 			case 2:

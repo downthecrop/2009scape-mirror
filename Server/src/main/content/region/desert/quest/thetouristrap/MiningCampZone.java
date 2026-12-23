@@ -59,7 +59,7 @@ public final class MiningCampZone extends MapZone implements Plugin<Object> {
 				@Override
 				public boolean pulse() {
 					if (TouristTrap.isJailable(player)) {
-						TouristTrap.jail(player, "Hey! What do you think you're doing!?");
+						TouristTrap.jail(player, "Hey! What do you think you're doing!?", null);
 					}
 					return true;
 				}
@@ -92,7 +92,10 @@ public final class MiningCampZone extends MapZone implements Plugin<Object> {
 			p.getInventory().remove(TouristTrap.ANNA_BARREL);
 			p.lock(5);
 			TouristTrap.addConfig(p, (1 << 4));
-			quest.setStage(p, 61);
+			// TODO: this is bad behavior, quests should not decrease in stage.
+			//  Use Ana's wrapper NPC 4984 and control varbit 2805 instead of setting NPC visibility based on quest stage.
+			//  Thank you, Arios.
+			p.questRepository.setStageNonmonotonic(quest, 61); // Sets the stage to after talking to Anna for he first time.
 			p.getProperties().setTeleportLocation(Location.create(3285, 3034, 0));
 			p.getPacketDispatch().sendMessage("The guards spot anna and throw you in jail.");
 			return true;

@@ -2,6 +2,8 @@ package content.region.desert.quest.thetouristrap;
 
 import core.game.component.Component;
 import core.game.container.impl.EquipmentContainer;
+import core.game.dialogue.FacialExpression;
+import core.game.node.entity.npc.NPC;
 import core.game.node.entity.skill.Skills;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
@@ -37,7 +39,7 @@ public final class TouristTrap extends Quest {
 	/**
 	 * The slave clothes items.
 	 */
-	public static final Item[] SLAVE_CLOTHES = new Item[] { new Item(1846), new Item(1844), new Item(1845) };
+	public static final Item[] SLAVE_CLOTHES = new Item[] { new Item(1844), new Item(1845), new Item(1846) };
 
 	/**
 	 * Teh tenti pineapple item.
@@ -122,51 +124,87 @@ public final class TouristTrap extends Quest {
 		super.drawJournal(player, stage);
 		switch (getStage(player)) {
 		case 0:
-			line(player, "<blue>I can start this quest by speaking to <red>Irena <blue>after I have<br><br><blue>gone through the <red>Shantay Pass, South of Al-Kharid.<br><br><blue>To complete this quest I need:-<br><br>" + (player.getSkills().getStaticLevel(Skills.FLETCHING) > 9 ? "<str>" : "<blue>") + "Level 10 Fletching<br><br>" + (player.getSkills().getStaticLevel(Skills.SMITHING) > 19 ? "<str>" : "<blue>") + "Level 20 Smithing" + (hasRequirements(player) ? "<br><br><blue>I have all the <red>requirements<blue> to begin and complete this<br><br><red>quest." : ""), 11);
+			line(player, "<blue>I can start this quest by speaking to <red>Irena <blue>after I have<br><br><blue>gone through " +
+			 "the <red>Shantay Pass, South of Al-Kharid.<br><br><blue>" +
+			  "To complete this quest I need:-<br><br>" + (player.getSkills().getStaticLevel(Skills.FLETCHING) > 9 ? "<str>" : "<blue>") + "Level 10 Fletching<br><br>" + (player.getSkills().getStaticLevel(Skills.SMITHING) > 19 ? "<str>" : "<blue>") + "Level 20 Smithing" + (hasRequirements(player) ? "<br><br><blue>I have all the <red>requirements<blue> to begin and complete this<br><br><red>quest." : ""), 11);
 			break;
 		case 10:
-		case 11:
-		case 30:
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I need to head into <red>the desert<blue> and search for <red>Ana.", 11);
+			break;
+		case 11: // Mercenary guard at the gate after bribing him with coins. Find correct Journal entry.
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I found some suspicious guards in the desert, who I think may know something about Ana's disappearance.", 11);
+		case 20: // Mercenary Captain at the gate after defeating him and him dropping the metal key. Find correct Journal entry.
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I've killed the Mercenary Captain, I found a metal key on his body.", 11);
+			break;
+		case 30: // Slave male miner
+			break;
 		case 40:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I need to head into <red>the desert<blue> and search for <red>Ana", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I need to find a <red>Tenti Pineapple<blue> for the guard.", 11);
+			break;
+		case 41: //41-42
+		case 42:
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I have found a way to get <red>Tenti Pineapple<blue> I need to find<br><br><blue>the research plans that <red>Captain Siad<blue> has.", 11);
+			break;
+		case 43: // found the plans from the chest
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I have found a way to get <red>Tenti Pineapple<blue><br><br><blue>I found the technical plans <red>Al Shabim<blue> was looking for.", 11);
+			break;
+		case 44:
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I have found a way to get <red>Tenti Pineapple<blue><br><br><blue>I need to manufacture the <red>Prototype<blue> weapon for <red>Al Shabim<blue>.", 11);
+			break;
+		case 45: // made the dart tip, find correct journal
+		case 46: // made the dart, find correct journal
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+					"I have found a way to get <red>Tenti Pineapple<blue><br><br><blue>" +
+					"I've made the <red>Prototype<blue> weapon. I should now take it to <red>Al Shabim<blue>.", 11);
+			break;
+		case 47: // got the pineapple
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I manufactured the <red>Prototype<blue> weapon and received<br><br><blue>a tasty <red>Tenti Pineapple<blue>.", 11);
 			break;
 		case 50:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I need to find the guard a <red>Tenti Pineapple<blue> for the guard.", 11);
-			break;
-		case 51:
-		case 52:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I have found a way to get <red>Tenti Pineapple<blue> I need to find<br><br><blue>the research plans that <red>Captain Siad<blue> has.", 11);
-			break;
-		case 53:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I have found a way to get <red>Tenti Pineapple<blue><br><br><blue>I found the technical plans <red>Al Shabim<blue> was looking for.", 11);
-			break;
-		case 54:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I have found a way to get <red>Tenti Pineapple<blue><br><br><blue>I need to manufacture the <red>Prototype<blue> weapon for <red>Al Shabim<blue>.", 11);
-			break;
 		case 60:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I manufactured the <red>Prototype<blue> weapon and received<br><br><blue>a tasty <red>Tenti Pineapple<blue>.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			"I am sure <red>Ana<blue> is down here somewhere... I should find her.", 11);
 			break;
 		case 61:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I finally found <red>Anna<blue>. I just need to find a way to smuggle<br><br><blue>her out of here.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I finally found <red>Anna<blue>. I just need to find a way to smuggle<br><br><blue>her out of here.", 11);
+			break;
+		case 70: // Authentic Entry needed for when Anna is in a barrel and need to be lifted on the Winch.
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I finally found <red>Anna<blue>. I just need to find a way to smuggle<br><br><blue>her out of here.", 11);
 			break;
 		case 71:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I need to operate the <red>Winch<blue> to lift <red>Ana<blue> back up here.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I need to operate the <red>Winch<blue> to lift <red>Ana<blue> back up here.", 11);
 			break;
 		case 72:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I need to get <red>Ana<blue> from one of the barrels lifted.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I need to get <red>Ana<blue> from one of the barrels lifted.", 11);
 			break;
 		case 80:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I loaded <red>Ana<blue> into the <red>Cart<blue> I now need to get the <red>cart driver<blue> <br><br><blue>to transport it.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I loaded <red>Ana<blue> into the <red>Cart<blue> I now need to get the <red>cart driver<blue> <br><br><blue>to transport it.", 11);
 			break;
 		case 90:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I payed the <red>Mine cart driver<blue> and he agreed to smuggle me and <red>Anna<blue><br><br><blue>out of the <red>Mining camp<blue>.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I payed the <red>Mine cart driver<blue> and he agreed to smuggle me and <red>Anna<blue><br><br><blue>out of the <red>Mining camp<blue>.", 11);
 			break;
 		case 95:
 		case 98:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I smuggled both me and <red>Anna<blue> from the <red>Mining camp<blue>. I should<br><br><blue>go tell <red>Irena<blue> straight away.", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>" +
+			 "I smuggled both me and <red>Anna<blue> from the <red>Mining camp<blue>. I should<br><br><blue>go tell <red>Irena<blue> straight away.", 11);
 			break;
 		case 100:
-			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><str>I returned <str>Ana<str> back to her mother and was rewarded<br><br><str>with a <str>key<str> and the knowledge in two skills.<br><br><br><br><col=FF0000>QUEST COMPLETE!", 11);
+			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><str>" +
+			 "I returned <str>Ana<str> back to her mother and was rewarded<br><br><str>with a <str>key<str> and the knowledge in two skills.<br><br><br><br><col=FF0000>QUEST COMPLETE!", 11);
 			break;
 		default:
 			line(player, "<str>Irena was distraught that her daughter Ana had vanished<br><br><str>somewhere in the desert, and I agreed to help find her.<br><br><blue>I need to head into <red>the desert<blue> and search for <red>Ana", 11);
@@ -192,8 +230,12 @@ public final class TouristTrap extends Quest {
 	 * Sends the player to jail.
 	 * @param player the player.
 	 */
-	public static void jail(final Player player, String dialogue) {
-		player.getDialogueInterpreter().sendDialogues(4999, null, dialogue);
+	public static void jail(final Player player, String dialogue, NPC shownNPC) {
+		if(shownNPC == null) {
+		shownNPC = new NPC(4999);
+		}
+
+		player.getDialogueInterpreter().sendDialogues(shownNPC, FacialExpression.ANGRY, dialogue);
 		player.lock();
 		GameWorld.getPulser().submit(new Pulse(1) {
 			int counter;
@@ -222,8 +264,8 @@ public final class TouristTrap extends Quest {
 	 * Jails a player.
 	 * @param player the player.
 	 */
-	public static void jail(final Player player) {
-		jail(player, "Hey you! You're not supposed to be in here!");
+	public static void jail(final Player player, NPC shownNPC) {
+		jail(player, "Hey you! You're not supposed to be in here!", shownNPC);
 	}
 
 	/**
@@ -235,7 +277,7 @@ public final class TouristTrap extends Quest {
 		if (inJail(player)) {
 			return false;
 		}
-		if (player.getEquipment().itemCount() > 3 || (!hasDesertClothes(player) && !hasSlaveClothes(player))) {
+		if (player.getEquipment().itemCount() > 3 || (!hasDesertClothes(player) && !isWearingSlaveClothes(player))) {
 			for (int i : SLOTS) {
 				if (player.getEquipment().get(i) != null) {
 					return true;
@@ -260,7 +302,7 @@ public final class TouristTrap extends Quest {
 	 */
 	public static boolean hasDesertClothes(final Player player) {
 		for (Item i : DESERT_CLOTHES) {
-			if (!player.getEquipment().containsItem(i)) {
+			if (!player.getEquipment().containsItem(i) && !player.getInventory().containsItem(i)) {
 				return false;
 			}
 		}
@@ -268,13 +310,27 @@ public final class TouristTrap extends Quest {
 	}
 
 	/**
-	 * Checks if the player has slave clothes.
+	 * Checks if the player has slave clothes in equipment and inventory.
 	 * @param player the player.
 	 * @return {@code True} if so.
 	 */
 	public static boolean hasSlaveClothes(final Player player) {
 		for (Item i : SLAVE_CLOTHES) {
-			if (!player.getEquipment().containsItem(i)) {
+			if (!player.getEquipment().containsItem(i) && !player.getInventory().containsItem(i)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Checks if the player is wearing slave clothes.
+	 * @param player the player.
+	 * @return {@code True} if so.
+	 */
+	public static boolean isWearingSlaveClothes(final Player player) {
+		for (Item i : SLAVE_CLOTHES) {
+			if (!player.getEquipment().containsItem(i) ) {
 				return false;
 			}
 		}
@@ -284,10 +340,10 @@ public final class TouristTrap extends Quest {
 	/**
 	 * Checks if the player has armour.
 	 * @param player the player.
-	 * @return
+	 * @return true if player isnt wearing Desert/Slave Clothes.
 	 */
 	public static boolean hasArmour(final Player player) {
-		return player.getEquipment().itemCount() > 0 && !hasDesertClothes(player) && !hasSlaveClothes(player);
+		return player.getEquipment().itemCount() > 0 && !hasDesertClothes(player) && !isWearingSlaveClothes(player);
 	}
 
 	/**
