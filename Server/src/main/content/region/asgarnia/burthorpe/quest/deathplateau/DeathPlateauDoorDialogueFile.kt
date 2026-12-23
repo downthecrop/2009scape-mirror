@@ -8,25 +8,30 @@ import core.api.sendDialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.npc.NPC
+import core.game.node.scenery.Layer
 import core.tools.END_DIALOGUE
 import org.rs09.consts.NPCs
 
 class DeathPlateauDoorDialogueFile(val door: Int) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        if(door == 1) {
+        if (door == 1) {
             npc = NPC(NPCs.HAROLD_1078)
             when (stage) {
                 0 -> sendDialogue(player!!, "You knock on the door.").also { stage++ }
                 1 -> npcl(FacialExpression.FRIENDLY, "Come on in!").also { stage++ }
                 2 -> {
                     end()
-                    handleAutowalkDoor(player!!, getScenery(2906, 3543, 1)!!)
+                    handleAutowalkDoor(player!!, getScenery(2906, 3543, 1, Layer.WALL)!!)
                 }
             }
         }
-        if(door == 2) {
+        if (door == 2) {
             npc = NPC(NPCs.TENZING_1071)
 
+            if (player!!.location.x == 2822) {
+                handleAutowalkDoor(player!!, getScenery(2823, 3555, 0, Layer.WALL)!!)
+                return
+            }
             when (getQuestStage(player!!, Quests.DEATH_PLATEAU)) {
                 in 0 .. 19 -> {
                     when (stage) {
@@ -42,17 +47,17 @@ class DeathPlateauDoorDialogueFile(val door: Int) : DialogueFile() {
                         3 -> npcl(FacialExpression.FRIENDLY, "Oh...OK. You'd better come in then.").also { stage++ }
                         4 -> {
                             end()
-                            handleAutowalkDoor(player!!, getScenery(2823, 3555, 0)!!)
+                            handleAutowalkDoor(player!!, getScenery(2823, 3555, 0, Layer.WALL)!!)
                         }
                     }
                 }
                 in 21 .. 100 -> {
                     end()
-                    handleAutowalkDoor(player!!, getScenery(2823, 3555, 0)!!)
+                    handleAutowalkDoor(player!!, getScenery(2823, 3555, 0, Layer.WALL)!!)
                 }
             }
         }
-        if(door == 3) {
+        if (door == 3) {
             npc = NPC(NPCs.TENZING_1071)
             when (getQuestStage(player!!, Quests.DEATH_PLATEAU)) {
                 in 0..24 -> {
@@ -62,7 +67,7 @@ class DeathPlateauDoorDialogueFile(val door: Int) : DialogueFile() {
                 }
                 in 25..100 -> {
                     end()
-                    handleAutowalkDoor(player!!, getScenery(2820, 3558, 0)!!)
+                    handleAutowalkDoor(player!!, getScenery(2820, 3558, 0, Layer.WALL)!!)
                 }
             }
         }
