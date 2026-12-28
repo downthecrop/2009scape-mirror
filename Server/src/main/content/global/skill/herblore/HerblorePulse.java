@@ -93,18 +93,18 @@ public final class HerblorePulse extends SkillPulse<Item> {
 		if (potion.getBase().getId() == VIAL_OF_WATER.getId()) {
 			if (initialAmount == 1 && getDelay() == 1) {
 				player.animate(ANIMATION);
-				setDelay(3);
+				setDelay(2);
 				return false;
 			}
 			handleUnfinished();
 		} else {
 			if (initialAmount == 1 && getDelay() == 1) {
 				player.animate(ANIMATION);
-				setDelay(3);
+				setDelay(2);
 				return false;
 			}
 			if (getDelay() == 1) {
-				setDelay(3);
+				setDelay(2);
 				player.animate(ANIMATION);
 				return false;
 			}
