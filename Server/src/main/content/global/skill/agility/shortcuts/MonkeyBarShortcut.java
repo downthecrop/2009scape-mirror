@@ -55,7 +55,7 @@ public class MonkeyBarShortcut extends AgilityShortcut {
 	@Override
 	public void run(final Player player, final Scenery object, String option, boolean failed) {
 		player.lock(5);
-		Direction direct = Direction.get((object.getDirection().toInteger() + 2) % 4);
+		Direction direct = Direction.get((object.getDirection().getValue() + 2) % 4);
 		if (object.getId() == 29375) {
 			if (direct == Direction.SOUTH && player.getLocation().getY() < 9969) {
 				direct = Direction.NORTH;

@@ -112,12 +112,12 @@ public final class BrimhavenCourse extends OptionHandler {
 		int y = object.getLocation().getY();
 		if ((x == 2785 && y == 9544) || (x == 2759 && y == 9566) || (x == 2792 && y == 9592)) {
 			mod = 4;
-			direction = Direction.get(direction.toInteger() + 2 & 3);
+			direction = Direction.get(direction.getValue() + 2 & 3);
 		}
 		final int m = mod;
 		player.lock(5);
 		final Direction dir = direction;
-		final Direction faceDirection = Direction.get(object.getDirection().toInteger() - 1 & 3);
+		final Direction faceDirection = Direction.get(object.getDirection().getValue() - 1 & 3);
 		final Location start = player.getLocation();
 		player.setDirection(faceDirection);
 		player.faceLocation(start.transform(faceDirection));
@@ -170,7 +170,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			GameWorld.getPulser().submit(new Pulse(2, player) {
 				@Override
 				public boolean pulse() {
-					Direction d = Direction.get((dir.toInteger() + 3) % 4);
+					Direction d = Direction.get((dir.getValue() + 3) % 4);
 					AgilityHandler.fail(player, player.getLocation().transform(d.getStepX() << 1, d.getStepY() << 1, -3), Animation.create(764), getHitAmount(player), "You lost your balance!");
 					return true;
 				}
@@ -187,7 +187,7 @@ public final class BrimhavenCourse extends OptionHandler {
 	 */
 	private static void handleMonkeyBars(final Player player, Scenery object) {
 		player.lock(5);
-		final Direction dir = Direction.get((object.getDirection().toInteger() + 2) % 4);
+		final Direction dir = Direction.get((object.getDirection().getValue() + 2) % 4);
 		player.getAppearance().setAnimations(Animation.create(745));
 		final Location start = player.getLocation();
 		ForceMovement.run(player, start.transform(dir), start.transform(dir.getStepX() << 1, dir.getStepY() << 1, 0), Animation.create(742), Animation.create(744));
@@ -242,7 +242,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			GameWorld.getPulser().submit(new Pulse(2, player) {
 				@Override
 				public boolean pulse() {
-					Direction d = Direction.get((dir.toInteger() + 1) % 4);
+					Direction d = Direction.get((dir.getValue() + 1) % 4);
 					AgilityHandler.fail(player, player.getLocation().transform(d.getStepX(), d.getStepY(), -3), Animation.create(761 - diff), getHitAmount(player), "You lost your balance!");
 					return true;
 				}
@@ -307,7 +307,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			@Override
 			public boolean pulse() {
 				if (count == 0 && AgilityHandler.hasFailed(player, 1, 0.15)) {
-					Direction d = Direction.get((dir.toInteger() + 3) % 4);
+					Direction d = Direction.get((dir.getValue() + 3) % 4);
 					player.unlock();
 					player.lock(2);
 					AgilityHandler.fail(player, player.getLocation().transform(d.getStepX() << 1, d.getStepY() << 1, -3), Animation.create(764), getHitAmount(player), "You lost your balance!");
@@ -335,7 +335,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			GameWorld.getPulser().submit(new Pulse(2, player) {
 				@Override
 				public boolean pulse() {
-					Direction d = Direction.get((dir.toInteger() + 3) % 4);
+					Direction d = Direction.get((dir.getValue() + 3) % 4);
 					AgilityHandler.fail(player, player.getLocation().transform(d.getStepX() << 1, d.getStepY() << 1, -3), Animation.create(764), getHitAmount(player), "You lost your balance!");
 					return true;
 				}

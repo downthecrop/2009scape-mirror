@@ -115,7 +115,7 @@ public class YanilleAgilityDungeonListeners : InteractionListener {
 			})
 		} else {
 			xp = 22.5
-            end = scenery.location.transform(dir.getStepX() * 7, dir.getStepY() * 7, 0)
+            end = scenery.location.transform(dir.stepX * 7, dir.stepY * 7, 0)
         }
 		AgilityHandler.walk(player, -1, player.location, end, Animation.create(157 - diff), xp, null)
     }

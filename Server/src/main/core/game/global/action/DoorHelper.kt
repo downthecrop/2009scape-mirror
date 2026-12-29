@@ -293,7 +293,7 @@ class DoorHelper {
                     primaryRotation = addRotation(primary.rotation, 1)
                     secondaryRotation = addRotation(secondary.rotation, 1)
                     // Flips the primary leaf if it's touching the secondary
-                    val offset = Direction.getDirection(dx, dy).toInteger()
+                    val offset = Direction.getDirection(dx, dy).value
                     if (primaryRotation == addRotation(Rotation.values()[offset], 1)) {
                         primaryRotation = flipRotation(primaryRotation)
                     }

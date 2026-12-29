@@ -235,12 +235,12 @@ public final class PCObjectHandler extends OptionHandler {
 			session.getBarricades().remove(second);
 
 			Location l = object.getLocation().transform(direction.getStepX(), direction.getStepY(), 0);
-			Scenery replacement = new Scenery(object.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? rotation : ((direction.toInteger() + 3) % 4)]);
+			Scenery replacement = new Scenery(object.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? rotation : ((direction.getValue() + 3) % 4)]);
 			SceneryBuilder.replace(object, replacement);
 			session.getBarricades().add(replacement);
 
 			l = second.getLocation().transform(direction.getStepX(), direction.getStepY(), 0);
-			replacement = new Scenery(second.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? getRotation(second) : ((direction.toInteger() + 3) % 4)]);
+			replacement = new Scenery(second.getId() + (open ? 1 : -1), l, 0, Rotation.values()[open ? getRotation(second) : ((direction.getValue() + 3) % 4)]);
 			SceneryBuilder.replace(second, replacement);
 			session.getBarricades().add(replacement);
 		}

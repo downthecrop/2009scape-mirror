@@ -63,18 +63,11 @@ class StaySeated : PersistTimer(1 /*ticks*/, "con:stay-seated", isSoft = true)  
             }
         }
 
-        private val dirKey = intArrayOf(
-                Direction.SOUTH.value, Direction.SOUTH_WEST.value, Direction.WEST.value, Direction.NORTH_WEST.value,
-                Direction.NORTH.value, Direction.NORTH_EAST.value, Direction.EAST.value, Direction.SOUTH_EAST.value,
-        )
-
         private fun getOrientation(rotation: Rotation, type: Int): Int {
             if (type !in 10..11) return 0
-            return dirKey[2 * (rotation.ordinal % 4) + (type - 10)]
-        }
-
-        private fun rotate(dirValue: Int, rot45degCW: Int) : Direction {
-            return Direction.get(dirKey[(dirKey.indexOf(dirValue) + rot45degCW) % 8])
+            // The default rotation for a chair (rotation 0, type 10) is to face west (dirKey[2])
+            // Chair sceneries rotate 90 degrees per rotation increment, plus 45 degrees if they are type 11 rather than type 10
+            return Direction.dirKey[2 * (rotation.ordinal % 4) + (type - 10)]
         }
 
         fun seat(player: Player, node: Scenery) {
@@ -88,8 +81,8 @@ class StaySeated : PersistTimer(1 /*ticks*/, "con:stay-seated", isSoft = true)  
                 SittableType.CHAIR -> return // TODO: Chair functionality
                 SittableType.STOOL -> {
                     // Right now dirValue is of a direction that points from the table to the player
-                    val dirMoving = rotate(dirValue, 2)
-                    val dirFacing = rotate(dirValue, 4)
+                    val dirMoving = Direction.rotate(dirValue, 2)
+                    val dirFacing = Direction.rotate(dirValue, 4)
                     forceMove(player, player.location, player.location.transform(dirMoving, 1),
                         0, ticksToCycles(1), dirFacing, currentSittable.sittingAnim) {
                         animate(player, currentSittable.seatedAnim)
@@ -119,7 +112,7 @@ class StaySeated : PersistTimer(1 /*ticks*/, "con:stay-seated", isSoft = true)  
                 SittableType.CHAIR -> return // TODO: Chair functionality
                 SittableType.STOOL -> {
                     // Right now dirValue is of a direction that points from the table to the player
-                    val dirStand = rotate(dirValue, 6)
+                    val dirStand = Direction.rotate(dirValue, 6)
                     animate(player, currentSittable.seatedAnim)
                     queueScript(player, 0, QueueStrength.SOFT) {
                         forceMove(player, player.location, player.location.transform(dirStand, 1),

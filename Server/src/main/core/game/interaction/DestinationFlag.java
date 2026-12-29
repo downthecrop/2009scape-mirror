@@ -109,7 +109,7 @@ public class DestinationFlag {
 				sizeX = sizeY;
 				sizeY = switcher;
 			}
-			Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation().ordinal());
+			Direction dir = Direction.forObject(object);
 			if (dir != null) {
 				return getDestination(mover, object, sizeX, sizeY, dir, 3);
 			}
@@ -128,7 +128,7 @@ public class DestinationFlag {
 			double distance = 9999.9;
 			Location loc = object.getLocation();
 			for (int i = count; i < 4; i++) {
-				if (dir.toInteger() % 2 != 0) {
+				if (dir.getValue() % 2 != 0) {
 					int x = dir.getStepX();
 					if (x > 0) {
 						x *= sizeX;
@@ -159,7 +159,7 @@ public class DestinationFlag {
 						}
 					}
 				}
-				dir = Direction.get((dir.toInteger() + 1) % 4);
+				dir = Direction.get((dir.getValue() + 1) % 4);
 			}
 			return closest;
 		}
@@ -196,7 +196,7 @@ public class DestinationFlag {
 	 * @return {@code True}.
 	 */
 	public boolean checkTraversal(Location l, Direction dir) {
-		return Direction.get((dir.toInteger() + 2) % 4).canMove(l);
+		return Direction.get((dir.getValue() + 2) % 4).canMove(l);
 	}
 
 	/**
@@ -224,9 +224,9 @@ public class DestinationFlag {
 		for (int c = 0; c < 4; c++) {
 			for (int i = 0; i < node.size() + 1; i++) {
 				for (int j = 0; j < (i == 0 ? 1 : 2); j++) {
-					Direction current = Direction.get((moveDir.toInteger() + (j == 1 ? 3 : 1)) % 4);
+					Direction current = Direction.get((moveDir.getValue() + (j == 1 ? 3 : 1)) % 4);
 					Location loc = suggestion.transform(current.getStepX() * i, current.getStepY() * i, 0);
-					if (moveDir.toInteger() % 2 == 0) {
+					if (moveDir.getValue() % 2 == 0) {
 						if (loc.getX() < nl.getX() || loc.getX() > nl.getX() + node.size() - 1) {
 							continue;
 						}
@@ -244,10 +244,10 @@ public class DestinationFlag {
 					}
 				}
 			}
-			moveDir = Direction.get((moveDir.toInteger() + 1) % 4);
+			moveDir = Direction.get((moveDir.getValue() + 1) % 4);
 			int offsetX = Math.abs(moveDir.getStepY() * (node.size() >> 1)); // Not a mixup between x & y!
 			int offsetY = Math.abs(moveDir.getStepX() * (node.size() >> 1));
-			if (moveDir.toInteger() < 2) {
+			if (moveDir.getValue() < 2) {
 				suggestion = node.getLocation().transform(-moveDir.getStepX() + offsetX, -moveDir.getStepY() + offsetY, 0);
 			} else {
 				suggestion = node.getLocation().transform(-moveDir.getStepX() * node.size() + offsetX, -moveDir.getStepY() * node.size() + offsetY, 0);

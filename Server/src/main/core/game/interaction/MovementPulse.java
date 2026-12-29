@@ -7,7 +7,6 @@ import core.game.node.entity.npc.NPC;
 import core.game.node.entity.npc.NPCBehavior;
 import core.game.node.entity.player.Player;
 import core.game.system.task.Pulse;
-import core.game.world.GameWorld;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.Point;
@@ -19,10 +18,7 @@ import core.net.packet.context.PlayerContext;
 import core.net.packet.out.ClearMinimapFlag;
 import kotlin.jvm.functions.Function2;
 import kotlin.Pair;
-import core.tools.SystemLogger;
 import core.api.utils.Vector;
-
-import content.region.wilderness.handlers.revenants.RevenantNPC;
 
 import static core.api.ContentAPIKt.*;
 
@@ -555,25 +551,25 @@ public abstract class MovementPulse extends Pulse {
                     switch (direction) {
                         case NORTH:
                             if (!direction.canMove(mover.getLocation().transform(s, j + mover.size(), 0))) {
-                                direction = Direction.get((direction.toInteger() + 1) & 3);
+                                direction = Direction.get((direction.getValue() + 1) & 3);
                                 continue main;
                             }
                             break;
                         case EAST:
                             if (!direction.canMove(mover.getLocation().transform(j + mover.size(), s, 0))) {
-                                direction = Direction.get((direction.toInteger() + 1) & 3);
+                                direction = Direction.get((direction.getValue() + 1) & 3);
                                 continue main;
                             }
                             break;
                         case SOUTH:
                             if (!direction.canMove(mover.getLocation().transform(s, -(j + 1), 0))) {
-                                direction = Direction.get((direction.toInteger() + 1) & 3);
+                                direction = Direction.get((direction.getValue() + 1) & 3);
                                 continue main;
                             }
                             break;
                         case WEST:
                             if (!direction.canMove(mover.getLocation().transform(-(j + 1), s, 0))) {
-                                direction = Direction.get((direction.toInteger() + 1) & 3);
+                                direction = Direction.get((direction.getValue() + 1) & 3);
                                 continue main;
                             }
                             break;

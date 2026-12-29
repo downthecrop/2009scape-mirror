@@ -322,7 +322,7 @@ internal constructor() : Pathfinder() {
                 val newSceneX: Int = curX + dir.stepX
                 val newSceneY: Int = curY + dir.stepY
                 if(0 <= newSceneX && newSceneX < 104 && 0 <= newSceneY && newSceneY < 104 && via[newSceneX][newSceneY] == 0) {
-                    if(dir.canMoveFrom(z, absX, absY, clipMaskSupplier)) {
+                    if(dir.canMoveFrom(absX, absY, z, clipMaskSupplier)) {
                         val diagonalPenalty = Math.abs(dir.stepX) + Math.abs(dir.stepY) - 1
                         val flag = flagForDirection(dir)
                         check(newSceneX, newSceneY, flag, newCost, diagonalPenalty)

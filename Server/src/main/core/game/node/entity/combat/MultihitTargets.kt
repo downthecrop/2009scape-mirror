@@ -4,7 +4,7 @@ import content.global.skill.summoning.familiar.Familiar
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.world.map.Direction.getDirection
+import core.game.world.map.Direction
 import core.game.world.map.RegionManager.getLocalEntities
 import core.game.world.map.zone.impl.WildernessZone
 
@@ -21,7 +21,7 @@ fun findMultihitTargets(target: Entity, attacker: Entity, combatStyle: CombatSty
 }
 
 fun findMultihitTargetsForDragonHalberd(target: Entity, attacker: Entity): List<Entity> {
-    val direction = getDirection(target.location.x - attacker.location.x, target.location.y - attacker.location.y)
+    val direction = Direction.getDirection(target.location.x - attacker.location.x, target.location.y - attacker.location.y)
     val targets = ArrayList<Entity>() // should not add the victim here
     for (delta in listOf(-1, 1)) {
         val add = getLocalEntities(target.location.transform(delta * direction.stepY, delta * direction.stepX, 0), 0)

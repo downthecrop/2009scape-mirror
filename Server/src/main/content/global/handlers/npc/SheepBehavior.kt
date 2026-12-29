@@ -127,10 +127,10 @@ class SheepBehavior : NPCBehavior(*sheepIds), InteractionListener {
         val playerLocation = player.getLocation()
         val sheepLocation =  sheep.getLocation()
         val sheepDirection = Direction.getDirection(sheepLocation, playerLocation) // Get direction sheep is facing, from the player's location
-        val sheepOppositeDirection = sheepDirection.getOpposite() // Switch to opposite direction
+        val sheepOppositeDirection = sheepDirection.opposite // Switch to opposite direction
 
-        val xWalkLocation = sheepLocation.x + (sheepOppositeDirection.getStepX() * 3) // Gets x location, if set, 3 steps away from player
-        val yWalkLocation = sheepLocation.y + (sheepOppositeDirection.getStepY() * 3) // Gets y location, if set, 3 steps away from player
+        val xWalkLocation = sheepLocation.x + (sheepOppositeDirection.stepX * 3) // Gets x location, if set, 3 steps away from player
+        val yWalkLocation = sheepLocation.y + (sheepOppositeDirection.stepY * 3) // Gets y location, if set, 3 steps away from player
         val sheepWalkToLocation = Location(xWalkLocation, yWalkLocation, sheepLocation.z); // New location for pathfinding
 
         sendMessage(player, messagePlayer)

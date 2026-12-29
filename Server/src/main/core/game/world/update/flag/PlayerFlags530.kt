@@ -2,13 +2,10 @@ package core.game.world.update.flag
 
 import core.net.packet.IoBuffer
 import core.game.world.update.flag.context.*
-import core.game.world.update.flag.*
 import core.game.world.map.Location
 import core.game.node.entity.Entity
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.tools.*
-import core.api.*
 import core.game.world.GameWorld
 import kotlin.math.max
 import kotlin.reflect.typeOf
@@ -164,7 +161,7 @@ sealed class PlayerFlags530 (p: Int, o: Int, f: EntityFlag) : EFlagProvider (530
             //arrival times (in client cycles)
             buffer.ip2 (context.startArrive) //# of client cycles to start location
             buffer.ip2 (max(context.startArrive + 1, context.startArrive + context.destArrive)) //# of client cycles to end location
-            buffer.p1neg (context.direction.toInteger()) //direction of movement
+            buffer.p1neg (context.direction.value) //direction of movement
         }
     }
     class ForceChat : PlayerFlags530 (0x20, 6, EntityFlag.ForceChat) {

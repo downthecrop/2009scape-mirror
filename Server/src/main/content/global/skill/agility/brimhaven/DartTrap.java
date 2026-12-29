@@ -70,7 +70,7 @@ public final class DartTrap implements MovementHook {
 						setDelay(1);
 						AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(1114), 10, hit, null).setDirection(dir);
 					} else {
-						if (dir.toInteger() % 2 != 0) {
+						if (dir.getValue() % 2 != 0) {
 							int mod = dir == Direction.WEST ? -1 : 1;
 							PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.POSITION, l.getX() - (5 * mod), l.getY() - (5 * mod), 400, 8, 6));
 							PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.ROTATION, l.getX() + (2 * mod), l.getY(), 350, 8, 1));

@@ -413,7 +413,7 @@ public final class GodwarsMapzone extends MapZone implements Plugin<Object> {
 							} else {
 								player.getProperties().setTeleportLocation(Location.create(2885, 5332, 2));
 							}
-							player.setDirection(Direction.get((player.getDirection().toInteger() + 2) % 4));
+							player.setDirection(Direction.get((player.getDirection().getValue() + 2) % 4));
 							break;
 						case 5:
 							sendMinimapState(player, FULLY_VISIBLE);

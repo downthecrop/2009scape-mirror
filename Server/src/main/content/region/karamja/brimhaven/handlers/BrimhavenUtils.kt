@@ -58,8 +58,8 @@ object BrimhavenUtils {
             override fun pulse(): Boolean {
                 val l = player.location
                 when (stage++) {
-                    1 -> direction = Direction.get(direction.toInteger() + 1 and 3)
-                    3 -> direction = Direction.get(direction.toInteger() - 1 and 3)
+                    1 -> direction = Direction.get(direction.value + 1 and 3)
+                    3 -> direction = Direction.get(direction.value - 1 and 3)
                     5 -> if (direction == Direction.NORTH) {
                         return true
                     }

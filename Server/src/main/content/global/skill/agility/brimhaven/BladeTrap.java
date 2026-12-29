@@ -43,7 +43,7 @@ public final class BladeTrap implements MovementHook {
 				@Override
 				public boolean pulse() {
 					Direction direction = dir;
-					Direction d = Direction.get(direction.toInteger() + 2 & 3);
+					Direction d = Direction.get(direction.getValue() + 2 & 3);
 					if (RegionManager.getObject(player.getLocation().transform(dir)) != null) {
 						Direction s = d;
 						d = direction;

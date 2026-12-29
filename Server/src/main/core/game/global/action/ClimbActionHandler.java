@@ -125,7 +125,7 @@ public final class ClimbActionHandler {
             sizeX = sizeY;
             sizeY = switcher;
         }
-        Direction dir = Direction.forWalkFlag(object.getDefinition().getWalkingFlag(), object.getRotation().ordinal());
+        Direction dir = Direction.forObject(object);
         if (dir != null) {
             return getDestination(object, sizeX, sizeY, dir, 0);
         }
@@ -151,7 +151,7 @@ public final class ClimbActionHandler {
      */
     private static Location getDestination(Scenery object, int sizeX, int sizeY, Direction dir, int count) {
         Location loc = object.getLocation();
-        if (dir.toInteger() % 2 != 0) {
+        if (dir.getValue() % 2 != 0) {
             int x = dir.getStepX();
             if (x > 0) {
                 x *= sizeX;
@@ -177,7 +177,7 @@ public final class ClimbActionHandler {
         if (count == 3) {
             return null;
         }
-        return getDestination(object, sizeX, sizeY, Direction.get((dir.toInteger() + 1) % 4), count + 1);
+        return getDestination(object, sizeX, sizeY, Direction.get((dir.getValue() + 1) % 4), count + 1);
     }
 
     /**
