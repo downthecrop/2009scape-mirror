@@ -8,6 +8,7 @@ import core.game.dialogue.FacialExpression
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
+import core.game.node.scenery.Layer
 import core.game.world.map.Location
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
@@ -260,7 +261,7 @@ class FightArenaListeners : InteractionListener {
                     end()
                     lock(player!!, 2)
                     setQuestStage(player!!, Quests.FIGHT_ARENA, 20)
-                    handleAutowalkDoor(player!!, getScenery(2617, 3172, 0)!!)
+                    handleAutowalkDoor(player!!, getScenery(2617, 3172, 0, Layer.WALL)!!)
                 }
             }
         }
@@ -282,7 +283,7 @@ class FightArenaListeners : InteractionListener {
                     end()
                     lock(player!!, 2)
                     setQuestStage(player!!, Quests.FIGHT_ARENA, 20)
-                    handleAutowalkDoor(player!!, getScenery(2584, 3141, 0)!!)
+                    handleAutowalkDoor(player!!, getScenery(2584, 3141, 0, Layer.WALL)!!)
                 }
             }
         }

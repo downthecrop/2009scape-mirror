@@ -7,6 +7,7 @@ import core.game.dialogue.DialogueFile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.node.scenery.Layer
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Direction
@@ -73,7 +74,7 @@ class CharlieDialogue : DialogueFile() {
                                     4 -> {
                                         handleAutowalkDoor(
                                             player!!,
-                                            getScenery(2465, 3496, 3)!!
+                                            getScenery(2465, 3496, 3, Layer.WALL)!!
                                         )
                                         openDialogue(player!!,KingNarnodeUpstairsDialogue(), npc)
                                     }

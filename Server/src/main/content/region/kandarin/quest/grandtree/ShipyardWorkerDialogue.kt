@@ -7,6 +7,7 @@ import core.api.getScenery
 import core.api.handleDoor
 import core.api.setAttribute
 import core.game.dialogue.DialogueFile
+import core.game.node.scenery.Layer
 import core.tools.END_DIALOGUE
 
 class ShipyardWorkerDialogue : DialogueFile(){
@@ -92,7 +93,7 @@ class ShipyardWorkerDialogue : DialogueFile(){
                     && getAttribute(player!!, "/save:grandtree:opt2", false)
                     && getAttribute(player!!, "/save:grandtree:opt3", false)
                 ) {
-                    handleDoor(player!!, getScenery(2945, 3041, 0)!!)
+                    handleDoor(player!!, getScenery(2945, 3041, 0, Layer.WALL)!!)
                     npcl("Sorry to have kept you.").also { stage = END_DIALOGUE }
                 } else {
                     npcl("You have no idea!").also { stage = END_DIALOGUE }
