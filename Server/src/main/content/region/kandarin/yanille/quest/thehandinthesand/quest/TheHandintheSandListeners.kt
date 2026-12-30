@@ -32,6 +32,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.item.Item
+import core.game.node.scenery.Layer
 import core.game.world.map.Location
 import core.tools.RandomFunction
 import org.rs09.consts.Items
@@ -301,7 +302,7 @@ class TruthSerumListener : InteractionListener {
                 return@onUseWith false
             }
 
-            if (player.location != BETTYS_SHOP_DOORWAY_3016_3259 || getScenery(BETTYS_SHOP_DOORWAY_3016_3259)?.id != BETTYS_SHOP_OPEN_DOOR_40109) {
+            if (player.location != BETTYS_SHOP_DOORWAY_3016_3259 || getScenery(BETTYS_SHOP_DOORWAY_3016_3259, Layer.WALL)?.id != BETTYS_SHOP_OPEN_DOOR_40109) {
                 sendMessage(player, "You need to be standing in the doorway.")
                 return@onUseWith true
             }

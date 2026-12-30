@@ -9,6 +9,7 @@ import core.game.dialogue.Topic
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Layer
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.plugin.Initializable
@@ -20,8 +21,7 @@ import org.rs09.consts.NPCs
  * These are the mourners guarding the kidnap building
  */
 @Initializable
-class MournerKidnapDialogue(player: Player? = null) :DialoguePlugin(player) {
-
+class MournerKidnapDialogue(player: Player? = null): DialoguePlugin(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         openDialogue(player, MournerKidnapDialogueFile(), npc)
         return true
@@ -35,18 +35,17 @@ class MournerKidnapDialogue(player: Player? = null) :DialoguePlugin(player) {
 /**
  * Most of the work is in the dialogue file so the player can access this by trying to enter the room
  */
-class MournerKidnapDialogueFile : DialogueFile(){
-
+class MournerKidnapDialogueFile: DialogueFile() {
     companion object {
         const val KIDNAP = 10
         const val FEAR = 30
         const val CLEARANCE = 40
 
-        var closeMourner : NPC? = null
-        var farMourner : NPC? = null
+        var closeMourner: NPC? = null
+        var farMourner: NPC? = null
 
-        val eDoor: Location = Location.create(2540, 3273, 0)
-        val wDoor: Location = Location.create(2533, 3273, 0)
+        val eDoor = Location.create(2540, 3273, 0)
+        val wDoor = Location.create(2533, 3273, 0)
 
         var east = false
 
@@ -66,19 +65,19 @@ class MournerKidnapDialogueFile : DialogueFile(){
 
             east = player!!.location.x > 2537
         }
-        if (hasAnItem(player!!, Items.WARRANT_1503).exists()){
-            when (stage){
+        if (hasAnItem(player!!, Items.WARRANT_1503).exists()) {
+            when (stage) {
                 0 -> npcl(
                     FacialExpression.NEUTRAL,
-                    " I'd stand away from there. That black cross means that house has been touched by the plague."
+                    "I'd stand away from there. That black cross means that house has been touched by the plague."
                 ).also { stage++ }
 
-                1 -> playerl(FacialExpression.FRIENDLY, " I have a warrant from Bravek to enter here.").also { stage++ }
-                2 -> npcl(FacialExpression.HALF_WORRIED, " This is highly irregular. Please wait...").also { stage++ }
+                1 -> playerl(FacialExpression.FRIENDLY, "I have a warrant from Bravek to enter here.").also { stage++ }
+                2 -> npcl(FacialExpression.HALF_WORRIED, "This is highly irregular. Please wait...").also { stage++ }
                 3 -> {
                     // Look further for the other one
                     RegionManager.getLocalNPCs(player!!.location, 10).forEach {
-                        if (it.id == NPCs.MOURNER_3216 && it != closeMourner){
+                        if (it.id == NPCs.MOURNER_3216 && it != closeMourner) {
                             farMourner = it
                             resetFace(farMourner!!)
                         }
@@ -88,7 +87,7 @@ class MournerKidnapDialogueFile : DialogueFile(){
                     val mournerQueue = if (east) farMourner else closeMourner
 
                     queueScript(mournerQueue!!, 1, QueueStrength.WEAK) { animStage: Int ->
-                        when(animStage){
+                        when(animStage) {
                             0 -> {
                                 end()
                                 forceWalk(player!!, if (east) eDoor else wDoor, ForceWalkType.SMART)
@@ -96,7 +95,7 @@ class MournerKidnapDialogueFile : DialogueFile(){
                                 // Legit typo
                                 sendChat(closeMourner!!, "Hay... I got someone here with a warrant from Bravek, what should we do?")
                                 // Immediately set the quest stage in case the player clicks again
-                                if (getQuestStage(player!!, Quests.PLAGUE_CITY) < 17){
+                                if (getQuestStage(player!!, Quests.PLAGUE_CITY) < 17) {
                                     setQuestStage(player!!, Quests.PLAGUE_CITY, 17)
                                 }
                                 return@queueScript delayScript(mournerQueue, 1)
@@ -112,8 +111,9 @@ class MournerKidnapDialogueFile : DialogueFile(){
                             }
                             6 -> {
                                 // only walk the player if they have not walked themselves through
-                                if (player!!.location.y > 3272)
-                                    handleAutowalkDoor(player!!, getScenery(if (east) eDoor else wDoor)!!)
+                                if (player!!.location.y > 3272) {
+                                    handleAutowalkDoor(player!!, getScenery(if (east) eDoor else wDoor, Layer.WALL)!!)
+                                }
                                 sendDialogue(player!!, "You wait until the mourner's back is turned and sneak into the building.").also { stage = END_DIALOGUE }
                                 resetFace(closeMourner!!)
                                 resetFace(farMourner!!)
@@ -132,13 +132,11 @@ class MournerKidnapDialogueFile : DialogueFile(){
                 }
 
             }
-        }
-        else {
-
+        } else {
             when (stage) {
                 0 -> npcl(
                     FacialExpression.NEUTRAL,
-                    " I'd stand away from there. That black cross means that house has been touched by the plague."
+                    "I'd stand away from there. That black cross means that house has been touched by the plague."
                 ).also { stage = if (getQuestStage(player!!, Quests.PLAGUE_CITY) == 11) stage + 1 else END_DIALOGUE }
 
                 1 -> showTopics(
@@ -163,21 +161,20 @@ class MournerKidnapDialogueFile : DialogueFile(){
 
                 FEAR -> npcl(
                     FacialExpression.NEUTRAL,
-                    " That's irrelevant. You don't have clearance to go in there."
+                    "That's irrelevant. You don't have clearance to go in there."
                 ).also { stage = CLEARANCE }
 
                 CLEARANCE -> playerl(FacialExpression.ASKING, " How do I get clearance?").also { stage++ }
                 CLEARANCE + 1 -> npcl(
                     FacialExpression.NEUTRAL,
-                    " Well you'd need to apply to the head mourner, or I suppose Bravek the city warder."
+                    "Well you'd need to apply to the head mourner, or I suppose Bravek the city warder."
                 ).also { stage++ }
 
-                CLEARANCE + 2 -> npcl(FacialExpression.NEUTRAL, " I wouldn't get your hopes up though.").also {
+                CLEARANCE + 2 -> npcl(FacialExpression.NEUTRAL, "I wouldn't get your hopes up though.").also {
                     stage = END_DIALOGUE
                     setQuestStage(player!!, Quests.PLAGUE_CITY, 12)
                 }
             }
         }
     }
-
 }
