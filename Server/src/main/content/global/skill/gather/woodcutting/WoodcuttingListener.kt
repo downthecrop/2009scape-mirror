@@ -15,6 +15,7 @@ import content.region.misc.miscellania.dialogue.KjallakOnChopDialogue
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.container.impl.EquipmentContainer
+import core.game.dialogue.ChatAnim
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -35,6 +36,7 @@ import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import org.rs09.consts.Scenery as SceneryObj
 import org.rs09.consts.Sounds
 import org.rs09.consts.Sounds.TREE_FALLING_2734
 import java.util.*
@@ -49,15 +51,26 @@ class WoodcuttingListener : InteractionListener {
             Sounds.WOODCUTTING_HIT_3042
     )
 
+    private val axes = intArrayOf(
+        Items.BRONZE_AXE_1351, Items.MITHRIL_AXE_1355, Items.IRON_AXE_1349,
+        Items.BLACK_AXE_1361,  Items.STEEL_AXE_1353,   Items.ADAMANT_AXE_1357,
+        Items.RUNE_AXE_1359,   Items.DRAGON_AXE_6739,  Items.INFERNO_ADZE_13661
+    )
+
+    private val trees = WoodcuttingNode.values().map { it.id }.toIntArray()
+
     override fun defineListeners() {
         defineInteraction(
                 IntType.SCENERY,
-                ids = WoodcuttingNode.values().map { it.id }.toIntArray(),
+                ids = trees,
                 "chop-down", "chop", "chop down", "cut down", "cut-branch",
                 persistent = true,
                 allowedDistance = 1,
                 handler = ::handleWoodcutting
         )
+        onUseWith(IntType.SCENERY, axes, *trees) { player, _, with ->
+            handleWoodcutting(player, with, 0)
+        }
     }
 
     private fun handleWoodcutting(player: Player, node: Node, state: Int) : Boolean {
@@ -89,6 +102,12 @@ class WoodcuttingListener : InteractionListener {
 
             if (!checkReward(player, resource, tool) && !getAttribute(player, "instachop", false))
                 return delayClock(player, Clocks.SKILLING, 3)
+
+            if (node.id == SceneryObj.TREE_10041) { // Draynor bank guard tree
+                val line = if (RandomFunction.roll(2)) "You'll blow my cover! I'm meant to be hidden!" else "Will you stop that?"
+                sendNPCDialogue(player, NPCs.BANK_GUARD_2574, line, expr = ChatAnim.FURIOUS)
+                return clearScripts(player)
+            }
 
             val reward = resource.getReward()
             val rewardAmount: Int
@@ -196,15 +215,11 @@ class WoodcuttingListener : InteractionListener {
     }
 
     private fun checkReward(player: Player, resource: WoodcuttingNode, tool: SkillingTool): Boolean {
-        val skill = Skills.WOODCUTTING
-        val level: Int = player.getSkills().getLevel(skill) + player.getFamiliarManager().getBoost(skill)
-        val hostRatio = RandomFunction.randomDouble(100.0)
         val lowMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModLow / 2 else resource.tierModLow
         val low: Double = resource.baseLow + tool.ordinal * lowMod
         val highMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModHigh / 2 else resource.tierModHigh
         val high: Double = resource.baseHigh + tool.ordinal * highMod
-        val clientRatio = RandomFunction.getSkillSuccessChance(low, high, level)
-        return hostRatio < clientRatio
+        return rollSkillSuccess(player, Skills.WOODCUTTING, low.toInt(), high.toInt())
     }
 
     fun animateWoodcutting(player: Player) {

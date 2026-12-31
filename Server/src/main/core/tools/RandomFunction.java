@@ -56,11 +56,13 @@ public class RandomFunction {
 
 	/**
 	 * Calculates the chance of succeeding at a skilling event
-	 * @param low - Success chance at level 1
-	 * @param high - Success chance at level 99
-	 * @param level - Level required
-	 * @return percent chance of success
+	 * @param low Success chance at level 1
+	 * @param high Success chance at level 99
+	 * @param level Level required
+	 * @return Percent chance of success
+	 * @deprecated Use ContentAPI's rollSkillSuccess() instead.
 	 */
+	@Deprecated
 	public static double getSkillSuccessChance(double low, double high, int level) {
 		// 99 & 98 numbers should *not* be adjusted for level cap > 99
 		int value = (int)(Math.floor(low*( (99-level)/98.0 ) ) + Math.floor(high*((level-1)/98.0)) + 1);

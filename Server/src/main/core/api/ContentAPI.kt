@@ -1968,6 +1968,22 @@ fun adjustLevel(entity: Entity, skill: Int, amount: Int) {
 }
 
 /**
+ * Rolls a simple skill challenge.
+ * @param entity the entity to roll the challenge for
+ * @param skill the skill to roll the challenge using. A Skills enum exists that can be used. Ex: Skills.STRENGTH
+ * @param low the chance out of 256 to succeed at level 1. Ex: 10.0 = 3.9%
+ * @param high the chance out of 256 to succeed at level 99. Ex 300.0 = 117.2%
+ * @return true if the entity wins the challenge, false if the entity loses the challenge
+ */
+fun rollSkillSuccess(entity: Entity, skill: Int, low: Int, high: Int): Boolean {
+    var level = entity.skills.getLevel(skill)
+    if (entity is Player) {
+        level += entity.familiarManager.getBoost(skill)
+    }
+    return SkillChallenge.rollSkillSuccess(low, high, level)
+}
+
+/**
  * Remove all of a given item from the given container
  * @param player the player to remove the item from
  * @param item the item to remove. Can be an Item object or an ID.

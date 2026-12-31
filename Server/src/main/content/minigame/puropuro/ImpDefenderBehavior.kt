@@ -44,9 +44,9 @@ class ImpDefenderBehavior : NPCBehavior(6074) {
 
     private class TryReleasePulse(val self: NPC) : Pulse() {
         companion object {
-            const val catchPlayerLow = 35.0 //14% chance to avoid catch at level 1
-            const val catchPlayerHigh = 280.0 //100% chance to avoid catch at level 90 (level 82 with imp repellent)
-            const val impRepellentBonus = 20.0 //10% bonus if player has imp repellent
+            const val catchPlayerLow = 35 //14% chance to avoid catch at level 1
+            const val catchPlayerHigh = 280 //100% chance to avoid catch at level 90 (level 82 with imp repellent)
+            const val impRepellentBonus = 20 //10% bonus if player has imp repellent
         }
 
         var counter = 0
@@ -63,13 +63,9 @@ class ImpDefenderBehavior : NPCBehavior(6074) {
                 }
                 1 -> {
                     var hasRepellent = inInventory(player, Items.IMP_REPELLENT_11262)
-                    var baseRoll = RandomFunction.randomDouble(100.0)
-                    var playerRoll = RandomFunction.getSkillSuccessChance(
-                        catchPlayerLow + if (hasRepellent) impRepellentBonus else 0.0, 
-                        catchPlayerHigh + if (hasRepellent) impRepellentBonus else 0.0, 
-                        getStatLevel(player, Skills.THIEVING)
-                    )
-                    if (playerRoll < baseRoll) {
+                    val low  = catchPlayerLow  + if (hasRepellent) impRepellentBonus else 0
+                    val high = catchPlayerHigh + if (hasRepellent) impRepellentBonus else 0
+                    if (!rollSkillSuccess(player, Skills.THIEVING, low, high)) {
                         sendChat (self, "Be free!")
                         animate (self, 6629)
                         removeItem (player, jarItem)

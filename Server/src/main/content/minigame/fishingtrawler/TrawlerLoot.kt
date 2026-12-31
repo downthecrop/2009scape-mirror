@@ -32,7 +32,6 @@ object TrawlerLoot {
                 }
                 val lo = 0.6133
                 val hi = 0.7852
-                //val chance = RandomFunction.getSkillSuccessChance(lo, hi, fishLevel)
                 val chance = (fishLevel.toDouble() - 15.0)*((hi - lo) / (99.0 - 15.0)) + lo
                 if(RandomFunction.random(0.0, 1.0) < chance) {
                     return Item(f.id)

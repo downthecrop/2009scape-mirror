@@ -26,11 +26,7 @@ class DiamondOfShadowListeners : InteractionListener {
     companion object {
 
         fun roll(player: Player): Boolean {
-
-            val chance = RandomFunction.randomDouble(1.0, 100.0)
-            val successChance = RandomFunction.getSkillSuccessChance(52.0, 128.0, getDynLevel(player, Skills.THIEVING))
-
-            return chance < successChance
+            return rollSkillSuccess(player, Skills.THIEVING, 52, 128)
         }
 
         fun pickAttempt(player: Player, picklockItem: Item?) {

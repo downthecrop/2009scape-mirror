@@ -121,10 +121,6 @@ public class StandardCookingPulse extends Pulse {
 
     public boolean isBurned(final Player player, final Scenery object, int food) {
         boolean hasGauntlets = player.getEquipment().containsItem(new Item(Items.COOKING_GAUNTLETS_775));
-        int effectiveCookingLevel = player.getSkills().getLevel(Skills.COOKING);
-        if (SkillcapePerks.isActive(SkillcapePerks.HASTY_COOKING, player)) {
-            effectiveCookingLevel -= 5;
-        }
         CookableItems item = CookableItems.forId(food);
         int low;
         int high;
@@ -141,9 +137,12 @@ public class StandardCookingPulse extends Pulse {
             low = isFire ? item.low : item.lowRange;
             high = isFire ? item.high : item.highRange;
         }
-        double host_ratio = RandomFunction.randomDouble(100.0);
-        double client_ratio = RandomFunction.getSkillSuccessChance(low, high, effectiveCookingLevel);
-        return host_ratio > client_ratio;
+        int step = (high - low) / 98;
+        if (SkillcapePerks.isActive(SkillcapePerks.HASTY_COOKING, player)) {
+            low  -= step * 5;
+            high -= step * 5;
+        }
+        return !rollSkillSuccess(player, Skills.COOKING, low, high);
     }
 
     public boolean cook(final Player player, final Scenery object, final boolean burned, final int initial, final int product) {

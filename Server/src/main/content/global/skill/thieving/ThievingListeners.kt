@@ -24,25 +24,21 @@ class ThievingListeners : InteractionListener {
         val NPC_ANIM = Animation(422)
 
         /** Standalone pickpocketing function. For thieving other stuff outside of normal pickpocketing tables. */
-        fun pickpocketRoll(player: Player, low: Double, high: Double, table: WeightBasedTable): ArrayList<Item>? {
+        fun pickpocketRoll(player: Player, low: Int, high: Int, table: WeightBasedTable): ArrayList<Item>? {
             // Able to pickpocket
-            var successMod = 0.0
+            var successMod = 0
             if(SkillcapePerks.isActive(SkillcapePerks.SMOOTH_HANDS, player)) {
-                successMod += 25
+                successMod += 64
             }
             if (player.equipment.contains(Items.GLOVES_OF_SILENCE_10075,1)){
-                successMod += 3
+                successMod += 13
             }
-
-            val chance = RandomFunction.randomDouble(1.0, 100.0)
-            val failThreshold = RandomFunction.getSkillSuccessChance(low, high ,player.skills.getLevel(Skills.THIEVING)) + successMod
-
-            if (chance > failThreshold) {
-                // Fail Pickpocket
-                return null // Returns a null, different from an empty table.
-            } else {
+            return if (rollSkillSuccess(player, Skills.THIEVING, low + successMod, high + successMod)) {
                 // Success Pickpocket
-                return table.roll() // You could also successfully pickpocket nothing when the table returns a blank array.
+                table.roll() // You could also successfully pickpocket nothing when the table returns a blank array.
+            } else {
+                // Fail Pickpocket
+                null // Returns a null, different from an empty table.
             }
         }
     }

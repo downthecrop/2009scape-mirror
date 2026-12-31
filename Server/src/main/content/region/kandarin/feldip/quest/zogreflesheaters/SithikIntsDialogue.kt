@@ -11,7 +11,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
-import core.tools.RandomFunction
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 import org.rs09.consts.Scenery
@@ -186,11 +185,7 @@ class SithikIntsDialogue : InteractionListener {
                                 0 -> sendNPCDialogue(player, NPCs.SITHIK_INTS_2061, "Oh lovely! You're making my portrait! Let me see it afterwards!", FacialExpression.FRIENDLY).also { stage++ }
                                 1 -> sendDialogue(player, "You begin sketching the irritable Sithik.").also { animate(player, 909); stage++ }
                                 2 -> {
-                                    val skill = Skills.CRAFTING
-                                    val level: Int = getDynLevel(player, skill) + getFamiliarBoost(player, skill)
-                                    val ratio = RandomFunction.getSkillSuccessChance(0.0, 80.0, level)
-
-                                    if (ratio > 0.5) {
+                                    if (rollSkillSuccess(player, Skills.CRAFTING, 0, 254)) {
                                         // Passed
                                         sendItemDialogue(player, Items.SITHIK_PORTRAIT_4814, "You get a portrait of Sithik.")
                                         addItemOrDrop(player, Items.SITHIK_PORTRAIT_4814)

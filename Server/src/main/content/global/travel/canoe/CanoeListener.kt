@@ -72,15 +72,11 @@ class CanoeListener : InteractionListener, InterfaceListener {
 
         /** To scale woodcutting success. Follows WoodcuttingNode values at 15,30,45,60 (3 levels 'harder'). */
         private fun checkSuccess(player: Player, resource: Canoes, tool: SkillingTool): Boolean {
-            val skill = Skills.WOODCUTTING
-            val level: Int = getDynLevel(player, skill) + getFamiliarBoost(player, skill)
-            val hostRatio = RandomFunction.randomDouble(100.0)
             val lowMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModLow / 2 else resource.tierModLow
             val low: Double = resource.baseLow + tool.ordinal * lowMod
             val highMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModHigh / 2 else resource.tierModHigh
             val high: Double = resource.baseHigh + tool.ordinal * highMod
-            val clientRatio = RandomFunction.getSkillSuccessChance(low, high, level)
-            return hostRatio < clientRatio
+            return rollSkillSuccess(player, Skills.WOODCUTTING, low.toInt(), high.toInt())
         }
 
         /** Maps canoe stations stages to related properties. */

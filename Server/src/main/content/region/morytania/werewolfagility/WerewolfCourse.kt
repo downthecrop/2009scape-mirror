@@ -16,6 +16,7 @@ import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import core.tools.SkillChallenge
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 import org.rs09.consts.Scenery
@@ -193,26 +194,20 @@ class AgilityCourse : InteractionListener, MapArea {
                 sendDialogue(player, "You need an Agility level of at least 60 to do this.")
                 return@on false
             }
-
-            var successChancePercent = 100.0
-            // "With level 80 in Agility and Strength and a weight of 2 kg or lower, this obstacle will never be failed."
-            // Otherwise, this is up to my decision on whether to torture you
-            if (!(getDynLevel(player, Skills.AGILITY) >= 80 && getDynLevel(player, Skills.STRENGTH) >= 80 && player.settings.weight <= 2.0)) {
-                // All the successes are between 0.0 to 1.0 range
-                val agilitySuccess = RandomFunction.getSkillSuccessChance(0.0, 320.0, 60) / 100// 0 at lvl1, 256 at lvl80 extrapolate to 320 at lvl 99
-                val strengthSuccess = RandomFunction.getSkillSuccessChance(0.0, 320.0, 60) / 100 // 0 at lvl1, 256 at lvl80 extrapolate to 320 at lvl 99
-                val weightSuccess =  Math.max(80.0 - player.settings.weight, 0.0) / 100 // 80% chance, minus 1% per weight gain.
-                successChancePercent *= agilitySuccess
-                successChancePercent *= strengthSuccess
-                successChancePercent *= weightSuccess
-            }
-
             // Align player up on the zipline
             forceMove(player, player.location, Location(3528, 9910, 0), 0,10)
             face(player, Location(3528, 9915, 0))
             lock(player, 6)
-            // roll a number, between 0-totalSuccess means you succeed, otherwise between totalSuccess-100 you fail.
-            if(RandomFunction.random(0.0, 100.0) < successChancePercent) { // Success
+
+            // "With level 80 in Agility and Strength and a weight of 2 kg or lower, this obstacle will never be failed." - Ash
+            // Otherwise, this is up to my decision on whether to torture you - Oven
+            var successChanceRatio = 1.0
+            val agilityLevel  = getDynLevel(player, Skills.AGILITY)  + player.familiarManager.getBoost(Skills.AGILITY)
+            val strengthLevel = getDynLevel(player, Skills.STRENGTH) + player.familiarManager.getBoost(Skills.STRENGTH)
+            successChanceRatio *= SkillChallenge.getMultiSkillSuccessChanceRatio(0, 320, agilityLevel, strengthLevel) // 0 at lvl 1, 256 at lvl 80 extrapolate to 320 at lvl 99
+            successChanceRatio *= (102.0 - player.settings.weight).coerceAtLeast(0.0) / 100.0
+
+            if (successChanceRatio > RandomFunction.randomDouble(1.0)) { // Success
                 nearestWerewolfSay(Location(3527, 9909), randomZiplineWerewolfSay())
                 queueScript(player, 2, QueueStrength.SOFT) { stage ->
                     when (stage) {
@@ -242,12 +237,12 @@ class AgilityCourse : InteractionListener, MapArea {
                 var animTicks = 6
                 var fallTile = endTile
                 var rewardXP = 200.0
-                if (successChancePercent <= 20.0) {
+                if (successChanceRatio <= 0.2 ) {
                     finalTile = midwayTile1
                     fallTile = arrayOf(failureTileLeft1, failureTileRight1).random()
                     animTicks = 4
                     rewardXP = 140.0
-                } else if (successChancePercent <= 40.0 ) {
+                } else if (successChanceRatio <= 0.4 ) {
                     finalTile = midwayTile2
                     fallTile = arrayOf(failureTileLeft2, failureTileRight2).random()
                     animTicks = 5

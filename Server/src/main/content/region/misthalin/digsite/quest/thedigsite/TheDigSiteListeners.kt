@@ -165,7 +165,7 @@ class TheDigSiteListeners : InteractionListener {
             sendMessage(player, "You attempt to pick the workman's pocket...")
             if (getQuestStage(player, Quests.THE_DIG_SITE) == 3) {
                 player.animator.animate(ThievingListeners.PICKPOCKET_ANIM)
-                val rollOutcome = ThievingListeners.pickpocketRoll(player, 84.0, 240.0, workmanPickpocketingTable)
+                val rollOutcome = ThievingListeners.pickpocketRoll(player, 84, 240, workmanPickpocketingTable)
                 if (rollOutcome != null) {
                     queueScript(player, ThievingListeners.PICKPOCKET_ANIM.duration, QueueStrength.NORMAL) { stage: Int ->
                         when (stage) {
@@ -198,7 +198,7 @@ class TheDigSiteListeners : InteractionListener {
             } else {
                 // When not during quest
                 player.animator.animate(ThievingListeners.PICKPOCKET_ANIM)
-                val rollOutcome = ThievingListeners.pickpocketRoll(player, 84.0, 240.0, workmanPostQuestPickpocketingTable)
+                val rollOutcome = ThievingListeners.pickpocketRoll(player, 84, 240, workmanPostQuestPickpocketingTable)
                 if (rollOutcome != null) {
                     queueScript(player, ThievingListeners.PICKPOCKET_ANIM.duration, QueueStrength.NORMAL) { stage: Int ->
                         when (stage) {

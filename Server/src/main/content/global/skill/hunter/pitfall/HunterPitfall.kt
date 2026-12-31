@@ -1,3 +1,5 @@
+package content.global.skill.hunter.pitfall
+
 import java.util.concurrent.TimeUnit
 
 import core.api.*
@@ -16,7 +18,6 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
-import core.tools.RandomFunction
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 import core.game.interaction.InteractionListener
@@ -220,8 +221,7 @@ class PitfallListeners : InteractionListener {
                         return@on true
                     }
                     // TODO: what are the actual probabilities of a graahk jumping over a pit?
-                    val chance = RandomFunction.getSkillSuccessChance(50.0, 100.0, player.skills.getLevel(Skills.HUNTER))
-                    if(RandomFunction.random(0.0, 100.0) < chance) {
+                    if (rollSkillSuccess(player, Skills.HUNTER, 50, 100)) {
                         //ForceMovement.run(pitfall_npc, pitfall_npc.getLocation(), pit.getLocation(), ForceMovement.WALK_ANIMATION, Animation(ANIM), dir, 8);
                         //pitfall_npc.setLocation(pit.getLocation());
                         //pitfall_npc.walkingQueue.addPath(pit.location.x, pit.location.y);
@@ -300,8 +300,7 @@ class PitfallListeners : InteractionListener {
         player.inventory.add(Item(Items.BIG_BONES_532))
         playAudio(player, Sounds.HUNTING_TAKEBRANCHES_2649)
         // TODO: what's the actual probability of tatty vs perfect fur?
-        val chance = RandomFunction.getSkillSuccessChance(50.0, 100.0, player.skills.getLevel(Skills.HUNTER))
-        if(RandomFunction.random(0.0, 100.0) < chance) {
+        if (rollSkillSuccess(player, Skills.HUNTER, 50, 100)) {
             player.inventory.add(Item(goodFur))
         } else {
             player.inventory.add(Item(badFur))
