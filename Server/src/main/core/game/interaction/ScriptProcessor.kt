@@ -53,6 +53,8 @@ open class ScriptProcessor {
                         toRemove.add(script)
                     else if (finished)
                         script.state = 0
+                    if (finished && currentScript === script)
+                        currentScript = null
                     anyExecuted = true
                 }
                 is QueuedUseWith -> {
@@ -80,6 +82,8 @@ open class ScriptProcessor {
                         toRemove.add(script)
                     else if (finished)
                         script.state = 0
+                    if (finished && currentScript === script)
+                        currentScript = null
                     anyExecuted = true
                 }
             }

@@ -416,14 +416,15 @@ class ScriptAPI(private val bot: Player) {
      * @author Ceikry
      */
     private fun walkToIterator(loc: Location){
-        var diffX = loc.x - bot.location.x
-        var diffY = loc.y - bot.location.y
-        
         val vec = Vector.betweenLocs(bot.location, loc)
         val norm = vec.normalized()
         val tiles = kotlin.math.min(kotlin.math.floor(vec.magnitude()).toInt(), ServerConstants.MAX_PATHFIND_DISTANCE - 1)
-        val loc = bot.location.transform(norm * tiles)
-        bot.pulseManager.run(object : MovementPulse(bot, loc) { override fun pulse() : Boolean { return true } })
+
+        // if target is close, just walk to the target location. otherwise, walk along the vector
+        val target = if (vec.magnitude() <= ServerConstants.MAX_PATHFIND_DISTANCE - 1) loc
+        else bot.location.transform(norm * tiles)
+
+        bot.pulseManager.run(object : MovementPulse(bot, target) { override fun pulse() : Boolean { return true } })
     }
 
     /**

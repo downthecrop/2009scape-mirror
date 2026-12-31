@@ -253,15 +253,6 @@ public class Player extends Entity {
 	private final RequestManager requestManager = new RequestManager(this);
 
 	/**
-	 * The farming manager.
-	 */
-
-	/**
-	 * Represents the players warning messages.
-	 */
-	private final WarningMessages warningMessages = new WarningMessages();
-
-	/**
 	 * The music player instance.
 	 */
 	private final MusicPlayer musicPlayer = new MusicPlayer(this);
@@ -1359,20 +1350,6 @@ public class Player extends Entity {
 	 */
 	public GlobalData getGlobalData() {
 		return savedData.getGlobalData();
-	}
-
-	/**
-	 * Gets the farmingManager.
-	 * @return The farmingManager.
-	 */
-
-
-	/**
-	 * Gets the warningMessages.
-	 * @return The warningMessages.
-	 */
-	public WarningMessages getWarningMessages() {
-		return warningMessages;
 	}
 
 	/**

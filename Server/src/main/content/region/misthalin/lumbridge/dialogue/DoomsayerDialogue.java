@@ -6,6 +6,9 @@ import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.link.diary.DiaryType;
 import core.plugin.Initializable;
 import core.game.node.entity.player.Player;
+import org.rs09.consts.Components;
+
+import static core.api.ContentAPIKt.openInterface;
 
 /**
  * Represents the dialogue plugin used for the doomsayer.
@@ -104,7 +107,7 @@ public final class DoomsayerDialogue extends DialoguePlugin {
 			switch (buttonId) {
 			case 1:
 				end();
-				player.getWarningMessages().open(player);
+				openInterface(player, Components.CWS_DOOMSAYER_583);
 				break;
 			case 2:
 				interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Ok, keep an eye out for the messages though!");

@@ -1,7 +1,7 @@
 package content.global.bots
 
-import content.global.skill.prayer.BoneBuryListener
-import core.api.submitIndividualPulse
+import content.region.misthalin.lumbridge.handlers.DoomsayerWarningToggle
+import core.api.setVarbit
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
@@ -22,7 +22,6 @@ import core.game.bots.CombatBotAssembler
 import core.game.bots.Script
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
-import core.game.node.Node
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.MeleeSwingHandler
 import kotlin.random.Random
@@ -119,7 +118,7 @@ class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Scr
                 if(wildernessLine.insideBorder(bot)){
                     val ditch = scriptAPI.getNearestNode("Wilderness Ditch",true)
                     ditch ?: return
-                    ditch.interaction.handle(bot,ditch.interaction[0])
+                    scriptAPI.interact(bot, ditch, "cross")
                 }
                 if(!bankZone.insideBorder(bot))
                     scriptAPI.walkTo(bankZone.randomLoc)
@@ -184,7 +183,7 @@ class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Scr
                     if (edgevilleLine.insideBorder(bot)) {
                         val ditch = scriptAPI.getNearestNode("Wilderness Ditch", true)
                         ditch ?: return
-                        ditch.interaction.handle(bot, ditch.interaction[0]).also { return }
+                        scriptAPI.interact(bot, ditch, "cross")
                     }
                     if (bot.location.y > 3520 && !myBorders!!.insideBorder(bot))
                         scriptAPI.walkTo(myBorders!!.randomLoc).also { return }
@@ -262,7 +261,6 @@ class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Scr
         SELL_GE,
         REFRESHING,
         BUYING_FOOD
-
     }
 
     init {
@@ -272,6 +270,12 @@ class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Scr
         skills[Skills.AGILITY] = 99
         bankZone.addException(ZoneBorders(3094, 3492,3094, 3492))
         bankZone.addException(ZoneBorders(3094, 3490,3094, 3490))
+    }
+
+    override fun init(isPlayer: Boolean) {
+        super.init(isPlayer)
+        // disables the wilderness ditch warning screen
+        setVarbit(bot, DoomsayerWarningToggle.WILDY_WARN_VB, 7)
     }
 
     internal class MeleeSwinger(val script: GreenDragonKiller) : MeleeSwingHandler() {
